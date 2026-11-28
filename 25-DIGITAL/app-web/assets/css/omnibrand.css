@@ -718,3 +718,116 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
 /* mode zona: navbar publik & badge demo menepi */
 body.mode-zona .navbar, body.mode-zona .menu-nav { display: none; }
 body.mode-zona .mode-demo { top: 12px; }
+
+/* ====== FASE 3 — ZONA GURU PRODUKTIF ====== */
+/* RPPH mingguan: kartu hari & editor kegiatan */
+.rpph-hari { border-left: 3px solid rgba(34, 211, 238, 0.45); }
+.rpph-hari .rpph-tgl { color: var(--cyan); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; }
+.kegiatan-kartu {
+  border: 1px dashed var(--garis); border-radius: 14px; padding: 14px; margin-bottom: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.kegiatan-grid { display: grid; grid-template-columns: 1.3fr 1fr 0.5fr; gap: 10px; }
+.rppm-aksi { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-top: 8px; }
+.rppm-aksi .tombol-status.hadir { color: var(--emerald); border-color: rgba(16, 217, 160, 0.4); }
+.rppm-aksi .tombol-status.izin { color: var(--cyan); border-color: rgba(34, 211, 238, 0.4); }
+.rppm-aksi .tombol-status.sakit { color: var(--amber); border-color: rgba(251, 191, 36, 0.4); }
+.rppm-aksi .tombol-status.alpha { color: var(--coral); border-color: rgba(251, 113, 133, 0.4); }
+
+/* Portofolio observasi */
+.porto-siswa {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 10px 12px; border-radius: 12px; border: 1px solid transparent;
+  background: transparent; color: var(--redup); cursor: pointer; margin-bottom: 4px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.porto-siswa:hover { background: rgba(255, 255, 255, 0.04); }
+.porto-siswa.aktif { background: rgba(16, 217, 160, 0.1); border-color: rgba(16, 217, 160, 0.35); color: var(--teks); }
+.porto-siswa .emo { font-size: 1.6rem; }
+.porto-siswa .info b { display: block; font-size: 0.88rem; color: var(--teks); }
+.porto-siswa .info span { font-size: 0.72rem; }
+.porto-cap-baris {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 0; border-bottom: 1px solid var(--garis);
+}
+.porto-cap-baris:last-of-type { border-bottom: 0; }
+.porto-cap-baris > b { font-size: 0.86rem; flex: 0 0 150px; }
+.porto-cap-tengah { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; }
+.porto-sebaran { font-size: 0.7rem; color: var(--redup); letter-spacing: 0.03em; }
+.porto-tl-item {
+  display: flex; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--garis);
+}
+.porto-tl-item:last-child { border-bottom: 0; }
+.porto-tl-tgl { flex: 0 0 120px; font-size: 0.75rem; font-weight: 700; color: var(--cyan); }
+.porto-tl-isi p { font-size: 0.84rem; color: var(--teks); margin: 6px 0; }
+.porto-tl-isi .ket { font-size: 0.7rem; color: var(--redup); }
+.porto-tindak { color: var(--emerald) !important; font-size: 0.78rem !important; }
+
+/* Modal rapor */
+.rapor-ringkas { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 14px 0; }
+.rapor-ringkas > div {
+  text-align: center; padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--garis);
+}
+.rapor-ringkas b { display: block; font-size: 1.05rem; color: var(--emerald); }
+.rapor-ringkas span { font-size: 0.68rem; color: var(--redup); }
+.rapor-dimensi { margin-bottom: 14px; }
+.rapor-dimensi > .baris-atas b { font-size: 0.88rem; }
+.rapor-select {
+  padding: 7px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--garis); color: var(--teks); font-weight: 700; font-size: 0.78rem;
+}
+.modal-kotak.modal-rapor { max-width: 700px; }
+
+/* ====== FASE 3 — DOKUMEN CETAK (RPPH / Portofolio / Rapor) ====== */
+.dokumen {
+  background: #fdfaf3; color: #1d3148; border-radius: 14px; padding: 26px 22px 18px;
+  border: 2px solid #b8923f; font-size: 0.82rem;
+}
+.dok-sekolah { font-weight: 900; letter-spacing: 0.2em; font-size: 0.9rem; text-align: center; color: #8a6a1f; }
+.dok-alamat { font-size: 0.62rem; text-align: center; color: #7c8794; margin-bottom: 10px; }
+.dok-judul {
+  text-align: center; font-size: 0.95rem; letter-spacing: 0.1em; color: #1d3148;
+  border-top: 1.5px solid #d8b76a; border-bottom: 1.5px solid #d8b76a; padding: 7px 0; margin-bottom: 12px;
+}
+.dok-tabel { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
+.dok-tabel th, .dok-tabel td { border: 1px solid #b9c2cc; padding: 6px 8px; text-align: left; vertical-align: top; }
+.dok-tabel th { background: #f2ead8; font-size: 0.72rem; color: #4a5b6e; }
+.dok-identitas td { border: 0; padding: 2px 6px; font-size: 0.78rem; }
+.dok-identitas { margin-bottom: 10px; }
+.dok-hari { margin-top: 14px; page-break-inside: avoid; }
+.dok-hari-judul {
+  background: #e9dfc5; color: #5a4a1c; font-weight: 800; font-size: 0.78rem;
+  padding: 5px 10px; border-radius: 8px; margin-bottom: 8px; letter-spacing: 0.04em;
+}
+.dok-kegiatan { padding: 3px 0; line-height: 1.5; }
+.dok-menit { display: inline-block; background: #efe6cc; border-radius: 6px; padding: 0 6px; font-size: 0.68rem; color: #6a5a2c; margin-left: 4px; }
+.dok-dim { display: block; font-size: 0.68rem; color: #5a6b7d; margin-top: 1px; }
+.dok-catatan { font-size: 0.78rem; margin-top: 10px; }
+.dok-ttd { display: flex; justify-content: space-between; gap: 18px; margin-top: 22px; flex-wrap: wrap; }
+.dok-nama-ttd { font-weight: 800; font-size: 0.85rem; border-top: 1px solid #9aa5b1; display: inline-block; padding-top: 4px; margin-top: 30px; }
+.dok-kecil { font-size: 0.68rem; color: #5a6b7d; margin: 2px 0; }
+.dok-credit { font-size: 0.55rem; color: #98a1ab; text-align: center; margin-top: 16px; line-height: 1.6; }
+.modal-kotak.modal-dokumen { max-width: 780px; }
+.modal-dokumen .dokumen { max-height: 72vh; overflow-y: auto; }
+
+/* mode cetak dokumen: hanya dokumen yang tampil */
+@media print {
+  body.mode-cetak .dokumen, body.mode-cetak .dokumen * { visibility: visible; }
+  body.mode-cetak .dokumen {
+    position: absolute; inset: 0 auto auto 50%; transform: translateX(-50%);
+    width: 96%; box-shadow: none; max-height: none; overflow: visible; border-width: 1.5px;
+    page-break-inside: auto;
+  }
+  body.mode-cetak .dok-hari { page-break-inside: avoid; }
+  .dok-tabel th, .dok-tabel td { border-color: #8d99a5 !important; }
+}
+
+@media (max-width: 900px) {
+  .kegiatan-grid { grid-template-columns: 1fr 1fr; }
+  .porto-grid { grid-template-columns: 1fr !important; }
+  .porto-tl-item { flex-direction: column; gap: 4px; }
+  .porto-tl-tgl { flex-basis: auto; }
+  .rppm-aksi { justify-content: flex-start; }
+  .modal-kotak.modal-dokumen, .modal-kotak.modal-rapor { max-width: 96vw; margin: 12px; }
+}

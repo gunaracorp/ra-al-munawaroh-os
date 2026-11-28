@@ -223,31 +223,70 @@ function seed_semua(PDO $pdo, string $mulai, int $kadensi): void
         }
     }
 
-    // ---------- OBSERVASI CONTOH ----------
-    $dimensi = [
-        'Nilai Agama & Moral', 'Fisik Motorik', 'Kognitif', 'Bahasa', 'Sosial Emosional', 'Seni',
+    // ---------- OBSERVASI CONTOH (Fase 3 — dengan capaian STPPA) ----------
+    $bankObs = [
+        'Nilai Agama & Moral' => [
+            'Ananda menghafal doa harian dengan lancar dan mengajak temannya berdoa bersama.',
+            'Ananda menjawab salam dengan senyum dan mengucap terima kasih saat menerima snack.',
+            'Ananda menirukan gerakan wudhu dengan tertib sesuai urutan.',
+        ],
+        'Fisik Motorik' => [
+            'Ananda melompat dengan dua kaki ke lingkaran searah jarum jam tanpa kehilangan keseimbangan.',
+            'Ananda meronce manik-manik dengan tangan yang semakin mantap.',
+            'Ananda melempar bola ke keranjang tiga dari lima percobaan berhasil.',
+        ],
+        'Kognitif' => [
+            'Ananda mengelompokkan benda menurut warna dan bentuk dengan tepat.',
+            'Ananda mengurutkan kartu angka 1-10 dari posisi acak tanpa bantuan.',
+            'Ananda menebak isi kotak rahasia dengan alasan yang masuk akal.',
+        ],
+        'Bahasa' => [
+            'Ananda bercerita pengalaman di rumah dengan kalimat runtut tiga bagian.',
+            'Ananda mengenal huruf awal dari nama teman-temannya satu kelas.',
+            'Ananda menambahkan kata sifat saat menyebut nama benda di sekitar.',
+        ],
+        'Sosial Emosional' => [
+            'Ananda mengajak teman baru ikut bermain balok tanpa diminta.',
+            'Ananda menunggu antrean dengan tenang selama permainan berkelompok.',
+            'Ananda menyampaikan rasa kesalnya dengan kata-kata, bukan tangan.',
+        ],
+        'Seni' => [
+            'Ananda mewarnai bidang rapi dan memadukan tiga warna dengan selaras.',
+            'Ananda menampilkan gerak lagu di depan kelas dengan percaya diri.',
+            'Ananda melipat kertas menjadi bunga dan menambahkan hiasannya sendiri.',
+        ],
     ];
-    $catatan = [
-        'Ananda antusias mengikuti lagu pagi dan mampu menyebut nama benda di sekitar.',
-        'Ananda berani bercerita di depan kelas dengan suara jelas.',
-        'Ananda mulai membilang 1-10 sambil melompat kecil — gembira sekali.',
-        'Ananda merapikan mainan setelah selesai bermain tanpa diminta.',
-        'Ananda membantu teman yang menjatuhkan crayon — hangat sekali.',
-        'Ananda mewarnai dengan penuh ketelitian, memilih warna sendiri.',
-        'Ananda mengenal huruf hijaiyah alif hingga dzal dengan lancar.',
-        'Ananda belajar mengucapkan terima kasih saat menerima snack.',
+    $capaianBobot = ['MB' => 18, 'BSH' => 55, 'BSB' => 20, 'BB' => 7]; // bobot realistis
+    $tindakOpsi = [
+        'Puji di depan kelas dan beri kesempatan mengulang kegiatan.',
+        'Ajak bermain serupa dua kali seminggu untuk penguatan.',
+        'Bermitra dengan wali: latih singkat 10 menit di rumah.',
+        'Pasangkan dengan teman sebaya yang lebih mantap.',
     ];
-    $qO = $pdo->prepare('INSERT INTO observasi (id, siswa_id, tanggal, dimensi, catatan, bintang, penulis) VALUES (?,?,?,?,?,?,?)');
-    for ($i = 0; $i < 16; $i++) {
-        $id = $idSiswa[random_int(0, count($idSiswa) - 1)];
-        $tgl = $hariSekolah[random_int(max(0, count($hariSekolah) - 5), count($hariSekolah) - 1)];
-        $qO->execute([
-            uid(), $id, $tgl,
-            $dimensi[random_int(0, count($dimensi) - 1)],
-            $catatan[random_int(0, count($catatan) - 1)],
-            random_int(1, 3),
-            'Rina Marlina, S.Pd',
-        ]);
+    $qO = $pdo->prepare('INSERT INTO observasi (id, siswa_id, tanggal, dimensi, catatan, bintang, penulis, capaian, tindak_lanjut) VALUES (?,?,?,?,?,?,?,?,?)');
+    $hariPanjang = hari_sekolah(30);
+    foreach ($idSiswa as $idx => $id) {
+        $penulisObs = ($idx % 7 < 4) ? 'Rina Marlina, S.Pd' : 'Fitri Handayani, S.Pd.AUD';
+        foreach ($bankObs as $dim => $daftarCat) {
+            $jumlah = random_int(1, 2);
+            for ($k = 0; $k < $jumlah; $k++) {
+                $rolet = random_int(1, 100);
+                $batas = 0;
+                $cap = 'BSH';
+                foreach ($capaianBobot as $kode => $bobot) {
+                    $batas += $bobot;
+                    if ($rolet <= $batas) { $cap = $kode; break; }
+                }
+                $tgl = $hariPanjang[random_int(0, count($hariPanjang) - 1)];
+                $tindak = ($cap === 'MB' || $cap === 'BB') && random_int(1, 100) <= 45
+                    ? $tindakOpsi[random_int(0, count($tindakOpsi) - 1)] : '';
+                $qO->execute([
+                    uid(), $id, $tgl, $dim,
+                    $daftarCat[random_int(0, count($daftarCat) - 1)],
+                    random_int(1, 3), $penulisObs, $cap, $tindak,
+                ]);
+            }
+        }
     }
 
     // ---------- PRESTASI ----------
@@ -355,9 +394,98 @@ function seed_semua(PDO $pdo, string $mulai, int $kadensi): void
         $qK->execute([uid(), $k[0], $k[1], $k[2], $k[3], $k[4], $k[5], $k[6]]);
     }
 
+    // ---------- RPPH MINGGUAN (Fase 3 — Roadmap #27) ----------
+    $seninIni = senin_minggu();
+    $seninLalu = tambah_hari($seninIni, -7);
+    $pembukaUmum = 'Lingkaran pagi: salam, doa bersama, lagu ceria, dan berkenalan dengan tema.';
+    $istirahatUmum = 'Snack sehat, bermain bebas di halaman, ke toilet bergantian.';
+    $penutupUmum = 'Refleksi kegiatan hari ini, doa pulang, dan bersalaman.';
+    $rppmSeed = [
+        [ // minggu lalu — kelompok A, FINAL
+            'id' => uid(), 'kelompok' => 'A', 'tema' => 'Diriku', 'sub_tema' => 'Anggota Tubuhku & Indriaku',
+            'mulai' => $seninLalu, 'status' => 'FINAL', 'penulis' => 'Rina Marlina, S.Pd',
+            'catatan' => 'Minggu pembuka tahun ajaran: fokus pembiasaan salam dan doa sebelum belajar.',
+            'hari' => [
+                1 => [
+                    ['Tebak Nada Tubuh', 'Fisik Motorik', 'Bermain terbimbing', 'Kartu gambar anggota tubuh', 25],
+                    ['Doa Sebelum Belajar & hafalan singkat', 'Nilai Agama & Moral', 'Bercerita', 'Kartu doa berwarna', 20],
+                ],
+                2 => [
+                    ['Menggambar Tangan & Sidik Jari', 'Seni', 'Praktik langsung', 'Kertas, cat jari', 30],
+                    ['Berhitung Jari 1-10', 'Kognitif', 'Bermain terbimbing', 'Jari tangan sendiri', 20],
+                ],
+                3 => [
+                    ['Eksperimen Indera: Kotak Rahasia', 'Kognitif', 'Eksplorasi', 'Kotak kardus, benda aman', 30],
+                    ['Bercerita "Telinga Saya Dengar"', 'Bahasa', 'Bercerita', 'Buku cerita besar', 20],
+                ],
+                4 => [
+                    ['Senam Ceria Bagian Tubuh', 'Fisik Motorik', 'Bernyanyi & gerak', 'Lagu "Kepala Pundak"', 30],
+                    ['Menyapa Teman & Berpasangan', 'Sosial Emosional', 'Bermain bebas', 'Lingkaran kelas', 15],
+                ],
+                5 => [
+                    ['Menutup Tema: Bercerita Pengalaman', 'Bahasa', 'Bercerita', 'Papan cerita', 25],
+                    ['Membentuk Huruf dari Adonan', 'Fisik Motorik', 'Praktik langsung', 'Adonan aman', 25],
+                ],
+            ],
+        ],
+        [ // minggu ini — kelompok B, DRAF (3 hari terisi)
+            'id' => uid(), 'kelompok' => 'B', 'tema' => 'Alam Semesta', 'sub_tema' => 'Langit, Bintang & Bulan',
+            'mulai' => $seninIni, 'status' => 'DRAF', 'penulis' => 'Fitri Handayani, S.Pd.AUD',
+            'catatan' => 'Kamis direncanakan observasi langit sore bersama wali jika cuaca cerah.',
+            'hari' => [
+                1 => [
+                    ['Mengamati Langit Pagi', 'Kognitif', 'Eksplorasi', 'Halaman sekolah', 25],
+                    ['Membuat Bintang Origami', 'Seni', 'Praktik langsung', 'Kertas warna', 30],
+                ],
+                2 => [
+                    ['Lagu "Bintang Kecil" & Gerak', 'Seni', 'Bernyanyi & gerak', 'Giring-giring', 20],
+                    ['Menghitung Bintang Karton 1-20', 'Kognitif', 'Bermain terbimbing', 'Bintang karton', 20],
+                ],
+                3 => [
+                    ['Kisah Nabi Ibrahim & Langit Berbintang', 'Nilai Agama & Moral', 'Bercerita', 'Buku cerita', 25],
+                ],
+            ],
+        ],
+    ];
+    $qRppm = $pdo->prepare('INSERT INTO rppm (id, kelompok, semester, tahun_ajaran, tema, sub_tema, minggu_mulai, minggu_selesai, catatan, status, penulis) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
+    $qRpph = $pdo->prepare('INSERT INTO rpph (id, rppm_id, hari, tanggal, pembuka, inti, istirahat, penutup) VALUES (?,?,?,?,?,?,?,?)');
+    foreach ($rppmSeed as $rr) {
+        $qRppm->execute([
+            $rr['id'], $rr['kelompok'], (string)semester_berjalan(), tahun_ajaran_aktif(),
+            $rr['tema'], $rr['sub_tema'], $rr['mulai'], tambah_hari($rr['mulai'], 4),
+            $rr['catatan'], $rr['status'], $rr['penulis'],
+        ]);
+        foreach ([1, 2, 3, 4, 5] as $h) {
+            $inti = $rr['hari'][$h] ?? null;
+            if (!$inti) continue;
+            $kegiatan = array_map(static fn(array $k): array => [
+                'nama' => $k[0], 'dimensi' => $k[1], 'metode' => $k[2], 'media' => $k[3], 'menit' => $k[4],
+            ], $inti);
+            $qRpph->execute([
+                uid(), $rr['id'], $h, tambah_hari($rr['mulai'], $h - 1),
+                $pembukaUmum, json_encode($kegiatan, JSON_UNESCAPED_UNICODE), $istirahatUmum, $penutupUmum,
+            ]);
+        }
+    }
+
+    // ---------- LAPORAN SEMESTER CONTOH (Fase 3 — Roadmap #31) ----------
+    $qLap = $pdo->prepare('INSERT INTO laporan (id, siswa_id, semester, tahun_ajaran, data, catatan_guru, status, penyusun, diperbarui) VALUES (?,?,?,?,?,?,?,?,?)');
+    $laporanSeed = [
+        [$idSiswa[10], 'TERBIT', 'Fitri Handayani, S.Pd.AUD', 'Maryam Azka rajin dan hangat pada teman-temannya. Teruskan penguatan membaca di rumah dengan buku bergambar; Ananda mulai tertarik mengarang kalimat sendiri. Jazakumullah khairan atas kemitraannya.'],
+        [$idSiswa[0], 'DRAF', 'Rina Marlina, S.Pd', 'Aisyah putri yang ceria dan mudah akrab. Ajak Ananda menceritakan kegiatan hariannya di rumah untuk menumbuhkan kepercayaan diri bercerita.'],
+    ];
+    foreach ($laporanSeed as $ls) {
+        $dataLap = susun_data_laporan($pdo, $ls[0], semester_berjalan(), tahun_ajaran_aktif(), $ls[2]);
+        $dataLap['catatan_guru'] = $ls[3];
+        $qLap->execute([
+            uid(), $ls[0], (string)semester_berjalan(), tahun_ajaran_aktif(),
+            json_encode($dataLap, JSON_UNESCAPED_UNICODE), $ls[3], $ls[1], $ls[2], hari_ini(),
+        ]);
+    }
+
     // ---------- PENGATURAN ----------
     $qP = $pdo->prepare('INSERT INTO pengaturan (kunci, nilai) VALUES (?,?)');
-    $qP->execute(['versi', '1.1.0']);
+    $qP->execute(['versi', '1.2.0']);
     $qP->execute(['terpasang', hari_ini()]);
     $qP->execute(['roadmap_mulai', $mulai]);
     $qP->execute(['roadmap_kadensi', (string)$kadensi]);

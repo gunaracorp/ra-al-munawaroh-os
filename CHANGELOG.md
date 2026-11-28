@@ -4,17 +4,54 @@ Format: versi aplikasi web di `25-DIGITAL/app-web/`.
 Roadmap 99 langkah tetap menjadi sumber kebenaran penjadwalan penyempurnaan
 (1 langkah setiap 2 hari, dimulai 28 November 2026).
 
+## [1.2.0] — 28 November 2026 (Fase 3: Zona Guru Produktif)
+
+### Ditambahkan
+- **RPPH Mingguan** (Roadmap #27): tabel `rppm` + `rpph` — susun rencana
+  kegiatan harian Senin–Jumat per tema (kelompok, semester, tema, sub-tema).
+  Editor 5 hari dengan kegiatan inti dinamis (nama, dimensi STPPA, metode,
+  media, menit), status DRAF/FINAL, **salin ke minggu berikutnya** (template
+  siap salin), dan **dokumen cetak RPPH resmi** (kop sekolah, identitas,
+  tabel per hari, ttd guru & kepala).
+- **Portofolio Observasi** (Roadmap #30): satu layar per murid — rekap capaian
+  STPPA per dimensi (mode + sebaran), jejak observasi lengkap, karya, prestasi,
+  kehadiran semester, bintang; tombol tulis observasi & **cetak portofolio**.
+- **Evaluasi Semester Otomatis / Rapor** (Roadmap #31): tabel `laporan` —
+  draf disusun otomatis dari observasi (capaian per dimensi), presensi
+  (rekap hadir/sakit/izin/alpa + persen), prestasi, karya, dan bintang;
+  narasi ramah per dimensi bisa disunting guru; catatan guru untuk keluarga;
+  status DRAF → TERBIT (bisa ditarik); **dokumen cetak rapor resmi**.
+- Kolom `capaian` (BB/MB/BSH/BSB) + `tindak_lanjut` pada tabel `observasi` —
+  form observasi guru kini mencatat tingkat capaian STPPA & rencana tindak
+  lanjut (mengalir ke portofolio & rapor).
+- 10 endpoint API baru: `simpan_rppm`, `detail_rppm`, `final_rppm`,
+  `salin_rppm`, `hapus_rppm`, `portfolio_siswa`, `susun_laporan`,
+  `simpan_laporan`, `detail_laporan`, `terbitkan_laporan`.
+- Zona Guru: tab baru **🗓 RPPH**, **🗂 Portofolio**, **📊 Rapor**; KPI beranda
+  (RPPH minggu ini, rapor tersusun) + aksi cepat baru.
+- Seed contoh diperluas: 2 RPPH mingguan (FINAL & DRAF), observasi ber-capaian
+  untuk seluruh murid, 2 laporan semester contoh.
+- Indeks basis data pada `observasi` & `karya` untuk kueri portofolio cepat.
+
+### Diperbaiki
+- `simpan_rppm` hanya menyimpan hari yang berisi — penghitung "hari terisi"
+  jujur menghitung hari berisi saja.
+- `install.php` mengeksekusi skema multi-pernyataan (tabel + indeks) dengan
+  aman untuk MySQL maupun SQLite.
+- Fungsi bantu fase semester/tahun ajaran/Senin-minggu dipindah ke
+  `includes/functions.php` (aman dari deklarasi kondisional dalam switch).
+
 ## [1.1.0] — 28 November 2026 (Fase 2: Zona Anak Cerdas)
 
 ### Ditambahkan
-- **Portofolio Karya anak** (Roadmap #21): tabel `karya`, anak kirim karya
+- **Portofolio Karya anak** (Roadmap #20): tabel `karya`, anak kirim karya
   (judul + emoji + cerita) dari Zona Anak, guru/kepala meninjau
   (terbitkan = lencana 🎨 + 5 bintang; anjurkan ulang = sopan tanpa menghapus).
-- **Sertifikat digital** (Roadmap #22): 6 gelar level bintang
+- **Sertifikat digital** (Roadmap #21): 6 gelar level bintang
   (Sahabat Baru 0 · Penjelajah Cilik 25 · Pemburu Bintang 75 · Ksatria Adab 150 ·
   Bintang Kelas 250 · Legenda Munawwaroh 400). Naik gelar → prestasi 🎓 otomatis
   + sertifikat siap cetak/PDF dengan mode cetak khusus.
-- **Kuis Cerdas** (Roadmap #23): penilaian mini tanpa tekanan — 18 soal bank
+- **Kuis Cerdas** (Roadmap #22): penilaian mini tanpa tekanan — 18 soal bank
   (warna, bentuk, berhitung, hijaiyah, adab), 8 ronde per sesi, hasil = bintang.
 - **Tab Karya di Zona Guru** + kartu persetujuan cepat di beranda Kepala Sekolah.
 - **Rekap kehadiran 7 hari per kelas** di tab Presensi guru.

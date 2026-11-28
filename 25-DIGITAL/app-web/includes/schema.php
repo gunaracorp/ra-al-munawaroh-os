@@ -66,8 +66,11 @@ function skema_tabel(): array
             catatan TEXT NOT NULL,
             bintang INTEGER DEFAULT 0,
             penulis VARCHAR(100) DEFAULT '',
+            capaian VARCHAR(12) DEFAULT '',
+            tindak_lanjut TEXT DEFAULT '',
             {$w('dibuat_pada')}
-        )",
+        )
+        ; CREATE INDEX idx_obs_siswa ON observasi (siswa_id, tanggal)",
 
         'pengumuman' => "CREATE TABLE pengumuman (
             id VARCHAR(32) PRIMARY KEY,
@@ -144,7 +147,7 @@ function skema_tabel(): array
             nilai TEXT
         )",
 
-        // Fase 2 — Roadmap #21 "Portofolio Karya Sederhana":
+        // Fase 2 — Roadmap #20 "Portofolio Karya Sederhana":
         // karya anak dikirim dari Zona Anak, ditinjau guru, lalu diterbitkan.
         'karya' => "CREATE TABLE karya (
             id VARCHAR(32) PRIMARY KEY,
@@ -156,6 +159,52 @@ function skema_tabel(): array
             peninjau VARCHAR(100) DEFAULT '',
             tanggal DATE NOT NULL,
             {$w('dibuat_pada')}
+        )
+        ; CREATE INDEX idx_karya_siswa ON karya (siswa_id, status)",
+
+        // Fase 3 — Roadmap #27 "RPPH Mingguan": satu rencana mingguan (rppm)
+        // berisi 5 rencana harian (rpph, Senin–Jumat).
+        'rppm' => "CREATE TABLE rppm (
+            id VARCHAR(32) PRIMARY KEY,
+            kelompok VARCHAR(2) NOT NULL,
+            semester VARCHAR(2) NOT NULL,
+            tahun_ajaran VARCHAR(12) NOT NULL,
+            tema VARCHAR(100) NOT NULL,
+            sub_tema VARCHAR(150) DEFAULT '',
+            minggu_mulai DATE NOT NULL,
+            minggu_selesai DATE NOT NULL,
+            catatan TEXT DEFAULT '',
+            status VARCHAR(10) DEFAULT 'DRAF',
+            penulis VARCHAR(100) DEFAULT '',
+            {$w('dibuat_pada')}
+        )
+        ; CREATE INDEX idx_rppm_minggu ON rppm (minggu_mulai DESC)",
+
+        'rpph' => "CREATE TABLE rpph (
+            id VARCHAR(32) PRIMARY KEY,
+            rppm_id VARCHAR(32) NOT NULL,
+            hari INTEGER NOT NULL,
+            tanggal DATE NOT NULL,
+            pembuka TEXT DEFAULT '',
+            inti TEXT DEFAULT '',
+            istirahat TEXT DEFAULT '',
+            penutup TEXT DEFAULT '',
+            UNIQUE (rppm_id, hari)
+        )",
+
+        // Fase 3 — Roadmap #31 "Evaluasi Semester Otomatis": snapshot rapor
+        // per siswa per semester; disusun dari data, difinalisasi guru.
+        'laporan' => "CREATE TABLE laporan (
+            id VARCHAR(32) PRIMARY KEY,
+            siswa_id VARCHAR(32) NOT NULL,
+            semester VARCHAR(2) NOT NULL,
+            tahun_ajaran VARCHAR(12) NOT NULL,
+            data TEXT NOT NULL,
+            catatan_guru TEXT DEFAULT '',
+            status VARCHAR(10) DEFAULT 'DRAF',
+            penyusun VARCHAR(100) DEFAULT '',
+            diperbarui DATE DEFAULT '',
+            UNIQUE (siswa_id, semester, tahun_ajaran)
         )",
     ];
 }

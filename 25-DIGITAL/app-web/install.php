@@ -55,7 +55,12 @@ if (!$sudah_terpasang && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         foreach (skema_tabel() as $nama => $sql) {
             $pdo->exec("DROP TABLE IF EXISTS {$nama}");
-            $pdo->exec($sql);
+            // satu entri bisa berisi beberapa perintah (tabel + indeks) — pisah aman
+            foreach (array_filter(array_map('trim', explode(';', $sql))) as $perintah) {
+                if ($perintah !== '') {
+                    $pdo->exec($perintah);
+                }
+            }
             $langkah_selesai[] = "Tabel {$nama} dibuat";
         }
         if ($DB_DRIVER === 'mysql') {
@@ -113,7 +118,7 @@ if (!$sudah_terpasang && $_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="kartu">
   <div class="logo">🕌✨</div>
   <h1>Instalasi <span>RA AL-MUNAWWAROH OS</span></h1>
-  <p class="sub">Wizard pemasangan supra-sistem pendidikan — v1.1.0 · PHP <?= PHP_VERSION ?></p>
+  <p class="sub">Wizard pemasangan supra-sistem pendidikan — v1.2.0 · PHP <?= PHP_VERSION ?></p>
 
   <?php if ($error): ?>
     <div class="baris err"><b>✕ Gagal:</b> <?= htmlspecialchars($error) ?></div>

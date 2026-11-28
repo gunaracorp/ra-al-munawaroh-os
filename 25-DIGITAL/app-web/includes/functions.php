@@ -142,7 +142,7 @@ function hari_sekolah(int $n): array
 }
 
 /**
- * Gelar level bintang Zona Anak (Fase 2 — Roadmap #16 "Sistem Bintang & Lencana").
+ * Gelar level bintang Zona Anak (Fase 2 — Roadmap #15 "Sistem Bintang & Lencana").
  * Semakin banyak bintang baik dari doa, permainan, observasi guru, dan karya —
  * semakin tinggi gelar Ananda.
  */
@@ -180,7 +180,7 @@ function level_bintang(int $bintang): array
 }
 
 /**
- * Tambah bintang seorang siswa + deteksi kenaikan gelar (Fase 2 — Roadmap #22
+ * Tambah bintang seorang siswa + deteksi kenaikan gelar (Fase 2 — Roadmap #21
  * "Sertifikat Bermain"). Saat gelar naik, prestasi "Sertifikat …" otomatis
  * tercatat dan sertifikat digital siap dicetak dari Zona Anak.
  *
@@ -232,4 +232,177 @@ function tabel_ada(string $nama): bool
     }
     $q->execute([$nama]);
     return $q->fetch() !== false;
+}
+
+// =====================================================
+//          FASE 3 — ZONA GURU PRODUKTIF
+// =====================================================
+
+/** Enam dimensi perkembangan STPPA. */
+const DIMENSI_STPPA = [
+    'Nilai Agama & Moral', 'Fisik Motorik', 'Kognitif', 'Bahasa', 'Sosial Emosional', 'Seni',
+];
+
+/** Tingkat capaian STPPA: kode => [label lengkap, skor]. */
+const CAPAIAN_STPPA = [
+    'BB'  => ['Belum Berkembang', 1],
+    'MB'  => ['Mulai Berkembang', 2],
+    'BSH' => ['Berkembang Sesuai Harapan', 3],
+    'BSB' => ['Berkembang Sangat Baik', 4],
+];
+
+/** Validasi & normalisasi kode capaian ('' bila tidak sah). */
+function capaian_sah(?string $kode): string
+{
+    $k = strtoupper(trim((string)$kode));
+    return isset(CAPAIAN_STPPA[$k]) ? $k : '';
+}
+
+/** Tahun ajaran aktif ("2026/2027") — berganti setiap 1 Juli. */
+function tahun_ajaran_aktif(?DateTimeImmutable $t = null): string
+{
+    $t = $t ?? zona_wib();
+    $y = (int)$t->format('Y');
+    $m = (int)$t->format('n');
+    return $m >= 7 ? sprintf('%d/%d', $y, $y + 1) : sprintf('%d/%d', $y - 1, $y);
+}
+
+/** Semester berjalan: 1 (Juli–Desember) / 2 (Januari–Juni). */
+function semester_berjalan(): int
+{
+    return (int)zona_wib()->format('n') >= 7 ? 1 : 2;
+}
+
+/** Rentang tanggal sebuah semester: 1 = Jul–Des, 2 = Jan–Jun. */
+function rentang_semester(string $tahunAjaran, int $semester): array
+{
+    [$awal] = explode('/', $tahunAjaran);
+    $y = (int)$awal;
+    if ($semester === 1) {
+        return ['mulai' => sprintf('%d-07-01', $y), 'selesai' => sprintf('%d-12-31', $y)];
+    }
+    return ['mulai' => sprintf('%d-01-01', $y + 1), 'selesai' => sprintf('%d-06-30', $y + 1)];
+}
+
+/** Hari Senin dari minggu yang memuat tanggal (default hari ini). */
+function senin_minggu(?string $iso = null): string
+{
+    $t = $iso ? DateTimeImmutable::createFromFormat('Y-m-d', $iso) : zona_wib();
+    if (!$t) return hari_ini();
+    $t = $t->setTime(0, 0);
+    return $t->modify('monday this week')->format('Y-m-d');
+}
+
+/** Senin minggu berikutnya dari sebuah tanggal Senin. */
+function minggu_depan(string $senin): string
+{
+    return tambah_hari($senin, 7);
+}
+
+/**
+ * Rekap capaian seorang siswa per dimensi STPPA (Fase 3 — portofolio observasi).
+ * Mode (nilai terbanyak; seri diambil yang lebih tinggi) + sebaran + jumlah catatan.
+ */
+function capaian_siswa(PDO $pdo, string $siswaId, string $mulai, string $selesai): array
+{
+    $q = $pdo->prepare("SELECT dimensi, capaian, COUNT(*) n FROM observasi
+        WHERE siswa_id = ? AND tanggal BETWEEN ? AND ? AND capaian IN ('BB','MB','BSH','BSB')
+        GROUP BY dimensi, capaian");
+    $q->execute([$siswaId, $mulai, $selesai]);
+    $sebaran = [];
+    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $sebaran[$r['dimensi']][$r['capaian']] = (int)$r['n'];
+    }
+    $hasil = [];
+    foreach (DIMENSI_STPPA as $d) {
+        if (empty($sebaran[$d])) {
+            $hasil[$d] = ['mode' => null, 'sebaran' => [], 'jumlah' => 0];
+            continue;
+        }
+        $mode = null;
+        $skor = -1;
+        $jumlah = 0;
+        foreach (CAPAIAN_STPPA as $kode => $info) {
+            $n = $sebaran[$d][$kode] ?? 0;
+            $jumlah += $n;
+            if ($n > 0 && $n >= $skor) {           // seri: ambil tingkat lebih tinggi
+                $skor = $n;
+                $mode = $kode;
+            }
+        }
+        $hasil[$d] = ['mode' => $mode, 'sebaran' => $sebaran[$d], 'jumlah' => $jumlah];
+    }
+    return $hasil;
+}
+
+/** Narasi ramah otomatis per dimensi (guru bebas menyunting). */
+function narasi_capaian(string $dimensi, ?string $kode): string
+{
+    $d = strtolower($dimensi);
+    return match ($kode) {
+        'BSB' => "Ananda menunjukkan perkembangan luar biasa pada aspek {$d}; konsisten, mandiri, dan kerap menjadi teladan bagi teman-temannya.",
+        'BSH' => "Ananda berkembang sesuai harapan usianya pada aspek {$d}; gemar mencoba dan bangga atas hasil kerjanya.",
+        'MB'  => "Ananda mulai berkembang pada aspek {$d}; penguatan rutin lewat bermain terbimbing akan sangat membantu.",
+        'BB'  => "Ananda masih memerlukan pendampingan hangat pada aspek {$d}; guru dan keluarga bermitra memberi rangsangan lewat aktivitas menyenangkan.",
+        default => "Belum ada catatan capaian aspek {$d} pada semester ini; ajak Ananda bermain dan diamati lebih lanjut.",
+    };
+}
+
+/**
+ * Susun draf laporan semester lengkap dari data hidup (Fase 3 — evaluasi
+ * semester otomatis). Guru menyunting narasi/catatan sebelum menyimpan.
+ */
+function susun_data_laporan(PDO $pdo, string $siswaId, int $semester, string $tahunAjaran, string $penyusun): array
+{
+    $q = $pdo->prepare('SELECT * FROM siswa WHERE id = ? AND aktif = 1');
+    $q->execute([$siswaId]);
+    $s = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$s) gagal('Ananda tidak ditemukan.');
+
+    $r = rentang_semester($tahunAjaran, $semester);
+
+    // kehadiran semester
+    $q = $pdo->prepare('SELECT status, COUNT(*) n FROM absensi WHERE siswa_id = ? AND tanggal BETWEEN ? AND ? GROUP BY status');
+    $q->execute([$siswaId, $r['mulai'], $r['selesai']]);
+    $hadir = ['HADIR' => 0, 'SAKIT' => 0, 'IZIN' => 0, 'ALPHA' => 0];
+    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        $hadir[$row['status']] = (int)$row['n'];
+    }
+    $totalHari = array_sum($hadir);
+
+    $capaian = capaian_siswa($pdo, $siswaId, $r['mulai'], $r['selesai']);
+
+    $q = $pdo->prepare('SELECT judul, emoji, tanggal FROM prestasi WHERE siswa_id = ? AND tanggal BETWEEN ? AND ? ORDER BY tanggal DESC LIMIT 6');
+    $q->execute([$siswaId, $r['mulai'], $r['selesai']]);
+    $prestasi = $q->fetchAll(PDO::FETCH_ASSOC);
+
+    $q = $pdo->prepare("SELECT COUNT(*) FROM karya WHERE siswa_id = ? AND status = 'DISETUJUI' AND tanggal BETWEEN ? AND ?");
+    $q->execute([$siswaId, $r['mulai'], $r['selesai']]);
+    $karyaTerbit = (int)$q->fetchColumn();
+
+    $cap = [];
+    $narasi = [];
+    foreach (DIMENSI_STPPA as $d) {
+        $cap[$d] = $capaian[$d]['mode'];
+        $narasi[$d] = narasi_capaian($d, $capaian[$d]['mode']);
+    }
+
+    return [
+        'profil' => [
+            'nama' => $s['nama'], 'kelas' => $s['kelas'], 'kelompok' => $s['kelompok'],
+            'wali' => $s['wali'], 'tahun_lahir' => (int)$s['tahun_lahir'], 'emoji' => $s['emoji'],
+        ],
+        'semester' => (string)$semester,
+        'tahun_ajaran' => $tahunAjaran,
+        'rentang' => $r,
+        'kehadiran' => $hadir + ['total' => $totalHari, 'persen' => $totalHari > 0 ? round($hadir['HADIR'] * 100 / $totalHari, 1) : 0.0],
+        'bintang' => (int)$s['bintang'],
+        'level' => level_bintang((int)$s['bintang']),
+        'prestasi' => $prestasi,
+        'karya_terbit' => $karyaTerbit,
+        'capaian' => $cap,
+        'narasi' => $narasi,
+        'penyusun' => $penyusun,
+        'tanggal' => hari_ini(),
+    ];
 }

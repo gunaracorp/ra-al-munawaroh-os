@@ -1,6 +1,6 @@
 ════════════════════════════════════════════════════════════════
   RA AL-MUNAWWAROH OS — PANDUAN INSTALASI di CPANEL (SHARES HOSTING)
-  Khusus pemula · dibuat 28 November 2026 · v1.1.0 (Fase 2: Zona Anak Cerdas)
+  Khusus pemula · dibuat 28 November 2026 · v1.2.0 (Fase 3: Zona Guru Produktif)
 ════════════════════════════════════════════════════════════════
 
 SELAMAT DATANG, BAPAK/IBU!

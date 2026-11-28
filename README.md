@@ -35,20 +35,20 @@ Tujuan kita bukan membuat anak menjadi orang dewasa terlalu cepat. Tujuan kita a
 
 > **Janji inti:** teknologi membantu manusia; tidak menggantikan kehangatan hubungan manusia. Sistem membantu pendidik; tidak menghilangkan kebijaksanaan profesional. Data membantu keputusan; tidak mereduksi anak menjadi angka.
 
-## 🚀 Aplikasi Web Siap Pakai (v1.1.0)
+## 🚀 Aplikasi Web Siap Pakai (v1.2.0)
 
 Supra-sistem ini kini **hidup sebagai aplikasi nyata**, bukan sekadar dokumen:
 [`25-DIGITAL/app-web/`](25-DIGITAL/app-web/README.md) — PHP + MySQL murni
 yang berjalan di **shared hosting cPanel** untuk domain resmi
 **almunawwaroh.web.id**.
 
-| Zona | Sorotan v1.1.0 (Fase 2 Roadmap 99) |
+| Zona | Sorotan v1.2.0 (Fase 1–3 Roadmap 99) |
 | --- | --- |
 | 😇 Zona Anak | 4 permainan (termasuk Kuis Cerdas tanpa tekanan), 6 gelar level bintang, **sertifikat digital siap cetak**, misi doa harian, **portofolio karya** |
-| 👩‍🏫 Zona Guru | Presensi 1-sentuh + rekap mingguan per kelas, observasi 6 dimensi STPPA, **tinjauan karya anak**, pengumuman, ganti sandi mandiri |
+| 👩‍🏫 Zona Guru | Presensi 1-sentuh + rekap mingguan, observasi 6 dimensi STPPA **dengan capaian BB/MB/BSH/BSB**, **RPPH Mingguan** (susun–salin–cetak), **Portofolio Observasi per murid**, **Rapor Semester otomatis**, tinjauan karya, pengumuman, ganti sandi |
 | 👑 Zona Kepala | KPI real-time, grafik SVG vanilla, **pelacak Roadmap 99**, persetujuan cepat karya, audit kepatuhan |
 
-Instalasi cPanel satu klik via `install.php` (13 tabel + data awal lengkap),
+Instalasi cPanel satu klik via `install.php` (15 tabel + indeks, data awal lengkap),
 panduan pemula berbahasa Indonesia tersedia di dalam paket.
 Riwayat rilis: lihat [CHANGELOG.md](CHANGELOG.md).
 

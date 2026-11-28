@@ -42,7 +42,7 @@ const EMOJI_BENDA = ["🍎", "🍊", "🍌", "🌸", "⭐", "🎈", "🍓", "�
 const MEMO_EMOJI = ["🕌", "⭐", "🌙", "🚀", "🌈", "🌸", "🍀", "🐬"];
 const EMOJI_KARYA = ["🎨", "🌈", "🏰", "🌸", "🚗", "🐦", "✨", "🌿"];
 
-// Fase 2 — Roadmap #23 "Penilaian Mini Tanpa Tekanan": kuis ceria campuran.
+// Fase 2 — Roadmap #22 "Penilaian Mini Tanpa Tekanan": kuis ceria campuran.
 const KUIS_BANK = [
   { soal: "Manakah buah yang berwarna KUNING?", opsi: ["🍎", "🍌", "🍇"], benar: 1 },
   { soal: "Manakah benda berwarna MERAH?", opsi: ["🍓", "🍊", "🍋"], benar: 0 },
@@ -806,6 +806,13 @@ async function tamatGame() {
 //                      ZONA GURU
 // ============================================================
 let guruTab = "beranda";
+let rppmEdit = null;          // Fase 3: null = daftar, objek = editor RPPH
+let portoSiswaId = null;      // Fase 3: siswa terpilih di tab portofolio
+let portoKelas = "semua";
+let portoData = null;
+let raporSemester = null;     // Fase 3: diisi saat tab rapor dibuka
+let raporTahun = "";
+let raporKelas = "semua";
 
 function renderGuru() {
   const d = guruData;
@@ -821,6 +828,9 @@ function renderGuru() {
           <button data-t="beranda" class="aktif" onclick="guruPindah('beranda')">🏠 Beranda</button>
           <button data-t="presensi" onclick="guruPindah('presensi')">✅ Presensi</button>
           <button data-t="observasi" onclick="guruPindah('observasi')">📓 Observasi</button>
+          <button data-t="rpph" onclick="guruPindah('rpph')">🗓 RPPH</button>
+          <button data-t="portofolio" onclick="guruPindah('portofolio')">🗂 Portofolio</button>
+          <button data-t="rapor" onclick="guruPindah('rapor')">📊 Rapor</button>
           <button data-t="karya" onclick="guruPindah('karya')">🎨 Karya</button>
           <button data-t="materi" onclick="guruPindah('materi')">📚 Materi</button>
           <button data-t="pengumuman" onclick="guruPindah('pengumuman')">📢 Pengumuman</button>
@@ -857,7 +867,8 @@ function renderGuruTab() {
         <div class="kaca kpi"><span class="ikon">⏳</span><b>${belumPresensi}</b><span>Belum Presensi</span></div>
         <div class="kaca kpi"><span class="ikon">🎨</span><b>${karyaMenunggu}</b><span>Karya Menunggu</span></div>
         <div class="kaca kpi"><span class="ikon">📓</span><b>${d.observasi.length}</b><span>Observasi Terbaru</span></div>
-        <div class="kaca kpi"><span class="ikon">📚</span><b>${d.materi.length}</b><span>Materi Tersedia</span></div>
+        <div class="kaca kpi"><span class="ikon">🗓</span><b>${rpphMingguIni(d).length ? rpphMingguIni(d).length : "—"}</b><span>RPPH Minggu Ini</span></div>
+        <div class="kaca kpi"><span class="ikon">📊</span><b>${(d.laporan || []).length}/${d.siswa.length}</b><span>Rapor Tersusun</span></div>
       </div>
       <div class="grid-2">
         <div class="kaca">
@@ -876,9 +887,10 @@ function renderGuruTab() {
           <div style="display:grid;gap:10px">
             <button class="tombol tombol-utama tombol-mini" onclick="guruPindah('presensi')">✅ Isi Presensi Hari Ini</button>
             ${karyaMenunggu ? `<button class="tombol tombol-kaca tombol-mini" onclick="guruPindah('karya')">🎨 Tinjau ${karyaMenunggu} Karya Ananda</button>` : ""}
+            <button class="tombol tombol-kaca tombol-mini" onclick="guruPindah('rpph')">🗓 Susun RPPH Mingguan</button>
             <button class="tombol tombol-kaca tombol-mini" onclick="guruPindah('observasi')">📓 Tulis Observasi</button>
+            <button class="tombol tombol-kaca tombol-mini" onclick="guruPindah('rapor')">📊 Susun Rapor Semester</button>
             <button class="tombol tombol-kaca tombol-mini" onclick="guruPindah('pengumuman')">📢 Buat Pengumuman</button>
-            <button class="tombol tombol-kaca tombol-mini" onclick="window.print()">🖨 Cetak Halaman Ini</button>
           </div>
           <div class="kaca" style="margin-top:16px;background:rgba(16,217,160,.06)">
             <p style="font-size:.82rem;color:var(--redup)">
@@ -924,6 +936,7 @@ function renderGuruTab() {
       <div class="kop-judul">
         <span class="senar">Jurnal Perkembangan</span>
         <h2>📓 Observasi Baru</h2>
+        <p>Catatan mengalir ke portofolio & rapor semester Ananda — beri tingkat capaian STPPA agar laporan menyusun diri.</p>
       </div>
       <div class="grid-2">
         <div class="kaca spektrum">
@@ -943,6 +956,17 @@ function renderGuruTab() {
             <div class="kolom">
               <label>Catatan (apa yang Ananda lakukan)</label>
               <textarea id="obsCatatan" required placeholder="Contoh: Ananda menyusun balok 10 tinggi tanpa roboh, lalu menyebutkan 'menara'."></textarea>
+            </div>
+            <div class="kolom">
+              <label>Tingkat capaian (STPPA)</label>
+              <select id="obsCapaian">
+                <option value="">— tanpa capaian —</option>
+                ${(d.capaian || []).map((c) => `<option value="${esc(c.kode)}" ${c.kode === "BSH" ? "selected" : ""}>${esc(c.kode)} — ${esc(c.label)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="kolom">
+              <label>Tindak lanjut (opsional)</label>
+              <input id="obsTindak" placeholder="Contoh: puji di depan kelas; ajak menyusun lebih tinggi besok.">
             </div>
             <div class="kolom">
               <label>Beri bintang adab (0–5)</label>
@@ -967,6 +991,12 @@ function renderGuruTab() {
           </div>
         </div>
       </div>`;
+  } else if (guruTab === "rpph") {
+    renderRpphTab();
+  } else if (guruTab === "portofolio") {
+    renderPortofolioTab();
+  } else if (guruTab === "rapor") {
+    renderRaporTab();
   } else if (guruTab === "materi") {
     renderMateriGuru();
   } else if (guruTab === "karya") {
@@ -1179,8 +1209,10 @@ async function simpanObservasi(ev) {
       dimensi: $("#obsDimensi").value,
       catatan: $("#obsCatatan").value,
       bintang: parseInt($("#obsBintang").value, 10),
+      capaian: $("#obsCapaian") ? $("#obsCapaian").value : "",
+      tindak_lanjut: $("#obsTindak") ? $("#obsTindak").value : "",
     });
-    toast("Observasi tersimpan — jazaakumullah khairan 🤍");
+    toast("Observasi tersimpan — tercatat di portofolio & rapor Ananda 🤍");
     guruData = await api("data_guru");
     renderGuruTab();
   } catch (e) { toast(esc(e.message), true); }
@@ -1199,6 +1231,806 @@ async function simpanPengumuman(ev) {
     renderGuruTab();
   } catch (e) { toast(esc(e.message), true); }
   return false;
+}
+
+// ============================================================
+//         FASE 3 — RPPH MINGGUAN (Zona Guru Produktif)
+// ============================================================
+const HARI_RPPH = ["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
+const CAPAIAN_WARNA = { BB: "pil-merah", MB: "pil-kuning", BSH: "pil-biru", BSB: "pil-hijau" };
+
+function pilCapaian(kode) {
+  return kode ? `<span class="pil ${CAPAIAN_WARNA[kode] || "pil-biru"}">${kode}</span>` : '<span class="pil" style="opacity:.55">—</span>';
+}
+function pilCapaianPanjang(kode) {
+  const c = (guruData.capaian || []).find((x) => x.kode === kode);
+  return kode ? `<span class="pil ${CAPAIAN_WARNA[kode] || "pil-biru"}" title="${esc(c ? c.label : "")}">${kode} · ${esc(c ? c.label : "")}</span>` : '<span class="pil" style="opacity:.55">belum diamati</span>';
+}
+
+/** RPPH milik minggu berjalan (untuk KPI beranda). */
+function rpphMingguIni(d) {
+  return (d.rppm || []).filter((r) => r.minggu_mulai === (d.senin_ini || ""));
+}
+
+function formatISO(t) {
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+}
+function tambahHariJS(iso, n) {
+  const t = new Date(iso + "T00:00:00");
+  t.setDate(t.getDate() + n);
+  return formatISO(t);
+}
+function tanggalPendek(iso) {
+  const t = new Date(iso + "T00:00:00");
+  if (isNaN(t)) return iso;
+  return `${t.getDate()} ${NAMA_BULAN[t.getMonth() + 1]} ${t.getFullYear()}`;
+}
+function semesterJS() { return new Date().getMonth() + 1 >= 7 ? 1 : 2; }
+
+function rppmBaru() {
+  const d = guruData;
+  return {
+    id: "",
+    kelompok: "A",
+    semester: String(semesterJS()),
+    tahun_ajaran: d.tahun_ajaran || "2026/2027",
+    tema: "",
+    sub_tema: "",
+    minggu_mulai: tambahHariJS(d.senin_ini || d.hari_ini, 7),
+    catatan: "",
+    status: "DRAF",
+    hari: { 1: hariBaruRpph(), 2: hariBaruRpph(), 3: hariBaruRpph(), 4: hariBaruRpph(), 5: hariBaruRpph() },
+  };
+}
+function hariBaruRpph() {
+  return {
+    pembuka: "Lingkaran pagi: salam, doa bersama, lagu ceria, dan berkenalan dengan tema.",
+    inti: [],
+    istirahat: "Snack sehat, bermain bebas di halaman, ke toilet bergantian.",
+    penutup: "Refleksi kegiatan hari ini, doa pulang, dan bersalaman.",
+  };
+}
+
+function renderRpphTab() {
+  if (rppmEdit) renderRpphEditor();
+  else renderRpphDaftar();
+}
+
+function renderRpphDaftar() {
+  const d = guruData;
+  const w = $("#guruKonten");
+  if (!w) return;
+  const daftar = d.rppm || [];
+  const mingguIni = rpphMingguIni(d);
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">Fase 3 · Zona Guru Produktif</span>
+      <h2>🗓 RPPH Mingguan</h2>
+      <p>Rencana kegiatan harian Senin–Jumat per tema — tersimpan rapi, siap dicetak, dan tinggal disalin untuk minggu berikutnya.</p>
+    </div>
+    <div class="grid-2" style="margin-bottom:22px">
+      <div class="kaca spektrum" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <div style="flex:1;min-width:220px">
+          <h3 style="font-size:.95rem;margin-bottom:6px">Minggu ini (${tanggalPendek(d.senin_ini || d.hari_ini)})</h3>
+          ${mingguIni.length
+            ? `<p style="color:var(--redup);font-size:.85rem">${mingguIni.map((r) => `<span class="pil ${r.status === "FINAL" ? "pil-hijau" : "pil-kuning"}">${esc(r.tema)} · ${r.status}</span>`).join(" ")}</p>`
+            : `<p style="color:var(--redup);font-size:.85rem">Belum ada RPPH untuk minggu ini — ayo susun sekarang.</p>`}
+        </div>
+        <button class="tombol tombol-utama tombol-mini" onclick="bukaEditorBaru()">➕ Susun Minggu Baru</button>
+      </div>
+      <div class="kaca" style="background:rgba(34,211,238,.05)">
+        <p style="font-size:.82rem;color:var(--redup);line-height:1.8">
+          💡 <b style="color:var(--teks)">Irama harian RA:</b> pembuka ±10′ · kegiatan inti ±60′ (bermain terpusat)
+          · istirahat ±30′ · penutup ±15′. Kaitkan tiap kegiatan dengan dimensi STPPA agar
+          observasi dan rapor semester menyusun sendiri.
+        </p>
+      </div>
+    </div>
+    ${daftar.length ? daftar.map((r) => kartuRppm(r)).join("")
+      : `<div class="kaca" style="text-align:center;padding:34px"><p style="color:var(--redup)">Belum ada RPPH tersimpan. Tekan <b>Susun Minggu Baru</b> untuk memulai.</p></div>`}`;
+}
+
+function kartuRppm(r) {
+  const d = guruData;
+  const final = r.status === "FINAL";
+  return `
+    <div class="langkah-baris rppm-kartu">
+      <span class="no">🗓</span>
+      <div class="isi">
+        <b>${esc(r.tema)} ${r.sub_tema ? `— ${esc(r.sub_tema)}` : ""}</b>
+        <p>${tanggalPendek(r.minggu_mulai)} s.d. ${tanggalPendek(r.minggu_selesai)} · ${r.hari_terisi}/5 hari terisi · ${esc(r.penulis)}</p>
+        <p style="margin-top:4px">
+          <span class="pil ${r.kelompok === "A" ? "pil-hijau" : "pil-biru"}">Kelompok ${esc(r.kelompok)}</span>
+          <span class="pil pil-ungu">Sem. ${esc(r.semester)} · ${esc(r.tahun_ajaran)}</span>
+        </p>
+      </div>
+      <div class="meta">
+        <span class="pil ${final ? "pil-hijau" : "pil-kuning"}">${esc(r.status)}</span>
+        <span class="tgl">📅 ${tanggalPendek(r.minggu_mulai)}</span>
+        <div class="rppm-aksi">
+          <button class="tombol-status hadir" onclick="bukaEditorRppm('${esc(r.id)}')">✎ Sunting</button>
+          <button class="tombol-status izin" onclick="cetakRppm('${esc(r.id)}')">🖨 Cetak</button>
+          <button class="tombol-status ${final ? "alpha" : "hadir"}" onclick="toggleFinalRppm('${esc(r.id)}','${final ? "DRAF" : "FINAL"}')">${final ? "↩ Buka" : "✓ Final"}</button>
+          <button class="tombol-status sakit" onclick="salinRppm('${esc(r.id)}')">⧉ Salin</button>
+          <button class="tombol-status alpha" onclick="hapusRppm('${esc(r.id)}')">✕</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderRpphEditor() {
+  const e = rppmEdit;
+  const w = $("#guruKonten");
+  if (!w || !e) return;
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">${e.id ? "Sunting RPPH" : "RPPH Baru"}</span>
+      <h2>🗓 ${esc(e.tema || "Tema minggu belum diisi")}</h2>
+    </div>
+    <div class="kaca spektrum" style="margin-bottom:18px">
+      <datalist id="metodeRpph">${["Bermain bebas", "Bermain terbimbing", "Eksplorasi", "Bercerita", "Demonstrasi", "Praktik langsung", "Proyek kelompok", "Bernyanyi & gerak"].map((m) => `<option value="${m}">`).join("")}</datalist>
+      <div class="grid-2">
+        <div class="kolom"><label>Kelompok usia</label>
+          <select onchange="rppmEdit.kelompok=this.value">
+            <option value="A" ${e.kelompok === "A" ? "selected" : ""}>A — Kelas Anggur (4–5 th)</option>
+            <option value="B" ${e.kelompok === "B" ? "selected" : ""}>B — Kelas Melon (5–6 th)</option>
+          </select></div>
+        <div class="kolom"><label>Semester</label>
+          <select onchange="rppmEdit.semester=this.value">
+            <option value="1" ${e.semester === "1" ? "selected" : ""}>1 — Juli s.d. Desember</option>
+            <option value="2" ${e.semester === "2" ? "selected" : ""}>2 — Januari s.d. Juni</option>
+          </select></div>
+        <div class="kolom"><label>Tahun ajaran</label>
+          <input value="${esc(e.tahun_ajaran)}" placeholder="2026/2027" oninput="rppmEdit.tahun_ajaran=this.value"></div>
+        <div class="kolom"><label>Senin minggu</label>
+          <input type="date" value="${esc(e.minggu_mulai)}" onchange="ubahMingguRppm(this.value)"></div>
+        <div class="kolom"><label>Tema</label>
+          <input value="${esc(e.tema)}" placeholder="Contoh: Diriku" oninput="rppmEdit.tema=this.value"></div>
+        <div class="kolom"><label>Sub tema</label>
+          <input value="${esc(e.sub_tema)}" placeholder="Contoh: Anggota Tubuhku" oninput="rppmEdit.sub_tema=this.value"></div>
+      </div>
+      <div class="kolom"><label>Catatan minggu (opsional)</label>
+        <textarea rows="2" oninput="rppmEdit.catatan=this.value" placeholder="Misal: fokus penguatan adab makan untuk beberapa Ananda…">${esc(e.catatan)}</textarea></div>
+    </div>
+    ${[1, 2, 3, 4, 5].map((h) => kartuHariRpph(h)).join("")}
+    <div class="baris-atas" style="margin-top:24px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="tombol tombol-kaca tombol-mini" onclick="tutupEditorRppm()">← Daftar</button>
+        ${e.id ? `<button class="tombol tombol-kaca tombol-mini" onclick="cetakRppm('${esc(e.id)}')">🖨 Cetak</button>` : ""}
+        <button class="tombol tombol-kaca tombol-mini" onclick="simpanRppm(false)">💾 Simpan Draf</button>
+        <button class="tombol tombol-utama tombol-mini" onclick="simpanRppm(true)">✅ Finalisasi</button>
+      </div>
+      <span class="pil ${e.status === "FINAL" ? "pil-hijau" : "pil-kuning"}">${esc(e.status || "DRAF")}</span>
+    </div>`;
+}
+
+function kartuHariRpph(h) {
+  const e = rppmEdit;
+  const hari = e.hari[h];
+  const tgl = tanggalPendek(tambahHariJS(e.minggu_mulai, h - 1));
+  return `
+    <div class="kaca rpph-hari">
+      <div class="baris-atas">
+        <h3 style="font-size:.98rem">📅 ${HARI_RPPH[h]} <span class="rpph-tgl">${esc(tgl)}</span></h3>
+        <span class="pil pil-ungu">${hari.inti.length} kegiatan inti</span>
+      </div>
+      <div class="kolom"><label>Kegiatan pembuka — ±10 menit</label>
+        <textarea rows="2" oninput="rppmEdit.hari[${h}].pembuka=this.value">${esc(hari.pembuka)}</textarea></div>
+      <div class="kolom" style="margin-bottom:8px"><label>Kegiatan inti — ±60 menit</label></div>
+      ${hari.inti.map((k, i) => kartuKegiatanRpph(h, i)).join("")}
+      <button class="tombol tombol-kaca tombol-mini" ${hari.inti.length >= 5 ? "disabled" : ""} onclick="tambahKegiatanRpph(${h})">➕ Tambah Kegiatan</button>
+      <div class="grid-2" style="margin-top:14px">
+        <div class="kolom"><label>Istirahat — ±30 menit</label>
+          <input value="${esc(hari.istirahat)}" oninput="rppmEdit.hari[${h}].istirahat=this.value"></div>
+        <div class="kolom"><label>Kegiatan penutup — ±15 menit</label>
+          <input value="${esc(hari.penutup)}" oninput="rppmEdit.hari[${h}].penutup=this.value"></div>
+      </div>
+    </div>`;
+}
+
+function kartuKegiatanRpph(h, i) {
+  const k = rppmEdit.hari[h].inti[i];
+  return `
+    <div class="kegiatan-kartu">
+      <div class="kolom"><label>Kegiatan ${i + 1}</label>
+        <input value="${esc(k.nama)}" oninput="rppmEdit.hari[${h}].inti[${i}].nama=this.value" placeholder="Contoh: Menyusun balok menjadi menara tinggi"></div>
+      <div class="kegiatan-grid">
+        <div class="kolom"><label>Dimensi STPPA</label>
+          <select onchange="rppmEdit.hari[${h}].inti[${i}].dimensi=this.value">
+            <option value="">— pilih —</option>
+            ${(guruData.dimensi || []).map((x) => `<option ${k.dimensi === x ? "selected" : ""}>${esc(x)}</option>`).join("")}
+          </select></div>
+        <div class="kolom"><label>Metode</label>
+          <input list="metodeRpph" value="${esc(k.metode)}" oninput="rppmEdit.hari[${h}].inti[${i}].metode=this.value" placeholder="Bermain terbimbing…"></div>
+        <div class="kolom"><label>Menit</label>
+          <input type="number" min="5" max="90" value="${k.menit || ""}" oninput="rppmEdit.hari[${h}].inti[${i}].menit=parseInt(this.value,10)||0"></div>
+      </div>
+      <div class="kolom"><label>Media / alat</label>
+        <div style="display:flex;gap:8px">
+          <input style="flex:1" value="${esc(k.media)}" oninput="rppmEdit.hari[${h}].inti[${i}].media=this.value" placeholder="Balok, kartu gambar, adonan…">
+          <button class="tombol-status alpha" title="Hapus kegiatan" onclick="hapusKegiatanRpph(${h},${i})">✕</button>
+        </div></div>
+    </div>`;
+}
+
+function ubahMingguRppm(v) {
+  if (!v) return;
+  rppmEdit.minggu_mulai = v;
+  renderRpphEditor();
+}
+function tambahKegiatanRpph(h) {
+  rppmEdit.hari[h].inti.push({ nama: "", dimensi: "", metode: "", media: "", menit: 20 });
+  renderRpphEditor();
+}
+function hapusKegiatanRppm(h, i) {
+  rppmEdit.hari[h].inti.splice(i, 1);
+  renderRpphEditor();
+}
+function tutupEditorRppm() {
+  rppmEdit = null;
+  renderRpphTab();
+}
+function bukaEditorBaru() {
+  rppmEdit = rppmBaru();
+  renderRpphTab();
+}
+
+async function bukaEditorRppm(id) {
+  try {
+    const d = await api("detail_rppm", { id });
+    const r = d.rppm;
+    rppmEdit = {
+      id: r.id, kelompok: r.kelompok, semester: String(r.semester), tahun_ajaran: r.tahun_ajaran,
+      tema: r.tema, sub_tema: r.sub_tema || "", minggu_mulai: r.minggu_mulai, catatan: r.catatan || "",
+      status: r.status,
+      hari: {},
+    };
+    for (let h = 1; h <= 5; h++) {
+      const x = d.hari[h];
+      rppmEdit.hari[h] = x
+        ? { pembuka: x.pembuka || "", inti: (x.inti || []).map((k) => ({
+            nama: k.nama || "", dimensi: k.dimensi || "", metode: k.metode || "", media: k.media || "", menit: +k.menit || 0,
+          })), istirahat: x.istirahat || "", penutup: x.penutup || "" }
+        : hariBaruRpph();
+    }
+    renderRpphTab();
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function simpanRppm(final) {
+  const e = rppmEdit;
+  if (!e) return;
+  if (!e.tema.trim()) { toast("Tema minggu wajib diisi.", true); return; }
+  if (!/^\d{4}\/\d{4}$/.test(e.tahun_ajaran.trim())) { toast("Format tahun ajaran: 2026/2027", true); return; }
+  const body = {
+    id: e.id, kelompok: e.kelompok, semester: e.semester, tahun_ajaran: e.tahun_ajaran.trim(),
+    tema: e.tema, sub_tema: e.sub_tema, minggu_mulai: e.minggu_mulai, catatan: e.catatan,
+    hari: [1, 2, 3, 4, 5].map((h) => ({
+      hari: h,
+      pembuka: e.hari[h].pembuka,
+      inti: e.hari[h].inti.filter((k) => k.nama.trim() !== ""),
+      istirahat: e.hari[h].istirahat,
+      penutup: e.hari[h].penutup,
+    })),
+  };
+  if (final) body.status = "FINAL";
+  try {
+    const d = await api("simpan_rppm", body);
+    toast(final ? "RPPH difinalisasi — RPPH FINAL terkunci sunting, buka kembali bila perlu." : "Draf RPPH tersimpan 💾");
+    rppmEdit = null;
+    guruData = await api("data_guru");
+    renderGuruTab();
+  } catch (e2) { toast(esc(e2.message), true); }
+}
+
+async function toggleFinalRppm(id, status) {
+  try {
+    await api("final_rppm", { id, status });
+    toast(status === "FINAL" ? "RPPH difinalisasi ✅" : "RPPH dibuka kembali menjadi draf.");
+    guruData = await api("data_guru");
+    renderRpphTab();
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function salinRppm(id) {
+  try {
+    const d = await api("salin_rppm", { id });
+    toast(`RPPH disalin untuk minggu ${tanggalPendek(d.minggu_mulai)} — silakan disunting 🗓`);
+    guruData = await api("data_guru");
+    renderRpphTab();
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function hapusRppm(id) {
+  if (!confirm("Hapus RPPH minggu ini beserta seluruh kegiatannya? Tindakan ini tidak bisa dibatalkan.")) return;
+  try {
+    await api("hapus_rppm", { id });
+    toast("RPPH dihapus.");
+    guruData = await api("data_guru");
+    renderRpphTab();
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function cetakRppm(id) {
+  try {
+    const d = await api("detail_rppm", { id });
+    bukaModal(dokumenRpphHtml(d) + `
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button class="tombol tombol-utama" style="flex:1" onclick="cetakDokumen()">🖨 Cetak / Simpan PDF</button>
+        <button class="tombol tombol-kaca" style="flex:1" onclick="tutupModal()">Tutup</button>
+      </div>`);
+    const kotak = document.querySelector(".modal-kotak");
+    if (kotak) kotak.classList.add("modal-dokumen");
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+function cetakDokumen() {
+  document.body.classList.add("mode-cetak");
+  window.print();
+  setTimeout(() => document.body.classList.remove("mode-cetak"), 800);
+}
+
+function dokumenRpphHtml(d) {
+  const r = d.rppm;
+  return `
+  <div class="dokumen" id="dokCetak">
+    <p class="dok-sekolah">RAUDHATUL ATHFAL AL-MUNAWWAROH</p>
+    <p class="dok-alamat">Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya · almunawwaroh.web.id</p>
+    <h3 class="dok-judul">RENCANA PELAKSANAAN PEMBELAJARAN HARIAN (RPPH) — MINGGUAN</h3>
+    <table class="dok-tabel dok-identitas">
+      <tr><td>Kelompok</td><td>: ${esc(r.kelompok)} (${r.kelompok === "A" ? "Anggur" : "Melon"})</td><td>Semester</td><td>: ${esc(String(r.semester))} · ${esc(r.tahun_ajaran)}</td></tr>
+      <tr><td>Minggu</td><td>: ${tanggalPendek(r.minggu_mulai)} s.d. ${tanggalPendek(r.minggu_selesai)}</td><td>Penyusun</td><td>: ${esc(r.penulis)}</td></tr>
+      <tr><td>Tema</td><td>: ${esc(r.tema)}</td><td>Sub Tema</td><td>: ${esc(r.sub_tema || "—")}</td></tr>
+    </table>
+    ${[1, 2, 3, 4, 5].map((h) => {
+      const x = d.hari[h];
+      if (!x) return "";
+      return `
+      <div class="dok-hari">
+        <div class="dok-hari-judul">${HARI_RPPH[h]} · ${tanggal(x.tanggal, false)}</div>
+        <table class="dok-tabel">
+          <tr><th style="width:130px">Kegiatan Pembuka<br><small>± 10 menit</small></th><td>${esc(x.pembuka || "—")}</td></tr>
+          <tr><th>Kegiatan Inti<br><small>± 60 menit</small></th><td>${(x.inti || []).length ? x.inti.map((k) => `
+            <div class="dok-kegiatan">
+              <b>${esc(k.nama)}</b>${k.menit ? ` <span class="dok-menit">${k.menit} menit</span>` : ""}
+              ${k.dimensi ? `<span class="dok-dim">${esc(k.dimensi)}</span>` : ""}
+              ${k.metode ? `<span class="dok-dim">Metode: ${esc(k.metode)}</span>` : ""}
+              ${k.media ? `<span class="dok-dim">Media: ${esc(k.media)}</span>` : ""}
+            </div>`).join("") : "—"}</td></tr>
+          <tr><th>Istirahat<br><small>± 30 menit</small></th><td>${esc(x.istirahat || "—")}</td></tr>
+          <tr><th>Kegiatan Penutup<br><small>± 15 menit</small></th><td>${esc(x.penutup || "—")}</td></tr>
+        </table>
+      </div>`;
+    }).join("")}
+    ${r.catatan ? `<p class="dok-catatan"><b>Catatan minggu:</b> ${esc(r.catatan)}</p>` : ""}
+    <div class="dok-ttd">
+      <div><p class="dok-kecil">Guru Kelas</p><p class="dok-nama-ttd">${esc(r.penulis)}</p></div>
+      <div><p class="dok-kecil">Tasikmalaya, ${tanggal(r.minggu_selesai)}</p><p class="dok-nama-ttd">Hj. Euis Komariah, S.Pd.AUD</p><p class="dok-kecil">Kepala RA AL-MUNAWWAROH</p></div>
+    </div>
+    <p class="dok-credit">Design by Digiman.id — PT Digital Bisnis Manajemen · Licensing by PT Top Konsultan Internasional · Hosting & Domain by Juragan Website</p>
+  </div>`;
+}
+
+// ============================================================
+//      FASE 3 — PORTOFOLIO OBSERVASI (Zona Guru Produktif)
+// ============================================================
+async function renderPortofolioTab() {
+  const d = guruData;
+  const w = $("#guruKonten");
+  if (!w) return;
+  if (!portoSiswaId && d.siswa.length) portoSiswaId = d.siswa[0].id;
+  const daftar = d.siswa.filter((s) => portoKelas === "semua" || s.kelas === portoKelas);
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">Fase 3 · Zona Guru Produktif</span>
+      <h2>🗂 Portofolio Observasi</h2>
+      <p>Satu layar memuat seluruh catatan perkembangan Ananda — capaian STPPA, jejak observasi, karya, dan prestasi.</p>
+    </div>
+    <div class="grid-2 porto-grid">
+      <div class="kaca">
+        <div class="saring" style="margin-bottom:12px">
+          ${["semua", "Anggur", "Melon"].map((k) => `<button class="${portoKelas === k ? "aktif" : ""}" onclick="gantiPortoKelas('${k}')">${k === "semua" ? "Semua Kelas" : k}</button>`).join("")}
+        </div>
+        <div class="tabel-gulir porto-daftar" style="max-height:600px">
+          ${daftar.length ? daftar.map((s) => `
+          <button class="porto-siswa ${s.id === portoSiswaId ? "aktif" : ""}" data-id="${esc(s.id)}" onclick="pilihPortoSiswa('${esc(s.id)}')">
+            <span class="emo">${esc(s.emoji)}</span>
+            <span class="info"><b>${esc(s.nama)}</b><span>Kelas ${esc(s.kelas)} · ⭐ ${s.bintang}</span></span>
+          </button>`).join("") : `<p style="color:var(--redup);padding:20px;font-size:.85rem">Tidak ada murid pada filter ini.</p>`}
+        </div>
+      </div>
+      <div id="portoDetail">
+        <div class="kaca" style="text-align:center;padding:34px;color:var(--redup)">Memuat portofolio…</div>
+      </div>
+    </div>`;
+  muatPortofolio();
+}
+
+function gantiPortoKelas(k) {
+  portoKelas = k;
+  renderPortofolioTab();
+}
+
+async function pilihPortoSiswa(id) {
+  portoSiswaId = id;
+  $$(".porto-siswa").forEach((b) => b.classList.toggle("aktif", b.dataset.id === id));
+  muatPortofolio();
+}
+
+async function muatPortofolio() {
+  const wadah = $("#portoDetail");
+  if (!wadah || !portoSiswaId) return;
+  try {
+    portoData = await api("portfolio_siswa", { siswa_id: portoSiswaId });
+    renderPortoDetail();
+  } catch (e) {
+    wadah.innerHTML = `<div class="kaca" style="padding:26px;text-align:center"><p style="color:var(--coral)">${esc(e.message)}</p></div>`;
+  }
+}
+
+function renderPortoDetail() {
+  const p = portoData;
+  const wadah = $("#portoDetail");
+  if (!wadah || !p) return;
+  const cap = p.capaian || {};
+  wadah.innerHTML = `
+    <div class="kaca spektrum porto-kepala">
+      <div class="doa-baris" style="border:0;background:transparent;padding:0;margin-bottom:14px">
+        <span style="font-size:2.4rem">${esc(p.profil.emoji)}</span>
+        <div class="info">
+          <b style="font-size:1.05rem">${esc(p.profil.nama)}</b>
+          <span>Kelas ${esc(p.profil.kelas)} · Kelompok ${esc(p.profil.kelompok)} · Wali: ${esc(p.profil.wali || "—")}</span>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:1.5rem">${esc(p.profil.level ? p.profil.level.emoji : "⭐")}</div>
+          <b style="color:var(--amber)">⭐ ${p.profil.bintang}</b>
+        </div>
+      </div>
+      <div class="kpi-grid" style="margin-bottom:0">
+        <div class="kpi" style="background:transparent;border:0;padding:6px"><span class="ikon">✅</span><b>${p.kehadiran.persen}%</b><span>Hadir (Sem. ${esc(p.semester)})</span></div>
+        <div class="kpi" style="background:transparent;border:0;padding:6px"><span class="ikon">📓</span><b>${(p.observasi || []).length}</b><span>Catatan Observasi</span></div>
+        <div class="kpi" style="background:transparent;border:0;padding:6px"><span class="ikon">🎨</span><b>${(p.karya || []).length}</b><span>Karya</span></div>
+        <div class="kpi" style="background:transparent;border:0;padding:6px"><span class="ikon">🏅</span><b>${(p.prestasi || []).length}</b><span>Prestasi</span></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <button class="tombol tombol-utama tombol-mini" onclick="guruPindah('observasi')">✎ Tulis Observasi Baru</button>
+        <button class="tombol tombol-kaca tombol-mini" onclick="cetakPortofolio()">🖨 Cetak Portofolio</button>
+      </div>
+    </div>
+    <div class="kaca" style="margin-top:16px">
+      <h3 style="margin-bottom:14px">📊 Capaian STPPA — Semester ${esc(p.semester)} ${esc(p.tahun_ajaran)}</h3>
+      ${(guruData.dimensi || []).map((dmin) => {
+        const c = cap[dmin] || { mode: null, sebaran: {}, jumlah: 0 };
+        return `
+        <div class="porto-cap-baris">
+          <b>${esc(dmin)}</b>
+          <div class="porto-cap-tengah">
+            ${pilCapaianPanjang(c.mode)}
+            <span class="porto-sebaran">${Object.entries(c.sebaran || {}).map(([k, n]) => `${k}:${n}`).join(" · ") || "belum ada data"}</span>
+          </div>
+          <span class="pil ${c.jumlah ? "pil-biru" : ""}" style="${c.jumlah ? "" : "opacity:.55"}">${c.jumlah} catatan</span>
+        </div>`;
+      }).join("")}
+      <p style="font-size:.72rem;color:var(--redup);margin-top:12px">Keterangan: BB = Belum Berkembang · MB = Mulai Berkembang · BSH = Berkembang Sesuai Harapan · BSB = Berkembang Sangat Baik. Level dihitung dari catatan capaian terbanyak semester ini.</p>
+    </div>
+    <div class="kaca" style="margin-top:16px">
+      <h3 style="margin-bottom:14px">📓 Jejak Observasi</h3>
+      <div class="tabel-gulir" style="max-height:460px">
+        ${(p.observasi || []).length ? p.observasi.map((o) => `
+        <div class="porto-tl-item">
+          <div class="porto-tl-tgl">${tanggal(o.tanggal, false)} ${o.capaian ? pilCapaian(o.capaian) : ""}</div>
+          <div class="porto-tl-isi">
+            <span class="pil pil-ungu">${esc(o.dimensi)}</span>
+            <p>${esc(o.catatan)}</p>
+            ${o.tindak_lanjut ? `<p class="porto-tindak">↪ Tindak lanjut: ${esc(o.tindak_lanjut)}</p>` : ""}
+            <span class="ket">✍ ${esc(o.penulis)}${o.bintang ? " · " + "⭐".repeat(Math.min(o.bintang, 5)) : ""}</span>
+          </div>
+        </div>`).join("") : `<p style="color:var(--redup);padding:16px;font-size:.88rem">Belum ada catatan observasi untuk Ananda ini semester berjalan.</p>`}
+      </div>
+    </div>
+    ${(p.karya || []).length || (p.prestasi || []).length ? `
+    <div class="grid-2" style="margin-top:16px">
+      ${(p.karya || []).length ? `
+      <div class="kaca">
+        <h3 style="margin-bottom:12px">🎨 Karya Ananda</h3>
+        ${p.karya.map((k) => `
+        <div class="kartu-karya">
+          <span class="em">${esc(k.emoji)}</span>
+          <div class="info"><b>${esc(k.judul)}</b>
+            <span class="ket">${tanggal(k.tanggal, false)} · ${k.status === "DISETUJUI" ? "✅ terbit" : k.status === "MENUNGGU" ? "⏳ dicek" : "💌 coba lagi"}</span></div>
+        </div>`).join("")}
+      </div>` : ""}
+      ${(p.prestasi || []).length ? `
+      <div class="kaca">
+        <h3 style="margin-bottom:12px">🏅 Prestasi</h3>
+        ${p.prestasi.map((x) => `
+        <div class="doa-baris">
+          <span style="font-size:1.5rem">${esc(x.emoji)}</span>
+          <div class="info"><b>${esc(x.judul)}</b><span>${tanggal(x.tanggal, false)}</span></div>
+        </div>`).join("")}
+      </div>` : ""}
+    </div>` : ""}`;
+}
+
+async function cetakPortofolio() {
+  if (!portoData) return;
+  const p = portoData;
+  bukaModal(dokumenPortofolioHtml(p) + `
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="tombol tombol-utama" style="flex:1" onclick="cetakDokumen()">🖨 Cetak / Simpan PDF</button>
+      <button class="tombol tombol-kaca" style="flex:1" onclick="tutupModal()">Tutup</button>
+    </div>`);
+  const kotak = document.querySelector(".modal-kotak");
+  if (kotak) kotak.classList.add("modal-dokumen");
+}
+
+function dokumenPortofolioHtml(p) {
+  return `
+  <div class="dokumen" id="dokCetak">
+    <p class="dok-sekolah">RAUDHATUL ATHFAL AL-MUNAWWAROH</p>
+    <p class="dok-alamat">Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya · almunawwaroh.web.id</p>
+    <h3 class="dok-judul">PORTOFOLIO PERKEMBANGAN MURID — SEMESTER ${esc(p.semester)} · ${esc(p.tahun_ajaran)}</h3>
+    <table class="dok-tabel dok-identitas">
+      <tr><td>Nama</td><td>: ${esc(p.profil.nama)}</td><td>Kelas</td><td>: ${esc(p.profil.kelas)} (Kelompok ${esc(p.profil.kelompok)})</td></tr>
+      <tr><td>Wali</td><td>: ${esc(p.profil.wali || "—")}</td><td>Bintang</td><td>: ⭐ ${p.profil.bintang}</td></tr>
+      <tr><td>Kehadiran</td><td>: ${p.kehadiran.HADIR}/${p.kehadiran.total} hari (${p.kehadiran.persen}%)</td><td>Observasi</td><td>: ${(p.observasi || []).length} catatan</td></tr>
+    </table>
+    <div class="dok-hari"><div class="dok-hari-judul">Ringkasan Capaian STPPA</div>
+      <table class="dok-tabel">
+        <tr><th style="width:170px">Dimensi</th><th style="width:60px">Capaian</th><th>Catatan Guru</th></tr>
+        ${(guruData.dimensi || []).map((dmin) => {
+          const c = (p.capaian || {})[dmin] || { mode: null };
+          const narasi = (p.observasi || []).find((o) => o.dimensi === dmin);
+          return `<tr><td>${esc(dmin)}</td><td>${c.mode || "—"}</td><td>${narasi ? esc(narasi.catatan) : "—"}</td></tr>`;
+        }).join("")}
+      </table>
+    </div>
+    <div class="dok-hari"><div class="dok-hari-judul">Jejak Observasi</div>
+      <table class="dok-tabel">
+        <tr><th style="width:90px">Tanggal</th><th style="width:130px">Dimensi</th><th style="width:44px">Cap.</th><th>Catatan</th></tr>
+        ${(p.observasi || []).slice(0, 30).map((o) => `
+          <tr><td>${tanggal(o.tanggal, false)}</td><td>${esc(o.dimensi)}</td><td>${o.capaian || "—"}</td><td>${esc(o.catatan)}</td></tr>`).join("") || '<tr><td colspan="4">Belum ada catatan.</td></tr>'}
+      </table>
+    </div>
+    <div class="dok-ttd">
+      <div><p class="dok-kecil">Guru Kelas</p><p class="dok-nama-ttd">${esc(guruData.guru.nama)}</p></div>
+      <div><p class="dok-kecil">Tasikmalaya, ${tanggal(guruData.hari_ini)}</p><p class="dok-nama-ttd">Hj. Euis Komariah, S.Pd.AUD</p><p class="dok-kecil">Kepala RA AL-MUNAWWAROH</p></div>
+    </div>
+    <p class="dok-credit">Design by Digiman.id — PT Digital Bisnis Manajemen · Licensing by PT Top Konsultan Internasional · Hosting & Domain by Juragan Website</p>
+  </div>`;
+}
+
+// ============================================================
+//      FASE 3 — RAPOR SEMESTER (Zona Guru Produktif)
+// ============================================================
+let raporEditCtx = null;   // { siswa_id, semester, tahun_ajaran, laporan_id }
+
+function renderRaporTab() {
+  const d = guruData;
+  const w = $("#guruKonten");
+  if (!w) return;
+  if (raporSemester === null) raporSemester = String(semesterJS());
+  if (!raporTahun) raporTahun = d.tahun_ajaran || "2026/2027";
+  const siswa = d.siswa.filter((s) => raporKelas === "semua" || s.kelas === raporKelas);
+  const lmap = {};
+  (d.laporan || []).forEach((l) => { lmap[l.siswa_id + "|" + l.semester + "|" + l.tahun_ajaran] = l; });
+  const terbit = (d.laporan || []).filter((l) => l.tahun_ajaran === raporTahun && String(l.semester) === String(raporSemester) && l.status === "TERBIT").length;
+  const tersusun = (d.laporan || []).filter((l) => l.tahun_ajaran === raporTahun && String(l.semester) === String(raporSemester)).length;
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">Fase 3 · Zona Guru Produktif</span>
+      <h2>📊 Laporan Perkembangan Semester</h2>
+      <p>Evaluasi 6 dimensi STPPA dan kehadiran disusun otomatis dari data sekolah — guru menyunting narasi, lalu menerbitkan.</p>
+    </div>
+    <div class="kaca spektrum" style="margin-bottom:18px">
+      <div class="baris-atas" style="margin-bottom:14px">
+        <div class="saring">
+          ${[1, 2].map((s) => `<button class="${String(raporSemester) === String(s) ? "aktif" : ""}" onclick="setRaporSemester('${s}')">Semester ${s}</button>`).join("")}
+          ${["semua", "Anggur", "Melon"].map((k) => `<button class="${raporKelas === k ? "aktif" : ""}" onclick="setRaporKelas('${k}')">${k === "semua" ? "Semua" : k}</button>`).join("")}
+        </div>
+        <input class="kolom-input" value="${esc(raporTahun)}" placeholder="2026/2027" onchange="setRaporTahun(this.value)"
+          style="padding:9px 14px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--garis);color:var(--teks);outline:none;width:130px">
+      </div>
+      <p style="font-size:.84rem;color:var(--redup)">
+        Semester ${esc(raporSemester)} · ${esc(raporTahun)} — <b style="color:var(--emerald)">${tersusun}/${d.siswa.length}</b> rapor tersusun ·
+        <b style="color:var(--cyan)">${terbit}</b> diterbitkan. Rentang data: ${tanggalPendek(semesterRentangMulai())} s.d. ${tanggalPendek(semesterRentangSelesai())}.
+      </p>
+    </div>
+    <div class="kaca">
+      <div class="tabel-gulir" style="max-height:560px">
+        <table>
+          <thead><tr><th>Murid</th><th>Kelas</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            ${siswa.length ? siswa.map((s) => {
+              const l = lmap[s.id + "|" + raporSemester + "|" + raporTahun];
+              return `<tr>
+                <td><b>${esc(s.emoji)} ${esc(s.nama)}</b><br><span style="font-size:.72rem;color:var(--redup)">⭐ ${s.bintang}</span></td>
+                <td>${esc(s.kelas)}</td>
+                <td>${!l ? '<span class="pil pil-kuning">belum disusun</span>'
+                  : l.status === "TERBIT" ? '<span class="pil pil-hijau">✅ TERBIT</span>' : '<span class="pil pil-kuning">⏳ DRAF</span>'}</td>
+                <td>${!l
+                  ? `<button class="tombol-status hadir" onclick="susunRapor('${esc(s.id)}')">✎ Susun</button>`
+                  : `<div class="rppm-aksi">
+                      <button class="tombol-status hadir" onclick="bukaRapor('${esc(l.id)}')">✎ Buka</button>
+                      <button class="tombol-status izin" onclick="cetakRaporLaporan('${esc(l.id)}')">🖨</button>
+                      <button class="tombol-status ${l.status === "TERBIT" ? "alpha" : "sakit"}" onclick="toggleTerbitRapor('${esc(l.id)}','${l.status === "TERBIT" ? "DRAF" : "TERBIT"}')">${l.status === "TERBIT" ? "↩ Tarik" : "🚀 Terbitkan"}</button>
+                    </div>`}</td>
+              </tr>`;
+            }).join("") : '<tr><td colspan="4" style="color:var(--redup)">Tidak ada murid pada filter ini.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function setRaporSemester(s) { raporSemester = String(s); renderRaporTab(); }
+function setRaporKelas(k) { raporKelas = k; renderRaporTab(); }
+function setRaporTahun(v) {
+  v = v.trim();
+  if (!/^\d{4}\/\d{4}$/.test(v)) { toast("Format tahun ajaran: 2026/2027", true); renderRaporTab(); return; }
+  raporTahun = v; renderRaporTab();
+}
+function semesterRentangMulai() {
+  const [y] = raporTahun.split("/");
+  return String(raporSemester) === "1" ? `${y}-07-01` : `${Number(y) + 1}-01-01`;
+}
+function semesterRentangSelesai() {
+  const [y] = raporTahun.split("/");
+  return String(raporSemester) === "1" ? `${y}-12-31` : `${Number(y) + 1}-06-30`;
+}
+
+async function susunRapor(siswaId) {
+  try {
+    const data = await api("susun_laporan", { siswa_id: siswaId, semester: raporSemester, tahun_ajaran: raporTahun });
+    bukaModalRapor(data, null, siswaId);
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function bukaRapor(id) {
+  try {
+    const d = await api("detail_laporan", { id });
+    bukaModalRapor(d.laporan.data, d.laporan, d.laporan.siswa_id);
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+function bukaModalRapor(data, l, siswaId) {
+  raporEditCtx = {
+    siswa_id: l ? l.siswa_id : (siswaId || ""),
+    semester: data.semester,
+    tahun_ajaran: data.tahun_ajaran,
+    laporan_id: l ? l.id : null,
+  };
+  const dims = guruData.dimensi || [];
+  bukaModal(`
+    <h3>📊 Rapor — ${esc(data.profil.nama)}</h3>
+    <p class="sub">Semester ${esc(data.semester)} · ${esc(data.tahun_ajaran)} · disusun otomatis dari observasi, presensi, karya &amp; prestasi</p>
+    <div class="rapor-ringkas">
+      <div><b>${data.kehadiran.persen}%</b><span>Hadir (${data.kehadiran.HADIR}/${data.kehadiran.total} hari)</span></div>
+      <div><b>⭐ ${data.bintang}</b><span>Bintang (${esc((data.level || {}).gelar || "Sahabat Baru")})</span></div>
+      <div><b>${(data.prestasi || []).length}</b><span>Prestasi semester ini</span></div>
+      <div><b>${data.karya_terbit}</b><span>Karya diterbitkan</span></div>
+    </div>
+    ${dims.map((dmin, i) => `
+      <div class="rapor-dimensi">
+        <div class="baris-atas" style="margin-bottom:8px">
+          <b>${esc(dmin)}</b>
+          <select id="rc-${i}" class="rapor-select">
+            ${(guruData.capaian || []).map((c) => `<option value="${c.kode}" ${(data.capaian || {})[dmin] === c.kode ? "selected" : ""}>${c.kode} — ${esc(c.label)}</option>`).join("")}
+          </select>
+        </div>
+        <textarea id="rn-${i}" rows="3" placeholder="Narasi perkembangan Ananda pada dimensi ini…">${esc((data.narasi || {})[dmin] || "")}</textarea>
+      </div>`).join("")}
+    <div class="kolom" style="margin-top:6px"><label>Catatan guru untuk keluarga</label>
+      <textarea id="rCatatan" rows="3" placeholder="Pesan hangat untuk Ayah/Bunda…">${esc(data.catatan_guru || "")}</textarea></div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="tombol tombol-utama" style="flex:1" onclick="simpanRapor()">💾 Simpan Rapor</button>
+      <button class="tombol tombol-kaca" style="flex:1" onclick="tutupModal()">Tutup</button>
+    </div>`);
+  const kotak = document.querySelector(".modal-kotak");
+  if (kotak) kotak.classList.add("modal-rapor");
+}
+
+async function simpanRapor() {
+  if (!raporEditCtx || !raporEditCtx.siswa_id) { toast("Konteks rapor hilang — buka ulang.", true); return; }
+  const dims = guruData.dimensi || [];
+  const capaian = {};
+  const narasi = {};
+  dims.forEach((dm, i) => {
+    const sel = $("#rc-" + i);
+    const txt = $("#rn-" + i);
+    if (sel && sel.value) capaian[dm] = sel.value;
+    if (txt && txt.value.trim()) narasi[dm] = txt.value;
+  });
+  try {
+    await api("simpan_laporan", {
+      siswa_id: raporEditCtx.siswa_id,
+      semester: raporEditCtx.semester,
+      tahun_ajaran: raporEditCtx.tahun_ajaran,
+      capaian, narasi,
+      catatan_guru: $("#rCatatan") ? $("#rCatatan").value : "",
+    });
+    toast("Rapor tersimpan sebagai draf — siap diterbitkan kapan pun 📊");
+    tutupModal();
+    raporEditCtx = null;
+    guruData = await api("data_guru");
+    renderRaporTab();
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function toggleTerbitRapor(id, status) {
+  if (status === "TERBIT" && !confirm("Terbitkan rapor ini? Status masih bisa ditarik kembali menjadi draf.")) return;
+  try {
+    await api("terbitkan_laporan", { id, status });
+    toast(status === "TERBIT" ? "Rapor diterbitkan ✅" : "Rapor ditarik kembali menjadi draf.");
+    guruData = await api("data_guru");
+    renderRaporTab();
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function cetakRaporLaporan(id) {
+  try {
+    const d = await api("detail_laporan", { id });
+    bukaModal(dokumenRaporHtml(d.laporan) + `
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button class="tombol tombol-utama" style="flex:1" onclick="cetakDokumen()">🖨 Cetak / Simpan PDF</button>
+        <button class="tombol tombol-kaca" style="flex:1" onclick="tutupModal()">Tutup</button>
+      </div>`);
+    const kotak = document.querySelector(".modal-kotak");
+    if (kotak) kotak.classList.add("modal-dokumen");
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+function dokumenRaporHtml(l) {
+  const d = l.data || {};
+  const dims = guruData.dimensi || [];
+  const kepala = l.kelas === "Anggur" ? "Rina Marlina, S.Pd" : "Fitri Handayani, S.Pd.AUD";
+  return `
+  <div class="dokumen" id="dokCetak">
+    <p class="dok-sekolah">RAUDHATUL ATHFAL AL-MUNAWWAROH</p>
+    <p class="dok-alamat">Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya · almunawwaroh.web.id</p>
+    <h3 class="dok-judul">LAPORAN PERKEMBANGAN BELAJAR MURID (RAPOR) — SEMESTER ${esc(String(l.semester))} · ${esc(l.tahun_ajaran)}</h3>
+    <table class="dok-tabel dok-identitas">
+      <tr><td>Nama</td><td>: <b>${esc(d.profil ? d.profil.nama : l.siswa)}</b></td><td>Kelas</td><td>: ${esc(d.profil ? d.profil.kelas : l.kelas)} (Kelompok ${esc(d.profil ? d.profil.kelompok : l.kelompok)})</td></tr>
+      <tr><td>Wali</td><td>: ${esc(d.profil && d.profil.wali ? d.profil.wali : "—")}</td><td>Status</td><td>: ${esc(l.status)}</td></tr>
+    </table>
+    <div class="dok-hari">
+      <div class="dok-hari-judul">A. Rekap Kehadiran Semester</div>
+      <table class="dok-tabel">
+        <tr><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th><th>Total Hari</th><th>Persentase</th></tr>
+        <tr><td>${(d.kehadiran || {}).HADIR || 0}</td><td>${(d.kehadiran || {}).SAKIT || 0}</td><td>${(d.kehadiran || {}).IZIN || 0}</td><td>${(d.kehadiran || {}).ALPHA || 0}</td><td>${(d.kehadiran || {}).total || 0}</td><td>${(d.kehadiran || {}).persen || 0}%</td></tr>
+      </table>
+    </div>
+    <div class="dok-hari">
+      <div class="dok-hari-judul">B. Capaian Perkembangan (STPPA)</div>
+      <table class="dok-tabel">
+        <tr><th style="width:150px">Dimensi Perkembangan</th><th style="width:66px">Capaian</th><th>Narasi Perkembangan</th></tr>
+        ${dims.map((dm) => {
+          const kode = ((d.capaian || {})[dm]) || "—";
+          const nar = ((d.narasi || {})[dm]) || "—";
+          return `<tr><td>${esc(dm)}</td><td style="text-align:center"><b>${esc(kode)}</b></td><td>${esc(nar)}</td></tr>`;
+        }).join("")}
+      </table>
+      <p class="dok-kecil" style="margin-top:6px">Keterangan capaian: BB = Belum Berkembang · MB = Mulai Berkembang · BSH = Berkembang Sesuai Harapan · BSB = Berkembang Sangat Baik.</p>
+    </div>
+    ${(d.prestasi || []).length ? `
+    <div class="dok-hari">
+      <div class="dok-hari-judul">C. Prestasi &amp; Apresiasi</div>
+      <table class="dok-tabel">
+        ${d.prestasi.map((x) => `<tr><td style="width:110px">${tanggal(x.tanggal, false)}</td><td>${esc(x.emoji)} ${esc(x.judul)}</td></tr>`).join("")}
+      </table>
+    </div>` : ""}
+    ${d.catatan_guru ? `
+    <div class="dok-hari">
+      <div class="dok-hari-judul">${(d.prestasi || []).length ? "D" : "C"}. Catatan Guru</div>
+      <p style="font-size:.85rem;line-height:1.8">${esc(d.catatan_guru)}</p>
+    </div>` : ""}
+    <p style="font-size:.82rem;margin-top:8px">Total bintang kebaikan Ananda: <b>⭐ ${d.bintang || 0}</b>${d.karya_terbit ? ` · karya diterbitkan: <b>${d.karya_terbit}</b>` : ""}</p>
+    <div class="dok-ttd">
+      <div><p class="dok-kecil">Guru Kelas</p><p class="dok-nama-ttd">${esc(kepala)}</p></div>
+      <div><p class="dok-kecil">Tasikmalaya, ${tanggal(l.diperbarui || (d.tanggal || guruData.hari_ini))}</p><p class="dok-nama-ttd">Hj. Euis Komariah, S.Pd.AUD</p><p class="dok-kecil">Kepala RA AL-MUNAWWAROH</p></div>
+    </div>
+    <p class="dok-credit">Design by Digiman.id — PT Digital Bisnis Manajemen · Licensing by PT Top Konsultan Internasional · Hosting & Domain by Juragan Website</p>
+  </div>`;
 }
 
 let materiSaring = "semua";
@@ -1587,4 +2419,4 @@ renderDunia();
 pasangPendengarPublik();
 
 // matikan cache lama
-window.RA_APP = { versi: "1.1.0" };
+window.RA_APP = { versi: "1.2.0" };

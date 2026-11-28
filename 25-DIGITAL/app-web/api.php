@@ -256,7 +256,7 @@ case 'simpan_bintang': {
 }
 
 case 'kirim_karya': {
-    // Fase 2 — Roadmap #21: anak mengirim karya, guru meninjau sebelum tayang.
+    // Fase 2 — Roadmap #20: anak mengirim karya, guru meninjau sebelum tayang.
     $a = butuh_anak();
     $b = body_json();
     $judul = mb_substr(trim((string)($b['judul'] ?? '')), 0, 150);
@@ -321,6 +321,18 @@ case 'data_guru': {
         'persen' => $r['total'] > 0 ? round(((int)$r['hadir']) * 100 / (int)$r['total'], 1) : 0.0,
     ], $q->fetchAll(PDO::FETCH_ASSOC));
 
+    // Fase 3 — daftar RPPH mingguan (ringkas) untuk Zona Guru.
+    $rppm = $pdo->query('SELECT r.id, r.kelompok, r.semester, r.tahun_ajaran, r.tema, r.sub_tema,
+        r.minggu_mulai, r.minggu_selesai, r.status, r.penulis,
+        (SELECT COUNT(*) FROM rpph h WHERE h.rppm_id = r.id) AS hari_terisi
+        FROM rppm r ORDER BY r.minggu_mulai DESC LIMIT 24')->fetchAll(PDO::FETCH_ASSOC);
+
+    // Fase 3 — daftar laporan semester tersimpan.
+    $laporan = $pdo->query('SELECT l.id, l.siswa_id, l.semester, l.tahun_ajaran, l.status, l.penyusun, l.diperbarui,
+        s.nama AS siswa, s.emoji AS siswa_emoji, s.kelas, s.kelompok
+        FROM laporan l JOIN siswa s ON s.id = l.siswa_id
+        ORDER BY s.kelas, s.nama LIMIT 200')->fetchAll(PDO::FETCH_ASSOC);
+
     sukses([
         'guru' => ['nama' => $g['nama'], 'posisi' => $g['posisi'], 'peran' => $g['peran'], 'emoji' => $g['emoji']],
         'hari_ini' => $hari,
@@ -331,7 +343,12 @@ case 'data_guru': {
         'pengumuman' => $berita,
         'karya' => $karya,
         'stat_kelas' => $statKelas,
-        'dimensi' => ['Nilai Agama & Moral', 'Fisik Motorik', 'Kognitif', 'Bahasa', 'Sosial Emosional', 'Seni'],
+        'dimensi' => DIMENSI_STPPA,
+        'capaian' => array_map(static fn(string $k): array => ['kode' => $k, 'label' => CAPAIAN_STPPA[$k][0]], array_keys(CAPAIAN_STPPA)),
+        'rppm' => $rppm,
+        'laporan' => $laporan,
+        'tahun_ajaran' => tahun_ajaran_aktif(),
+        'senin_ini' => senin_minggu($hari),
     ]);
 }
 
@@ -394,6 +411,8 @@ case 'simpan_observasi': {
     $dimensi = mb_substr(trim((string)($b['dimensi'] ?? '')), 0, 60);
     $catatan = mb_substr(trim((string)($b['catatan'] ?? '')), 0, 1000);
     $bintang = max(0, min(5, (int)($b['bintang'] ?? 0)));
+    $capaian = capaian_sah((string)($b['capaian'] ?? ''));
+    $tindak = mb_substr(trim((string)($b['tindak_lanjut'] ?? '')), 0, 500);
     if ($dimensi === '' || $catatan === '') gagal('Dimensi dan catatan wajib diisi.');
 
     $q = db()->prepare('SELECT id FROM siswa WHERE id = ? AND aktif = 1');
@@ -401,12 +420,12 @@ case 'simpan_observasi': {
     if (!$q->fetch()) gagal('Ananda tidak ditemukan.');
 
     $pdo = db();
-    $pdo->prepare('INSERT INTO observasi (id, siswa_id, tanggal, dimensi, catatan, bintang, penulis) VALUES (?,?,?,?,?,?,?)')
-        ->execute([uid(), $siswaId, hari_ini(), $dimensi, $catatan, $bintang, $g['nama']]);
+    $pdo->prepare('INSERT INTO observasi (id, siswa_id, tanggal, dimensi, catatan, bintang, penulis, capaian, tindak_lanjut) VALUES (?,?,?,?,?,?,?,?,?)')
+        ->execute([uid(), $siswaId, hari_ini(), $dimensi, $catatan, $bintang, $g['nama'], $capaian, $tindak]);
     if ($bintang > 0) {
-        sukses(array_merge(['bintang' => $bintang], tambah_bintang_siswa($pdo, $siswaId, $bintang)));
+        sukses(array_merge(['bintang' => $bintang, 'capaian' => $capaian], tambah_bintang_siswa($pdo, $siswaId, $bintang)));
     }
-    sukses(['bintang' => $bintang]);
+    sukses(['bintang' => $bintang, 'capaian' => $capaian]);
 }
 
 case 'simpan_pengumuman': {
@@ -421,6 +440,324 @@ case 'simpan_pengumuman': {
     db()->prepare('INSERT INTO pengumuman (id, judul, isi, audiens, prioritas, penulis, tanggal) VALUES (?,?,?,?,?,?,?)')
         ->execute([uid(), $judul, $isi, $audiens, $prioritas, $g['nama'], hari_ini()]);
     sukses([]);
+}
+
+// =====================================================
+//        FASE 3 — ZONA GURU PRODUKTIF
+// (semester_berjalan() berada di includes/functions.php)
+// =====================================================
+
+case 'simpan_rppm': {
+    // Fase 3 — Roadmap #27: susun / sunting RPPH mingguan (Senin–Jumat).
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $pdo = db();
+
+    $id = (string)($b['id'] ?? '');
+    $kelompok = strtoupper(mb_substr(trim((string)($b['kelompok'] ?? '')), 0, 2));
+    if (!in_array($kelompok, ['A', 'B'], true)) gagal('Kelompok harus A atau B.');
+    $semester = (string)max(1, min(2, (int)($b['semester'] ?? semester_berjalan())));
+    $tahunAjaran = trim((string)($b['tahun_ajaran'] ?? tahun_ajaran_aktif()));
+    if (!preg_match('#^\d{4}/\d{4}$#', $tahunAjaran)) gagal('Format tahun ajaran: 2026/2027.');
+    $tema = mb_substr(trim((string)($b['tema'] ?? '')), 0, 100);
+    if ($tema === '') gagal('Tema minggu wajib diisi.');
+    $subTema = mb_substr(trim((string)($b['sub_tema'] ?? '')), 0, 150);
+    $catatan = mb_substr(trim((string)($b['catatan'] ?? '')), 0, 500);
+    $mulai = senin_minggu((string)($b['minggu_mulai'] ?? ''));
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $mulai)) gagal('Tanggal minggu tidak sah.');
+    $selesai = tambah_hari($mulai, 4);
+
+    // ---------- sanitasi 5 hari ----------
+    $masuk = $b['hari'] ?? [];
+    if (!is_array($masuk)) gagal('Data hari tidak sah.');
+    $bersih = [];
+    $adaIsi = false;
+    for ($h = 1; $h <= 5; $h++) {
+        $baris = null;
+        foreach ($masuk as $item) {
+            if (is_array($item) && (int)($item['hari'] ?? 0) === $h) { $baris = $item; break; }
+        }
+        $pembuka = mb_substr(trim((string)($baris['pembuka'] ?? '')), 0, 600);
+        $istirahat = mb_substr(trim((string)($baris['istirahat'] ?? '')), 0, 300);
+        $penutup = mb_substr(trim((string)($baris['penutup'] ?? '')), 0, 600);
+        $kegiatan = [];
+        if (isset($baris['inti']) && is_array($baris['inti'])) {
+            foreach ($baris['inti'] as $k) {
+                if (!is_array($k)) continue;
+                $nama = mb_substr(trim((string)($k['nama'] ?? '')), 0, 150);
+                if ($nama === '') continue;
+                $kegiatan[] = [
+                    'nama'    => $nama,
+                    'dimensi' => mb_substr(trim((string)($k['dimensi'] ?? '')), 0, 60),
+                    'metode'  => mb_substr(trim((string)($k['metode'] ?? '')), 0, 60),
+                    'media'   => mb_substr(trim((string)($k['media'] ?? '')), 0, 100),
+                    'menit'   => max(0, min(180, (int)($k['menit'] ?? 0))),
+                ];
+            }
+        }
+        if ($pembuka !== '' || $penutup !== '' || $kegiatan) $adaIsi = true;
+        $bersih[$h] = [
+            'tanggal'   => tambah_hari($mulai, $h - 1),
+            'pembuka'   => $pembuka,
+            'inti'      => $kegiatan,
+            'istirahat' => $istirahat,
+            'penutup'   => $penutup,
+        ];
+    }
+    if (!$adaIsi) gagal('Isi minimal kegiatan satu hari sebelum menyimpan.');
+
+    // ---------- status ----------
+    $statusLama = null;
+    if ($id !== '') {
+        $q = $pdo->prepare('SELECT status FROM rppm WHERE id = ?');
+        $q->execute([$id]);
+        $statusLama = $q->fetchColumn();
+        if ($statusLama === false) gagal('RPPH tidak ditemukan.', 404);
+        $statusLama = (string)$statusLama;
+    }
+    $statusBaru = strtoupper((string)($b['status'] ?? ''));
+    if (!in_array($statusBaru, ['DRAF', 'FINAL'], true)) $statusBaru = $statusLama ?: 'DRAF';
+
+    $pdo->beginTransaction();
+    try {
+        if ($id === '') {
+            $id = uid();
+            $pdo->prepare('INSERT INTO rppm (id, kelompok, semester, tahun_ajaran, tema, sub_tema, minggu_mulai, minggu_selesai, catatan, status, penulis) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+                ->execute([$id, $kelompok, $semester, $tahunAjaran, $tema, $subTema, $mulai, $selesai, $catatan, $statusBaru, $g['nama']]);
+        } else {
+            $pdo->prepare('UPDATE rppm SET kelompok=?, semester=?, tahun_ajaran=?, tema=?, sub_tema=?, minggu_mulai=?, minggu_selesai=?, catatan=?, status=? WHERE id=?')
+                ->execute([$kelompok, $semester, $tahunAjaran, $tema, $subTema, $mulai, $selesai, $catatan, $statusBaru, $id]);
+            $pdo->prepare('DELETE FROM rpph WHERE rppm_id = ?')->execute([$id]);
+        }
+        $qHari = $pdo->prepare('INSERT INTO rpph (id, rppm_id, hari, tanggal, pembuka, inti, istirahat, penutup) VALUES (?,?,?,?,?,?,?,?)');
+        foreach ($bersih as $h => $d) {
+            // hari kosong tidak disimpan — agar "hari terisi" jujur menghitung hari berisi saja
+            if ($d['pembuka'] === '' && $d['penutup'] === '' && $d['istirahat'] === '' && !$d['inti']) {
+                continue;
+            }
+            $qHari->execute([uid(), $id, $h, $d['tanggal'], $d['pembuka'], json_encode($d['inti'], JSON_UNESCAPED_UNICODE), $d['istirahat'], $d['penutup']]);
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        gagal('Gagal menyimpan RPPH: ' . $e->getMessage(), 500);
+    }
+    sukses(['id' => $id, 'status' => $statusBaru, 'minggu_mulai' => $mulai]);
+}
+
+case 'detail_rppm': {
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $q = db()->prepare('SELECT * FROM rppm WHERE id = ?');
+    $q->execute([(string)($b['id'] ?? '')]);
+    $rppm = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$rppm) gagal('RPPH tidak ditemukan.', 404);
+
+    $q = db()->prepare('SELECT hari, tanggal, pembuka, inti, istirahat, penutup FROM rpph WHERE rppm_id = ? ORDER BY hari');
+    $q->execute([$rppm['id']]);
+    $hari = [];
+    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $h) {
+        $h['inti'] = json_decode((string)$h['inti'], true) ?: [];
+        $hari[(int)$h['hari']] = $h;
+    }
+    sukses(['rppm' => $rppm, 'hari' => $hari]);
+}
+
+case 'final_rppm': {
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $status = strtoupper((string)($b['status'] ?? ''));
+    if (!in_array($status, ['DRAF', 'FINAL'], true)) gagal('Status tidak dikenal.');
+    $q = db()->prepare('UPDATE rppm SET status = ? WHERE id = ?');
+    $q->execute([$status, (string)($b['id'] ?? '')]);
+    if ($q->rowCount() === 0) gagal('RPPH tidak ditemukan.', 404);
+    sukses(['status' => $status]);
+}
+
+case 'hapus_rppm': {
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $pdo = db();
+    $id = (string)($b['id'] ?? '');
+    $q = $pdo->prepare('SELECT id FROM rppm WHERE id = ?');
+    $q->execute([$id]);
+    if (!$q->fetch()) gagal('RPPH tidak ditemukan.', 404);
+    $pdo->beginTransaction();
+    try {
+        $pdo->prepare('DELETE FROM rpph WHERE rppm_id = ?')->execute([$id]);
+        $pdo->prepare('DELETE FROM rppm WHERE id = ?')->execute([$id]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        gagal('Gagal menghapus.', 500);
+    }
+    sukses([]);
+}
+
+case 'salin_rppm': {
+    // Fase 3 — template siap salin: gandakan RPPH ke minggu berikutnya.
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $pdo = db();
+    $q = $pdo->prepare('SELECT * FROM rppm WHERE id = ?');
+    $q->execute([(string)($b['id'] ?? '')]);
+    $asal = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$asal) gagal('RPPH tidak ditemukan.', 404);
+
+    $mulaiBaru = minggu_depan($asal['minggu_mulai']);
+    $selesaiBaru = tambah_hari($mulaiBaru, 4);
+    $idBaru = uid();
+
+    $pdo->beginTransaction();
+    try {
+        $pdo->prepare('INSERT INTO rppm (id, kelompok, semester, tahun_ajaran, tema, sub_tema, minggu_mulai, minggu_selesai, catatan, status, penulis) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+            ->execute([$idBaru, $asal['kelompok'], $asal['semester'], $asal['tahun_ajaran'], $asal['tema'], $asal['sub_tema'], $mulaiBaru, $selesaiBaru, $asal['catatan'], 'DRAF', $g['nama']]);
+        $qHari = $pdo->prepare('INSERT INTO rpph (id, rppm_id, hari, tanggal, pembuka, inti, istirahat, penutup) VALUES (?,?,?,?,?,?,?,?)');
+        $qAsal = $pdo->prepare('SELECT hari, pembuka, inti, istirahat, penutup FROM rpph WHERE rppm_id = ? ORDER BY hari');
+        $qAsal->execute([$asal['id']]);
+        foreach ($qAsal->fetchAll(PDO::FETCH_ASSOC) as $h) {
+            $qHari->execute([uid(), $idBaru, (int)$h['hari'], tambah_hari($mulaiBaru, (int)$h['hari'] - 1), $h['pembuka'], $h['inti'], $h['istirahat'], $h['penutup']]);
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        gagal('Gagal menyalin: ' . $e->getMessage(), 500);
+    }
+    sukses(['id' => $idBaru, 'minggu_mulai' => $mulaiBaru]);
+}
+
+case 'portfolio_siswa': {
+    // Fase 3 — Roadmap #30: portofolio observasi lengkap per siswa.
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $pdo = db();
+    $siswaId = (string)($b['siswa_id'] ?? '');
+    $q = $pdo->prepare('SELECT * FROM siswa WHERE id = ? AND aktif = 1');
+    $q->execute([$siswaId]);
+    $s = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$s) gagal('Ananda tidak ditemukan.', 404);
+
+    $tahunAjaran = tahun_ajaran_aktif();
+    $semester = semester_berjalan();
+    $r = rentang_semester($tahunAjaran, $semester);
+
+    $q = $pdo->prepare('SELECT tanggal, dimensi, catatan, bintang, penulis, capaian, tindak_lanjut FROM observasi WHERE siswa_id = ? ORDER BY tanggal DESC, dibuat_pada DESC LIMIT 80');
+    $q->execute([$siswaId]);
+    $obs = $q->fetchAll(PDO::FETCH_ASSOC);
+
+    $q = $pdo->prepare('SELECT id, judul, emoji, isi, status, peninjau, tanggal FROM karya WHERE siswa_id = ? ORDER BY tanggal DESC, dibuat_pada DESC LIMIT 20');
+    $q->execute([$siswaId]);
+    $karya = $q->fetchAll(PDO::FETCH_ASSOC);
+
+    $q = $pdo->prepare('SELECT judul, emoji, tanggal FROM prestasi WHERE siswa_id = ? ORDER BY tanggal DESC LIMIT 12');
+    $q->execute([$siswaId]);
+    $prestasi = $q->fetchAll(PDO::FETCH_ASSOC);
+
+    $q = $pdo->prepare('SELECT status, COUNT(*) n FROM absensi WHERE siswa_id = ? AND tanggal BETWEEN ? AND ? GROUP BY status');
+    $q->execute([$siswaId, $r['mulai'], $r['selesai']]);
+    $hadir = ['HADIR' => 0, 'SAKIT' => 0, 'IZIN' => 0, 'ALPHA' => 0];
+    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $row) $hadir[$row['status']] = (int)$row['n'];
+    $totalHari = array_sum($hadir);
+
+    sukses([
+        'profil' => [
+            'id' => $s['id'], 'nama' => $s['nama'], 'emoji' => $s['emoji'], 'kelas' => $s['kelas'],
+            'kelompok' => $s['kelompok'], 'wali' => $s['wali'], 'bintang' => (int)$s['bintang'],
+            'level' => level_bintang((int)$s['bintang']),
+        ],
+        'semester' => (string)$semester,
+        'tahun_ajaran' => $tahunAjaran,
+        'rentang' => $r,
+        'capaian' => capaian_siswa($pdo, $siswaId, $r['mulai'], $r['selesai']),
+        'observasi' => $obs,
+        'karya' => $karya,
+        'prestasi' => $prestasi,
+        'kehadiran' => $hadir + ['total' => $totalHari, 'persen' => $totalHari > 0 ? round($hadir['HADIR'] * 100 / $totalHari, 1) : 0.0],
+    ]);
+}
+
+case 'susun_laporan': {
+    // Fase 3 — Roadmap #31: evaluasi semester otomatis (draf, belum tersimpan).
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $siswaId = (string)($b['siswa_id'] ?? '');
+    $semester = max(1, min(2, (int)($b['semester'] ?? semester_berjalan())));
+    $tahunAjaran = trim((string)($b['tahun_ajaran'] ?? tahun_ajaran_aktif()));
+    if (!preg_match('#^\d{4}/\d{4}$#', $tahunAjaran)) gagal('Format tahun ajaran: 2026/2027.');
+    sukses(susun_data_laporan(db(), $siswaId, $semester, $tahunAjaran, $g['nama']));
+}
+
+case 'simpan_laporan': {
+    // Fase 3 — simpan/simpan-ulang laporan semester (upsert per siswa+semester).
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $pdo = db();
+    $siswaId = (string)($b['siswa_id'] ?? '');
+    $semester = (string)max(1, min(2, (int)($b['semester'] ?? semester_berjalan())));
+    $tahunAjaran = trim((string)($b['tahun_ajaran'] ?? tahun_ajaran_aktif()));
+    if (!preg_match('#^\d{4}/\d{4}$#', $tahunAjaran)) gagal('Format tahun ajaran: 2026/2027.');
+
+    $q = $pdo->prepare('SELECT id FROM siswa WHERE id = ? AND aktif = 1');
+    $q->execute([$siswaId]);
+    if (!$q->fetch()) gagal('Ananda tidak ditemukan.', 404);
+
+    // basis segar + suntingan guru
+    $data = susun_data_laporan($pdo, $siswaId, (int)$semester, $tahunAjaran, $g['nama']);
+    $capaianIn = is_array($b['capaian'] ?? null) ? $b['capaian'] : [];
+    $narasiIn = is_array($b['narasi'] ?? null) ? $b['narasi'] : [];
+    foreach (DIMENSI_STPPA as $d) {
+        $k = capaian_sah((string)($capaianIn[$d] ?? ''));
+        if ($k !== '') $data['capaian'][$d] = $k;
+        if (isset($narasiIn[$d]) && trim((string)$narasiIn[$d]) !== '') {
+            $data['narasi'][$d] = mb_substr(trim((string)$narasiIn[$d]), 0, 800);
+        }
+    }
+    $catatanGuru = mb_substr(trim((string)($b['catatan_guru'] ?? '')), 0, 2000);
+    $data['catatan_guru'] = $catatanGuru;
+    $dataJson = json_encode($data, JSON_UNESCAPED_UNICODE);
+
+    if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+        $sql = 'INSERT INTO laporan (id, siswa_id, semester, tahun_ajaran, data, catatan_guru, status, penyusun, diperbarui)
+                VALUES (?,?,?,?,?,?,?,?,?)
+                ON CONFLICT(siswa_id, semester, tahun_ajaran) DO UPDATE SET
+                data = excluded.data, catatan_guru = excluded.catatan_guru,
+                penyusun = excluded.penyusun, diperbarui = excluded.diperbarui';
+    } else {
+        $sql = 'INSERT INTO laporan (id, siswa_id, semester, tahun_ajaran, data, catatan_guru, status, penyusun, diperbarui)
+                VALUES (?,?,?,?,?,?,?,?,?)
+                ON DUPLICATE KEY UPDATE
+                data = VALUES(data), catatan_guru = VALUES(catatan_guru),
+                penyusun = VALUES(penyusun), diperbarui = VALUES(diperbarui)';
+    }
+    $pdo->prepare($sql)->execute([uid(), $siswaId, $semester, $tahunAjaran, $dataJson, $catatanGuru, 'DRAF', $g['nama'], hari_ini()]);
+
+    $q = $pdo->prepare('SELECT id, status FROM laporan WHERE siswa_id = ? AND semester = ? AND tahun_ajaran = ?');
+    $q->execute([$siswaId, $semester, $tahunAjaran]);
+    $row = $q->fetch(PDO::FETCH_ASSOC);
+    sukses(['id' => $row['id'], 'status' => $row['status']]);
+}
+
+case 'detail_laporan': {
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $q = db()->prepare('SELECT l.*, s.nama AS siswa, s.emoji AS siswa_emoji, s.kelas, s.kelompok
+        FROM laporan l JOIN siswa s ON s.id = l.siswa_id WHERE l.id = ?');
+    $q->execute([(string)($b['id'] ?? '')]);
+    $l = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$l) gagal('Laporan tidak ditemukan.', 404);
+    $l['data'] = json_decode((string)$l['data'], true) ?: [];
+    sukses(['laporan' => $l]);
+}
+
+case 'terbitkan_laporan': {
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $status = strtoupper((string)($b['status'] ?? ''));
+    if (!in_array($status, ['DRAF', 'TERBIT'], true)) gagal('Status tidak dikenal.');
+    $q = db()->prepare('UPDATE laporan SET status = ? WHERE id = ?');
+    $q->execute([$status, (string)($b['id'] ?? '')]);
+    if ($q->rowCount() === 0) gagal('Laporan tidak ditemukan.', 404);
+    sukses(['status' => $status]);
 }
 
 // =====================================================

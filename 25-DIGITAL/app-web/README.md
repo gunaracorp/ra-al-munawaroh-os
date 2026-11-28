@@ -1,6 +1,6 @@
-<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.1.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
+<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.2.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
 
-# Aplikasi Web RA AL-MUNAWWAROH OS — v1.1.0
+# Aplikasi Web RA AL-MUNAWWAROH OS — v1.2.0
 
 Aplikasi PHP + MySQL murni (tanpa composer, tanpa build step) yang menjalankan
 situs publik dan supra-sistem internal RA AL-MUNAWWAROH:
@@ -10,7 +10,7 @@ agar hidup di **shared hosting cPanel** dan mudah dikelola sekolah.
 > Domain resmi: **almunawwaroh.web.id** · Nama resmi lembaga: **RA ALMUNAWWAROH**
 > Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya, Jawa Barat.
 
-## Ringkasan fitur (v1.1.0 — Fase 1 + Fase 2 Roadmap 99)
+## Ringkasan fitur (v1.2.0 — Fase 1 + Fase 2 + Fase 3 Roadmap 99)
 
 ### Zona Anak (ramah anak, tanpa sandi — pilih nama + avatar)
 - 🎮 4 permainan: Berhitung Ceria, Hijaiyah Match, Memori Cerdas, **Kuis Cerdas**
@@ -25,7 +25,15 @@ agar hidup di **shared hosting cPanel** dan mudah dikelola sekolah.
 
 ### Zona Guru (login aman)
 - ✅ Presensi 1-sentuh per murid + **rekap kehadiran 7 hari per kelas**.
-- 📓 Observasi 6 dimensi STPPA dengan bintang adab.
+- 📓 Observasi 6 dimensi STPPA dengan bintang adab + **tingkat capaian
+  BB/MB/BSH/BSB & tindak lanjut** (mengalir ke portofolio dan rapor).
+- 🗓 **RPPH Mingguan (Fase 3)**: susun rencana harian Senin–Jumat per tema,
+  kegiatan inti ber-dimensi STPPA, status DRAF/FINAL, salin ke minggu
+  berikutnya, dan cetak dokumen RPPH resmi.
+- 🗂 **Portofolio Observasi (Fase 3)**: rekap capaian per murid + jejak
+  observasi, karya, prestasi, kehadiran — siap dicetak.
+- 📊 **Rapor Semester (Fase 3)**: evaluasi 6 dimensi + kehadiran disusun
+  otomatis, narasi bisa disunting, terbit/tarik, cetak rapor resmi.
 - 🎨 **Tab Karya**: setujui / anjurkan ulang karya anak (gerbang dua mata).
 - 📢 Pengumuman berprioritas & bertarget audiens.
 - ⚙ **Tab Akun**: ganti sandi mandiri + praktik aman.
@@ -49,9 +57,9 @@ app-web/
 ├── PANDUAN-INSTALASI-CPANEL.txt  # Panduan bahasa Indonesia untuk pemula
 ├── includes/
 │   ├── db.php                 # PDO dual-driver (MySQL / SQLite demo)
-│   ├── schema.php             # 13 tabel (MySQL & SQLite)
-│   ├── seed.php               # Data awal: guru, siswa, 99 roadmap, materi, doa, karya
-│   └── functions.php          # Helper, level bintang, sertifikat, tanggal Indonesia
+│   ├── schema.php             # 15 tabel + indeks (MySQL & SQLite)
+│   ├── seed.php               # Data awal: guru, siswa, 99 roadmap, materi, doa, karya, RPPH, rapor
+│   └── functions.php          # Helper, level bintang, capaian STPPA, semester, laporan
 └── assets/
     ├── css/omnibrand.css      # Sistem desain omnibrand (spektrum penuh, ringan)
     ├── js/app.js              # Logika zona (vanilla JS, nol dependensi)
