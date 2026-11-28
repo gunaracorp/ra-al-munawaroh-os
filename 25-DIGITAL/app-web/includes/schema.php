@@ -43,6 +43,7 @@ function skema_tabel(): array
             bintang INTEGER DEFAULT 0,
             emoji VARCHAR(16) DEFAULT '🧒',
             guru_id VARCHAR(32),
+            kode_keluarga VARCHAR(12) DEFAULT '',
             aktif INTEGER DEFAULT 1,
             {$w('dibuat_pada')}
         )",
@@ -206,5 +207,93 @@ function skema_tabel(): array
             diperbarui DATE DEFAULT '',
             UNIQUE (siswa_id, semester, tahun_ajaran)
         )",
+
+        // Fase 4 — Roadmap #38 "Pesan Dua Arah": percakapan guru ↔ keluarga
+        // per anak. dibaca = 1 berarti sudah dibaca pihak PENERIMA pesan
+        // (lawan arah pengirim: keluarga membaca pesan guru, sebaliknya).
+        'pesan' => "CREATE TABLE pesan (
+            id VARCHAR(32) PRIMARY KEY,
+            siswa_id VARCHAR(32) NOT NULL,
+            pengirim VARCHAR(10) NOT NULL,
+            nama VARCHAR(100) NOT NULL,
+            isi TEXT NOT NULL,
+            dibaca INTEGER DEFAULT 0,
+            {$w('dibuat_pada')}
+        )
+        ; CREATE INDEX idx_pesan_siswa ON pesan (siswa_id, dibuat_pada)",
     ];
+}
+
+/**
+ * Fase 4 — migrasi tambahan yang aman untuk instalasi lama (v1.2.0).
+ * Sifatnya aditif & idempoten: tabel `pesan` dibuat bila belum ada,
+ * kolom `siswa.kode_keluarga` ditambah bila belum ada, dan kode akses
+ * keluarga diisi untuk siswa yang belum punya. Data lama tidak pernah
+ * diubah/dihapus. Dipanggil dari api.php & index.php — sekali per proses.
+ */
+function pastikan_fase4(): void
+{
+    static $sudah = false;
+    if ($sudah) return;
+    $sudah = true;
+
+    global $DB_DRIVER;
+    $pdo = db();
+
+    if (!tabel_ada('siswa')) {
+        return; // belum terpasang sama sekali — install.php yang mengurus
+    }
+
+    // 1) tabel pesan
+    if (!tabel_ada('pesan')) {
+        $pdo->exec("CREATE TABLE pesan (
+            id VARCHAR(32) PRIMARY KEY,
+            siswa_id VARCHAR(32) NOT NULL,
+            pengirim VARCHAR(10) NOT NULL,
+            nama VARCHAR(100) NOT NULL,
+            isi TEXT NOT NULL,
+            dibaca INTEGER DEFAULT 0,
+            " . tanda_waktu('dibuat_pada') . "
+        )");
+        try {
+            $pdo->exec('CREATE INDEX idx_pesan_siswa ON pesan (siswa_id, dibuat_pada)');
+        } catch (Throwable $e) {
+            // indeks duplikat/tidak didukung — bukan masalah
+        }
+    }
+
+    // 2) kolom kode_keluarga pada siswa
+    $kolomAda = false;
+    if ($DB_DRIVER === 'sqlite') {
+        foreach ($pdo->query('PRAGMA table_info(siswa)') as $kol) {
+            if (mb_strtolower((string)$kol['name']) === 'kode_keluarga') $kolomAda = true;
+        }
+    } else {
+        $q = $pdo->prepare("SHOW COLUMNS FROM siswa LIKE 'kode_keluarga'");
+        $q->execute();
+        $kolomAda = $q->fetch() !== false;
+    }
+    if (!$kolomAda) {
+        $pdo->exec("ALTER TABLE siswa ADD COLUMN kode_keluarga VARCHAR(12) NOT NULL DEFAULT ''");
+    }
+
+    // 3) isi kode untuk siswa yang belum punya (acak & unik)
+    $q = $pdo->query("SELECT id FROM siswa WHERE kode_keluarga IS NULL OR kode_keluarga = ''");
+    $tanpaKode = $q->fetchAll(PDO::FETCH_COLUMN);
+    if ($tanpaKode) {
+        $ada = $pdo->query('SELECT kode_keluarga FROM siswa WHERE kode_keluarga IS NOT NULL AND kode_keluarga <> \'\'')->fetchAll(PDO::FETCH_COLUMN);
+        $dipakai = array_map('strtoupper', $ada);
+        $qIsi = $pdo->prepare('UPDATE siswa SET kode_keluarga = ? WHERE id = ?');
+        foreach ($tanpaKode as $idSiswa) {
+            do {
+                $huruf = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                $kode = '';
+                for ($i = 0; $i < 6; $i++) {
+                    $kode .= $huruf[random_int(0, strlen($huruf) - 1)];
+                }
+            } while (in_array($kode, $dipakai, true));
+            $dipakai[] = $kode;
+            $qIsi->execute([$kode, $idSiswa]);
+        }
+    }
 }

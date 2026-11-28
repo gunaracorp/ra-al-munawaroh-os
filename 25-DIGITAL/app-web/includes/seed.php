@@ -180,31 +180,32 @@ function seed_semua(PDO $pdo, string $mulai, int $kadensi): void
     $idFitri = $idGuru[1] ?? null;
 
     // ---------- SISWA ----------
+    // Fase 4 — kode_keluarga: kode akses Zona Keluarga (diberikan sekolah ke wali).
     $siswa = [
         // Kelompok A - Anggur
-        ['Aisyah Putri Ramadhani', 'A', 'Anggur', 'Bpk. Ramadhani', 2022, 26, '🌸'],
-        ['Muhammad Zaki Ardiansyah', 'A', 'Anggur', 'Bpk. Ardiansyah', 2022, 31, '🚀'],
-        ['Fatimah Azzahra', 'A', 'Anggur', 'Ibu Siti Aminah', 2022, 19, '🌺'],
-        ['Ahmad Fauzan Nurdin', 'A', 'Anggur', 'Bpk. Nurdin', 2021, 42, '⚡'],
-        ['Khadijah Salma Zahra', 'A', 'Anggur', 'Bpk. Zahra', 2022, 22, '🦋'],
-        ['Umar Hasyim Alfarizi', 'A', 'Anggur', 'Bpk. Alfarizi', 2021, 35, '🦁'],
-        ['Aisyah Nur Kamilah', 'A', 'Anggur', 'Ibu Kamilah', 2022, 28, '🌟'],
+        ['Aisyah Putri Ramadhani', 'A', 'Anggur', 'Bpk. Ramadhani', 2022, 26, '🌸', 'MUNA26'],
+        ['Muhammad Zaki Ardiansyah', 'A', 'Anggur', 'Bpk. Ardiansyah', 2022, 31, '🚀', 'ZAKI31'],
+        ['Fatimah Azzahra', 'A', 'Anggur', 'Ibu Siti Aminah', 2022, 19, '🌺', 'FATI19'],
+        ['Ahmad Fauzan Nurdin', 'A', 'Anggur', 'Bpk. Nurdin', 2021, 42, '⚡', 'FAUZ42'],
+        ['Khadijah Salma Zahra', 'A', 'Anggur', 'Bpk. Zahra', 2022, 22, '🦋', 'SALM22'],
+        ['Umar Hasyim Alfarizi', 'A', 'Anggur', 'Bpk. Alfarizi', 2021, 35, '🦁', 'UMAR35'],
+        ['Aisyah Nur Kamilah', 'A', 'Anggur', 'Ibu Kamilah', 2022, 28, '🌟', 'KAML28'],
         // Kelompok B - Melon
-        ['Ali Ridho Syakur', 'B', 'Melon', 'Bpk. Syakur', 2021, 47, '🐧'],
-        ['Yusuf Hakim Wijaya', 'B', 'Melon', 'Bpk. Wijaya', 2021, 39, '🐢'],
-        ['Zulfa Kamila Putri', 'B', 'Melon', 'Ibu Putri', 2020, 58, '🌙'],
-        ['Hamid Rizki Abdullah', 'B', 'Melon', 'Bpk. Abdullah', 2021, 44, '🐝'],
-        ['Maryam Azka Hidayah', 'B', 'Melon', 'Ibu Hidayah', 2020, 63, '☀️'],
-        ['Ibrahim Khalil Ramadhan', 'B', 'Melon', 'Bpk. Ramadhan', 2020, 51, '🌲'],
-        ['Hafsa Nuraini Salsabila', 'B', 'Melon', 'Ibu Salsabila', 2020, 55, '🦜'],
+        ['Ali Ridho Syakur', 'B', 'Melon', 'Bpk. Syakur', 2021, 47, '🐧', 'RIDH47'],
+        ['Yusuf Hakim Wijaya', 'B', 'Melon', 'Bpk. Wijaya', 2021, 39, '🐢', 'YUSF39'],
+        ['Zulfa Kamila Putri', 'B', 'Melon', 'Ibu Putri', 2020, 58, '🌙', 'ZULF58'],
+        ['Hamid Rizki Abdullah', 'B', 'Melon', 'Bpk. Abdullah', 2021, 44, '🐝', 'HAM44'],
+        ['Maryam Azka Hidayah', 'B', 'Melon', 'Ibu Hidayah', 2020, 63, '☀️', 'AZKA63'],
+        ['Ibrahim Khalil Ramadhan', 'B', 'Melon', 'Bpk. Ramadhan', 2020, 51, '🌲', 'IBRM51'],
+        ['Hafsa Nuraini Salsabila', 'B', 'Melon', 'Ibu Salsabila', 2020, 55, '🦜', 'HAFS55'],
     ];
-    $qS = $pdo->prepare('INSERT INTO siswa (id, nama, kelompok, kelas, wali, tahun_lahir, bintang, emoji, guru_id) VALUES (?,?,?,?,?,?,?,?,?)');
+    $qS = $pdo->prepare('INSERT INTO siswa (id, nama, kelompok, kelas, wali, tahun_lahir, bintang, emoji, guru_id, kode_keluarga) VALUES (?,?,?,?,?,?,?,?,?,?)');
     $idSiswa = [];
     foreach ($siswa as $s) {
         $id = uid();
         $idSiswa[] = $id;
         $guruKelas = $s[1] === 'A' ? $idRina : $idFitri;
-        $qS->execute([$id, $s[0], $s[1], $s[2], $s[3], $s[4], $s[5], $s[6], $guruKelas]);
+        $qS->execute([$id, $s[0], $s[1], $s[2], $s[3], $s[4], $s[5], $s[6], $guruKelas, $s[7]]);
     }
 
     // ---------- PRESENSI 10 HARI SEKOLAH TERAKHIR ----------
@@ -346,6 +347,13 @@ function seed_semua(PDO $pdo, string $mulai, int $kadensi): void
         ['Balonku Ada Lima', 'lagu', 'numerasi', 'A', '🎈', 'Balonku ada lima, rupa-rupa warnanya... Lagu sempurna untuk berhitung mundur 5-4-3-2-1 dan mengenal warna. Properti: balon kertas dengan tali, dilepas satu-satu sesuai lirik.'],
         ['Ambil Bulan Bidadari', 'lagu', 'seni', 'semua', '🌙', 'Lagu lembut untuk waktu tenang jelang pulang. Anak duduk melingkar, lampu diredupkan sedikit, giring-giring kecil dibunyikan lembut. Latihan pendengaran dan ketenangan emosi.'],
         ['Nasyid Gembira: Assalamu\'alaikum', 'lagu', 'iman', 'semua', '🎵', 'Nasyid ceria tentang salam. Anak berlatih menyalami teman bergantian sambil bernyanyi. Nilai: adab islami menyapa dan menyayangi teman baru.'],
+        // Fase 4 — Roadmap #40 "Akademi Keluarga": artikel pengasuhan untuk wali.
+        ['5 Menit Adab Pagi Bersama Anak', 'keluarga', 'pengasuhan', 'semua', '🌅', 'Sebelum berangkat sekolah, cukup lima menit untuk tiga hal kecil yang membekas: (1) ucapkan salam dan pelukan hangat, (2) satu doa singkat bersama — "Bismillah, hari Ananda menyenangkan", (3) pamit dengan mata bertemu, tanpa HP. Anak yang diantar dengan tenang datang ke sekolah dengan hati yang siap belajar. Kebiasaan kecil dan konsisten mengalahkan yang besar tapi sesekali.'],
+        ['Bermain Itu Belajar: Peran Ayah & Ibu', 'keluarga', 'pengasuhan', 'semua', '🧩', 'Anak usia 4-6 tahun belajar lewat bermain — bukan hafalan. Peran keluarga bukan menggurui, melainkan: ikut bermain 15 menit tanpa mengarahkan, bertanya terbuka ("ceritakan menaramu ya"), dan menghargai proses bukan hasil ("kamu teliti sekali meronce"). Ayah yang ikut bermain mengangkat keberanian anak; Ibu yang mendengarkan mengembangkan bahasanya.'],
+        ['Ketika Anak Marah: 3 Langkah Tenang', 'keluarga', 'pengasuhan', 'semua', '🌊', 'Marah adalah bahasa anak sebelum ia menguasai kata-kata. Tiga langkah: (1) TENANGKAN DIRI dulu — napas panjang, turunkan suara; (2) NAMAkan perasaannya — "Adik kesal ya, baloknya roboh"; (3) TAWARKAN pilihan, bukan perintah — "mau susun ulang bersama atau main dulu yang lain?". Hukuman menghentikan tangisan, kehangatan mengajarkan pengendalian.'],
+        ['Membangun Jam Tidur Anak yang Sehat', 'keluarga', 'pengasuhan', 'semua', '🌙', 'Anak TK membutuhkan 10-13 jam tidur. Kunci keberhasilannya konsistensi, bukan kepatuhan: (1) jam mulai tidur sama setiap malam, termasuk akhir pekan; (2) ritual menenangkan 20 menit — mandi hangat, gosok gigi, cerita pendek, doa; (3) kamar gelap dan sejuk, tanpa layar sejam sebelum tidur. Anak cukup tidur lebih mudah fokus, jarari rewel, dan daya tahan tubuhnya lebih baik.'],
+        ['Bekal Sehat Sederhana ala Rumah', 'keluarga', 'pengasuhan', 'semua', '🍱', 'Bekal terbaik bukan yang mahal, melainkan berwarna dan dikenal anak: nasi + lauk + sayur + buah potong. Libatkan anak memilih buah dan memasukkannya ke kotak — anak yang ikut menyiapkan lebih mau memakan. Hindari camilan manis menjelang sekolah; gula cepat naik lalu turun, dan konsentrasi ikut turun. Air putih selalu lebih baik daripada sirup.'],
+        ['Mengaji Bersama: Suasana, Bukan Paksaan', 'keluarga', 'pengasuhan', 'semua', '📖', 'Iqra\' di rumah paling subur saat terasa menyenangkan: waktu tetap tapi santai (mis. ba\'da magrib 10 menit), tempat sama dan nyaman, Ibu/Ayah ikut membaca buku sambil menunggu, dan selesai dengan pujian proses. Jangan bandingkan dengan kakak atau tetangga. Anak yang mengaitkan ngaji dengan hangatnya rumah akan membawanya seumur hidup.'],
     ];
     $qM = $pdo->prepare('INSERT INTO materi (id, judul, jenis, mapel, kelompok, emoji, isi) VALUES (?,?,?,?,?,?,?)');
     foreach ($materi as $m) {
@@ -483,9 +491,22 @@ function seed_semua(PDO $pdo, string $mulai, int $kadensi): void
         ]);
     }
 
+    // ---------- PESAN DUA ARAH (Fase 4 — Roadmap #38) ----------
+    $qPs = $pdo->prepare('INSERT INTO pesan (id, siswa_id, pengirim, nama, isi, dibaca, dibuat_pada) VALUES (?,?,?,?,?,?,?)');
+    $pesanSeed = [
+        // Benang Aisyah: sapaan guru (sudah dibaca keluarga) + balasan keluarga (belum dibaca guru)
+        [$idSiswa[0], 'guru', 'Rina Marlina, S.Pd', 'Assalamu\'alaikum Bapak Ramadhani. Alhamdulillah hari ini Aisyah antusias sekali mengikuti permainan tebak nada tubuh. Ananda juga menolong temannya memungut mainan tanpa diminta — adab yang indah. Masya Allah.', 1, tambah_hari(hari_ini(), -2) . ' 07:40:00'],
+        [$idSiswa[0], 'keluarga', 'Keluarga Bpk. Ramadhani', 'Wa\'alaikumussalam Bu Rina. Terima kasih kabarnya, senang sekali mendengarnya. Di rumah Aisyah juga cerita tentang permainan itu sampai dua kali makan malam. Insya Allah kami lanjutkan pembiasaan merapikan mainan di rumah.', 0, tambah_hari(hari_ini(), -1) . ' 20:15:00'],
+        // Benang Maryam: pesan guru menunggu dibaca keluarga
+        [$idSiswa[11], 'guru', 'Fitri Handayani, S.Pd.AUD', 'Assalamu\'alaikum Ibu Hidayah. Rapor semester Maryam sudah kami susun dan terbit di Zona Keluarga — silakan dibuka pada tab Rapor. Bila ada yang ingin didiskusikan, Ibu dapat membalas pesan ini langsung. Jazakumullah khairan.', 0, tambah_hari(hari_ini(), -1) . ' 13:05:00'],
+    ];
+    foreach ($pesanSeed as $p) {
+        $qPs->execute([uid(), $p[0], $p[1], $p[2], $p[3], $p[4], $p[5]]);
+    }
+
     // ---------- PENGATURAN ----------
     $qP = $pdo->prepare('INSERT INTO pengaturan (kunci, nilai) VALUES (?,?)');
-    $qP->execute(['versi', '1.2.0']);
+    $qP->execute(['versi', '1.3.0']);
     $qP->execute(['terpasang', hari_ini()]);
     $qP->execute(['roadmap_mulai', $mulai]);
     $qP->execute(['roadmap_kadensi', (string)$kadensi]);

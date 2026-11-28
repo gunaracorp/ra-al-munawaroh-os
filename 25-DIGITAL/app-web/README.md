@@ -1,16 +1,16 @@
-<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.2.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
+<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.3.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
 
-# Aplikasi Web RA AL-MUNAWWAROH OS — v1.2.0
+# Aplikasi Web RA AL-MUNAWWAROH OS — v1.3.0
 
 Aplikasi PHP + MySQL murni (tanpa composer, tanpa build step) yang menjalankan
 situs publik dan supra-sistem internal RA AL-MUNAWWAROH:
-**Zona Anak**, **Zona Guru**, dan **Zona Kepala Sekolah** — dirancang khusus
-agar hidup di **shared hosting cPanel** dan mudah dikelola sekolah.
+**Zona Anak**, **Zona Guru**, **Zona Keluarga**, dan **Zona Kepala Sekolah** —
+dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola sekolah.
 
 > Domain resmi: **almunawwaroh.web.id** · Nama resmi lembaga: **RA ALMUNAWWAROH**
 > Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya, Jawa Barat.
 
-## Ringkasan fitur (v1.2.0 — Fase 1 + Fase 2 + Fase 3 Roadmap 99)
+## Ringkasan fitur (v1.3.0 — Fase 1 + 2 + 3 + 4 Roadmap 99)
 
 ### Zona Anak (ramah anak, tanpa sandi — pilih nama + avatar)
 - 🎮 4 permainan: Berhitung Ceria, Hijaiyah Match, Memori Cerdas, **Kuis Cerdas**
@@ -34,16 +34,34 @@ agar hidup di **shared hosting cPanel** dan mudah dikelola sekolah.
   observasi, karya, prestasi, kehadiran — siap dicetak.
 - 📊 **Rapor Semester (Fase 3)**: evaluasi 6 dimensi + kehadiran disusun
   otomatis, narasi bisa disunting, terbit/tarik, cetak rapor resmi.
+- 💬 **Pesan Dua Arah (Fase 4)**: satu benang per anak — balas keluarga dari
+  Zona Guru, lencana belum-dibaca, chat terjaga dalam sistem sekolah.
 - 🎨 **Tab Karya**: setujui / anjurkan ulang karya anak (gerbang dua mata).
 - 📢 Pengumuman berprioritas & bertarget audiens.
 - ⚙ **Tab Akun**: ganti sandi mandiri + praktik aman.
 
 ### Zona Kepala Sekolah
-- 👑 Dashboard KPI real-time (murid, guru, hadir, bintang, karya, materi).
+- 👑 Dashboard KPI real-time (murid, guru, hadir, bintang, karya, rapor terbit,
+  benang keluarga, materi).
 - 📈 Grafik SVG vanilla: tren kehadiran 10 hari, observasi per dimensi, sebaran kelas.
-- 🗧 **Pelacak Roadmap 99** (9 fase, filter, pencarian, tandai selesai).
+- 👩‍🏫 **Manajemen Guru (Fase 4)**: data staf + rekap kontribusi 30 hari
+  (observasi, presensi, RPPH, pesan keluarga) per staf.
+- 🗺 **Pelacak Roadmap 99** (9 fase, filter, pencarian, tandai selesai).
 - 🎨 Persetujuan cepat karya menunggu di beranda.
 - 🛡 Daftar periksa audit kepatuhan (RAM-017/020).
+
+### Zona Keluarga (Fase 4 — kode keluarga dari sekolah)
+- 👨‍👩‍👧 **Portal Keluarga**: pilih nama anak + kode keluarga 6 karakter
+  (anti-brute-force 5x salah → beku 5 menit; satu sesi satu peran).
+- 🏠 **Laporan Harian**: status kehadiran real-time saat guru menandai,
+  riwayat 10 hari sekolah, rekap semester + persen, bintang & gelar.
+- 🗓 **Tema Minggu Ini** ditarik otomatis dari RPPH kelompok anak.
+- 🗂 **Portofolio keluarga**: catatan observasi guru + capaian BB/MB/BSH/BSB
+  & tindak lanjut, karya, prestasi, pengumuman keluarga.
+- 💬 **Pesan dengan guru**: chat dua arah dengan lencana belum-dibaca.
+- 📊 **Rapor Semester Digital**: hanya rapor TERBIT — capaian 6 dimensi +
+  narasi, catatan guru, dan cetak rapor resmi berkop sekolah.
+- 📚 **Akademi Keluarga**: 6 artikel pengasuhan & adab di rumah.
 
 ## Struktur file
 
@@ -57,8 +75,8 @@ app-web/
 ├── PANDUAN-INSTALASI-CPANEL.txt  # Panduan bahasa Indonesia untuk pemula
 ├── includes/
 │   ├── db.php                 # PDO dual-driver (MySQL / SQLite demo)
-│   ├── schema.php             # 15 tabel + indeks (MySQL & SQLite)
-│   ├── seed.php               # Data awal: guru, siswa, 99 roadmap, materi, doa, karya, RPPH, rapor
+│   ├── schema.php             # 17 tabel + indeks + migrasi otomatis Fase 4 (MySQL & SQLite)
+│   ├── seed.php               # Data awal: guru, siswa, 99 roadmap, materi, doa, karya, RPPH, rapor, pesan
 │   └── functions.php          # Helper, level bintang, capaian STPPA, semester, laporan
 └── assets/
     ├── css/omnibrand.css      # Sistem desain omnibrand (spektrum penuh, ringan)
@@ -78,6 +96,11 @@ app-web/
 1. Buat database MySQL di cPanel → isi `config.php`.
 2. Buka `https://almunawwaroh.web.id/install.php` sekali → hapus file tersebut.
 3. Masuk portal: `kepala / munawwaroh26` · `rina / rina2026` · `fitri / fitri2026`.
+4. Zona Keluarga (demo): pilih **Aisyah Putri** + kode `MUNA26`, atau
+   **Maryam Azka** + kode `AZKA63`.
+
+> **Upgrade dari v1.2.0?** Cukup timpa file — migrasi skema (tabel `pesan` +
+> kolom `kode_keluarga`) berjalan otomatis saat situs dibuka, data lama aman.
 
 Panduan lengkap bahasa Indonesia: `PANDUAN-INSTALASI-CPANEL.txt`.
 

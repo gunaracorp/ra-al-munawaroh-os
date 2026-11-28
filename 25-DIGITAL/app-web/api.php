@@ -10,8 +10,19 @@ declare(strict_types=1);
 require __DIR__ . '/config.php';
 require __DIR__ . '/includes/functions.php';
 require __DIR__ . '/includes/db.php';
+require __DIR__ . '/includes/schema.php';
 
 cek_asal();
+
+// Fase 4 — pastikan skema terbaru hadir (migrasi aditif; aman untuk instalasi lama).
+// Dibungkus diam agar endpoint lain tetap memberi pesan error koneksi yang jelas.
+try {
+    if (tabel_ada('pengaturan')) {
+        pastikan_fase4();
+    }
+} catch (Throwable $e) {
+    // dibiarkan: keluhan muncul alami di endpoint yang memakai db()
+}
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
     gagal('Metode tidak didukung.', 405);
@@ -53,6 +64,22 @@ function butuh_staf(string ...$peran): array
         gagal('Peran Anda tidak berwenang untuk aksi ini.', 403);
     }
     return $g;
+}
+
+function sesi_keluarga(): ?array
+{
+    if (empty($_SESSION['keluarga_anak_id'])) return null;
+    $q = db()->prepare('SELECT * FROM siswa WHERE id = ? AND aktif = 1');
+    $q->execute([$_SESSION['keluarga_anak_id']]);
+    $s = $q->fetch(PDO::FETCH_ASSOC);
+    return $s ?: null;
+}
+
+function butuh_keluarga(): array
+{
+    $s = sesi_keluarga();
+    if (!$s) gagal('Sesi keluarga berakhir. Silakan masuk lagi.', 401);
+    return $s;
 }
 
 /** Status tampil roadmap dihitung dinamis dari tanggal vs hari ini. */
@@ -333,6 +360,42 @@ case 'data_guru': {
         FROM laporan l JOIN siswa s ON s.id = l.siswa_id
         ORDER BY s.kelas, s.nama LIMIT 200')->fetchAll(PDO::FETCH_ASSOC);
 
+    // Fase 4 — benang pesan keluarga: pesan terakhir per anak + jumlah belum dibaca guru.
+    // Dijaga try-catch: zona tetap terbuka bila tabel pesan belum termigrasi.
+    $pesanDaftar = [];
+    $pesanBelum = 0;
+    try {
+        $semuaPesan = $pdo->query('SELECT p.siswa_id, p.pengirim, p.nama, p.isi, p.dibaca, p.dibuat_pada,
+            s.nama AS siswa, s.emoji AS siswa_emoji, s.kelas, s.wali
+            FROM pesan p JOIN siswa s ON s.id = p.siswa_id
+            ORDER BY p.dibuat_pada ASC')->fetchAll(PDO::FETCH_ASSOC);
+        $benang = [];
+        foreach ($semuaPesan as $pm) {
+            $sid = $pm['siswa_id'];
+            if (!isset($benang[$sid])) {
+                $benang[$sid] = [
+                    'siswa_id' => $sid, 'siswa' => $pm['siswa'], 'siswa_emoji' => $pm['siswa_emoji'],
+                    'kelas' => $pm['kelas'], 'wali' => $pm['wali'], 'belum' => 0,
+                ];
+            }
+            if ($pm['pengirim'] === 'keluarga' && (int)$pm['dibaca'] === 0) {
+                $benang[$sid]['belum']++;
+                $pesanBelum++;
+            }
+            $benang[$sid]['terakhir'] = [
+                'pengirim' => $pm['pengirim'], 'nama' => $pm['nama'],
+                'isi' => $pm['isi'], 'dibuat_pada' => $pm['dibuat_pada'],
+            ];
+        }
+        usort($benang, static function (array $a, array $b): int {
+            if ($a['belum'] !== $b['belum']) return $b['belum'] <=> $a['belum'];
+            return strcmp((string)$b['terakhir']['dibuat_pada'], (string)$a['terakhir']['dibuat_pada']);
+        });
+        $pesanDaftar = array_slice(array_values($benang), 0, 40);
+    } catch (Throwable $e) {
+        // tabel pesan belum tersedia — abaikan
+    }
+
     sukses([
         'guru' => ['nama' => $g['nama'], 'posisi' => $g['posisi'], 'peran' => $g['peran'], 'emoji' => $g['emoji']],
         'hari_ini' => $hari,
@@ -347,6 +410,8 @@ case 'data_guru': {
         'capaian' => array_map(static fn(string $k): array => ['kode' => $k, 'label' => CAPAIAN_STPPA[$k][0]], array_keys(CAPAIAN_STPPA)),
         'rppm' => $rppm,
         'laporan' => $laporan,
+        'pesan' => $pesanDaftar,
+        'pesan_belum' => $pesanBelum,
         'tahun_ajaran' => tahun_ajaran_aktif(),
         'senin_ini' => senin_minggu($hari),
     ]);
@@ -761,6 +826,212 @@ case 'terbitkan_laporan': {
 }
 
 // =====================================================
+//        FASE 4 — ZONA KELUARGA TERHUBUNG
+// =====================================================
+
+case 'login_keluarga': {
+    // Fase 4 — Roadmap #34 "Portal Keluarga v1": pilih anak + kode keluarga.
+    $b = body_json();
+    $siswaId = (string)($b['siswa_id'] ?? '');
+    $kode = strtoupper(trim((string)($b['kode'] ?? '')));
+    if ($kode === '' || strlen($kode) > 12) gagal('Kode keluarga tidak sah.');
+
+    $kunci = 'coba_kel_' . md5($siswaId);
+    $coba = (int)($_SESSION[$kunci]['n'] ?? 0);
+    $beku = (int)($_SESSION[$kunci]['beku'] ?? 0);
+    if ($beku > time()) {
+        gagal('Terlalu banyak percobaan. Coba lagi dalam ' . ceil(($beku - time()) / 60) . ' menit.', 429);
+    }
+
+    $q = db()->prepare('SELECT * FROM siswa WHERE id = ? AND aktif = 1');
+    $q->execute([$siswaId]);
+    $s = $q->fetch(PDO::FETCH_ASSOC);
+    $kodeTersimpan = strtoupper(trim((string)($s['kode_keluarga'] ?? '')));
+    if (!$s || $kodeTersimpan === '' || $kodeTersimpan !== $kode) {
+        $coba++;
+        $_SESSION[$kunci] = ['n' => $coba, 'beku' => $coba >= 5 ? time() + 300 : 0];
+        gagal('Kode keluarga belum cocok. Periksa kembali kode dari sekolah.', 401);
+    }
+
+    unset($_SESSION[$kunci]);
+    unset($_SESSION['anak_id'], $_SESSION['staf_id']); // satu sesi satu peran
+    session_regenerate_id(true);
+    $_SESSION['keluarga_anak_id'] = $s['id'];
+    sukses(['nama' => $s['nama'], 'emoji' => $s['emoji'], 'wali' => $s['wali']]);
+}
+
+case 'data_keluarga': {
+    $a = butuh_keluarga();
+    $pdo = db();
+    $hari = hari_ini();
+    $tahunAjaran = tahun_ajaran_aktif();
+    $semester = semester_berjalan();
+    $r = rentang_semester($tahunAjaran, $semester);
+
+    // presensi hari ini — terlihat keluarga begitu guru menandai (Roadmap #36)
+    $q = $pdo->prepare('SELECT status, catatan FROM absensi WHERE siswa_id = ? AND tanggal = ?');
+    $q->execute([$a['id'], $hari]);
+    $absenHariIni = $q->fetch(PDO::FETCH_ASSOC) ?: null;
+
+    // riwayat 10 hari sekolah terakhir milik Ananda
+    $riwayat = [];
+    $q = $pdo->prepare('SELECT status FROM absensi WHERE siswa_id = ? AND tanggal = ?');
+    foreach (hari_sekolah(10) as $tg) {
+        $q->execute([$a['id'], $tg]);
+        $riwayat[] = ['tanggal' => $tg, 'status' => $q->fetchColumn() ?: '-'];
+    }
+
+    // kehadiran semester
+    $q = $pdo->prepare('SELECT status, COUNT(*) n FROM absensi WHERE siswa_id = ? AND tanggal BETWEEN ? AND ? GROUP BY status');
+    $q->execute([$a['id'], $r['mulai'], $r['selesai']]);
+    $hadir = ['HADIR' => 0, 'SAKIT' => 0, 'IZIN' => 0, 'ALPHA' => 0];
+    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $row) $hadir[$row['status']] = (int)$row['n'];
+    $totalHari = array_sum($hadir);
+
+    // catatan guru terbaru (tanpa log bermain otomatis Zona Anak)
+    $q = $pdo->prepare("SELECT tanggal, dimensi, catatan, capaian, tindak_lanjut, penulis FROM observasi
+        WHERE siswa_id = ? AND dimensi <> 'Bermain Zona Anak'
+        ORDER BY tanggal DESC, dibuat_pada DESC LIMIT 8");
+    $q->execute([$a['id']]);
+    $obs = $q->fetchAll(PDO::FETCH_ASSOC);
+
+    $q = $pdo->prepare('SELECT judul, emoji, status, tanggal FROM karya WHERE siswa_id = ? ORDER BY tanggal DESC, dibuat_pada DESC LIMIT 10');
+    $q->execute([$a['id']]);
+    $karya = $q->fetchAll(PDO::FETCH_ASSOC);
+
+    $q = $pdo->prepare('SELECT judul, emoji, tanggal FROM prestasi WHERE siswa_id = ? ORDER BY tanggal DESC LIMIT 6');
+    $q->execute([$a['id']]);
+    $prestasi = $q->fetchAll(PDO::FETCH_ASSOC);
+
+    // rapor semester digital — hanya yang sudah TERBIT (Roadmap #44)
+    $q = $pdo->prepare("SELECT id, semester, tahun_ajaran, data, catatan_guru, diperbarui, penyusun FROM laporan
+        WHERE siswa_id = ? AND status = 'TERBIT' ORDER BY tahun_ajaran DESC, semester DESC LIMIT 1");
+    $q->execute([$a['id']]);
+    $rapor = $q->fetch(PDO::FETCH_ASSOC) ?: null;
+    if ($rapor) $rapor['data'] = json_decode((string)$rapor['data'], true) ?: [];
+
+    // tema minggu ini dari RPPH final (Roadmap #39 kalender akademik)
+    $q = $pdo->prepare('SELECT tema, sub_tema, minggu_mulai, minggu_selesai, status FROM rppm
+        WHERE kelompok = ? AND minggu_mulai <= ? AND minggu_selesai >= ?
+        ORDER BY minggu_mulai DESC LIMIT 1');
+    $q->execute([$a['kelompok'], $hari, $hari]);
+    $tema = $q->fetch(PDO::FETCH_ASSOC) ?: null;
+
+    // pengumuman untuk keluarga
+    $berita = $pdo->query("SELECT judul, isi, prioritas, penulis, tanggal FROM pengumuman WHERE audiens IN ('semua','keluarga') ORDER BY tanggal DESC, dibuat_pada DESC LIMIT 5")->fetchAll(PDO::FETCH_ASSOC);
+
+    // pesan dua arah (Roadmap #38) — 80 pesan terakhir, urut waktu naik
+    $q = $pdo->prepare('SELECT pengirim, nama, isi, dibaca, dibuat_pada FROM pesan WHERE siswa_id = ? ORDER BY dibuat_pada DESC LIMIT 80');
+    $q->execute([$a['id']]);
+    $pesanSemua = array_reverse($q->fetchAll(PDO::FETCH_ASSOC));
+    $pesanBelum = 0;
+    foreach ($pesanSemua as $pm) {
+        if ($pm['pengirim'] === 'guru' && (int)$pm['dibaca'] === 0) $pesanBelum++;
+    }
+
+    // akademi keluarga (Roadmap #40)
+    $akademi = $pdo->query("SELECT judul, emoji, isi FROM materi WHERE jenis = 'keluarga' ORDER BY judul LIMIT 12")->fetchAll(PDO::FETCH_ASSOC);
+
+    sukses([
+        'profil' => [
+            'id' => $a['id'], 'nama' => $a['nama'], 'emoji' => $a['emoji'], 'kelas' => $a['kelas'],
+            'kelompok' => $a['kelompok'], 'wali' => $a['wali'], 'bintang' => (int)$a['bintang'],
+            'level' => level_bintang((int)$a['bintang']),
+        ],
+        'hari_ini' => $hari,
+        'absensi_hari_ini' => $absenHariIni,
+        'riwayat_kehadiran' => $riwayat,
+        'kehadiran' => $hadir + ['total' => $totalHari, 'persen' => $totalHari > 0 ? round($hadir['HADIR'] * 100 / $totalHari, 1) : 0.0],
+        'observasi' => $obs,
+        'karya' => $karya,
+        'prestasi' => $prestasi,
+        'rapor' => $rapor,
+        'tema_minggu_ini' => $tema,
+        'pengumuman' => $berita,
+        'pesan' => $pesanSemua,
+        'pesan_belum' => $pesanBelum,
+        'akademi' => $akademi,
+        'semester' => (string)$semester,
+        'tahun_ajaran' => $tahunAjaran,
+    ]);
+}
+
+case 'kirim_pesan': {
+    // Fase 4 — Roadmap #38 "Pesan Dua Arah": keluarga ↔ guru, satu benang per anak.
+    $b = body_json();
+    $isi = mb_substr(trim((string)($b['isi'] ?? '')), 0, 1000);
+    if ($isi === '') gagal('Isi pesan wajib diisi.');
+
+    $pdo = db();
+    $guru = sesi_staf();
+    $keluarga = sesi_keluarga();
+
+    if ($guru && in_array($guru['peran'], ['guru', 'kepala'], true)) {
+        $siswaId = (string)($b['siswa_id'] ?? '');
+        $q = $pdo->prepare('SELECT id FROM siswa WHERE id = ? AND aktif = 1');
+        $q->execute([$siswaId]);
+        if (!$q->fetch()) gagal('Ananda tidak ditemukan.', 404);
+        $pengirim = 'guru';
+        $nama = $guru['nama'];
+    } elseif ($keluarga) {
+        $siswaId = $keluarga['id'];
+        $pengirim = 'keluarga';
+        $nama = 'Keluarga ' . (trim((string)$keluarga['wali']) !== '' ? trim((string)$keluarga['wali']) : $keluarga['nama']);
+    } else {
+        gagal('Sesi berakhir. Silakan masuk lagi.', 401);
+    }
+
+    // pelindung spam sederhana per sesi
+    $kunci = 'pesan_' . $pengirim;
+    $_SESSION[$kunci] = ($_SESSION[$kunci] ?? 0) + 1;
+    if ($_SESSION[$kunci] > 40) gagal('Terlalu banyak pesan terkirim hari ini. Mohon jeda sejenak.');
+
+    $pdo->prepare('INSERT INTO pesan (id, siswa_id, pengirim, nama, isi, dibaca) VALUES (?,?,?,?,?,0)')
+        ->execute([uid(), $siswaId, $pengirim, $nama, $isi]);
+    sukses(['pengirim' => $pengirim, 'nama' => $nama]);
+}
+
+case 'baca_pesan': {
+    // Fase 4 — tandai pesan pihak lawan sebagai sudah dibaca.
+    $b = body_json();
+    $pdo = db();
+    $guru = sesi_staf();
+    $keluarga = sesi_keluarga();
+    if ($guru && in_array($guru['peran'], ['guru', 'kepala'], true)) {
+        $siswaId = (string)($b['siswa_id'] ?? '');
+        $q = $pdo->prepare("UPDATE pesan SET dibaca = 1 WHERE siswa_id = ? AND pengirim = 'keluarga'");
+    } elseif ($keluarga) {
+        $siswaId = $keluarga['id'];
+        $q = $pdo->prepare("UPDATE pesan SET dibaca = 1 WHERE siswa_id = ? AND pengirim = 'guru'");
+    } else {
+        gagal('Sesi berakhir. Silakan masuk lagi.', 401);
+    }
+    $q->execute([$siswaId]);
+    sukses([]);
+}
+
+case 'pesan_benang': {
+    // Fase 4 — seluruh percakapan satu anak (dipakai Zona Guru).
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $pdo = db();
+    $siswaId = (string)($b['siswa_id'] ?? '');
+    $q = $pdo->prepare('SELECT id, nama, wali, kelas, emoji FROM siswa WHERE id = ? AND aktif = 1');
+    $q->execute([$siswaId]);
+    $s = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$s) gagal('Ananda tidak ditemukan.', 404);
+
+    $q = $pdo->prepare('SELECT pengirim, nama, isi, dibaca, dibuat_pada FROM pesan WHERE siswa_id = ? ORDER BY dibuat_pada DESC LIMIT 80');
+    $q->execute([$siswaId]);
+    $pesan = array_reverse($q->fetchAll(PDO::FETCH_ASSOC));
+
+    // guru membuka benang → pesan keluarga dianggap sudah dibaca
+    $pdo->prepare("UPDATE pesan SET dibaca = 1 WHERE siswa_id = ? AND pengirim = 'keluarga'")->execute([$siswaId]);
+
+    sukses(['siswa' => $s, 'pesan' => $pesan]);
+}
+
+// =====================================================
 //                ZONA KEPALA SEKOLAH
 // =====================================================
 case 'data_kepala': {
@@ -816,6 +1087,47 @@ case 'data_kepala': {
         FROM karya k JOIN siswa s ON s.id = k.siswa_id
         WHERE k.status = 'MENUNGGU' ORDER BY k.tanggal DESC, k.dibuat_pada DESC LIMIT 5")->fetchAll(PDO::FETCH_ASSOC);
 
+    // Fase 4 — KPI kemitraan keluarga: rapor terbit, pesan belum dibaca, kode terpasang.
+    // Dijaga try-catch: KPI tampil 0 bila tabel Fase 4 belum termigrasi.
+    $raporTerbit  = 0;
+    $raporDraf    = 0;
+    $pesanBelum   = 0;
+    $pesanKeluarga = 0;
+    $keluargaKode = 0;
+    try {
+        $raporTerbit  = (int)$pdo->query("SELECT COUNT(*) FROM laporan WHERE status = 'TERBIT'")->fetchColumn();
+        $raporDraf    = (int)$pdo->query("SELECT COUNT(*) FROM laporan WHERE status = 'DRAF'")->fetchColumn();
+        $pesanBelum   = (int)$pdo->query("SELECT COUNT(*) FROM pesan WHERE pengirim = 'keluarga' AND dibaca = 0")->fetchColumn();
+        $pesanKeluarga = (int)$pdo->query("SELECT COUNT(DISTINCT siswa_id) FROM pesan")->fetchColumn();
+        $keluargaKode = (int)$pdo->query("SELECT COUNT(*) FROM siswa WHERE aktif = 1 AND kode_keluarga IS NOT NULL AND kode_keluarga <> ''")->fetchColumn();
+    } catch (Throwable $e) {
+        // sebagian fitur Fase 4 belum tersedia — KPI tetap tampil
+    }
+
+    // Fase 4 — Manajemen Guru (Roadmap #49): rekap aktivitas staf 30 hari terakhir.
+    $batas30 = tambah_hari($hari, -30);
+    $staf = $pdo->query('SELECT id, nama, peran, posisi, emoji, aktif FROM guru')->fetchAll(PDO::FETCH_ASSOC);
+    usort($staf, static function (array $a, array $b): int {
+        if ($a['peran'] !== $b['peran']) return $a['peran'] === 'kepala' ? -1 : 1;
+        return strcmp($a['nama'], $b['nama']);
+    });
+    $qObsS = $pdo->prepare('SELECT COUNT(*) FROM observasi WHERE penulis = ? AND tanggal >= ?');
+    $qAbsS = $pdo->prepare('SELECT COUNT(*) FROM absensi WHERE penulis = ? AND tanggal >= ?');
+    $qRppS = $pdo->prepare('SELECT COUNT(*) FROM rppm WHERE penulis = ? AND minggu_mulai >= ?');
+    $qPsnS = $pdo->prepare("SELECT COUNT(*) FROM pesan WHERE pengirim = 'guru' AND nama = ? AND dibuat_pada >= ?");
+    foreach ($staf as &$st) {
+        $qObsS->execute([$st['nama'], $batas30]);
+        $st['observasi_30h'] = (int)$qObsS->fetchColumn();
+        $qAbsS->execute([$st['nama'], $batas30]);
+        $st['absensi_30h'] = (int)$qAbsS->fetchColumn();
+        $qRppS->execute([$st['nama'], $batas30]);
+        $st['rpph_30h'] = (int)$qRppS->fetchColumn();
+        $qPsnS->execute([$st['nama'], $batas30]);
+        $st['pesan_30h'] = (int)$qPsnS->fetchColumn();
+        $st['aktif'] = (int)$st['aktif'];
+    }
+    unset($st);
+
     sukses([
         'kepala' => ['nama' => $g['nama'], 'emoji' => $g['emoji']],
         'hari_ini' => $hari,
@@ -824,7 +1136,11 @@ case 'data_kepala': {
             'bintang' => $totalBintang, 'persen_hadir' => $persenHadir,
             'detail_hari_ini' => $hariIni,
             'karya_menunggu' => $karyaMenunggu, 'karya_disetujui' => $karyaDisetujui,
+            'rapor_terbit' => $raporTerbit, 'rapor_draf' => $raporDraf,
+            'pesan_keluarga' => $pesanKeluarga, 'pesan_belum' => $pesanBelum,
+            'keluarga_kode' => $keluargaKode,
         ],
+        'staf' => $staf,
         'karya_menunggu_daftar' => $karyaMenungguDaftar,
         'tren' => $tren,
         'dimensi' => $dim,

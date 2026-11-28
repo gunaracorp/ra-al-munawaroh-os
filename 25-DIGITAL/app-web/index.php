@@ -11,6 +11,7 @@ declare(strict_types=1);
 require __DIR__ . '/config.php';
 require __DIR__ . '/includes/functions.php';
 require __DIR__ . '/includes/db.php';
+require __DIR__ . '/includes/schema.php';
 
 // ---------- data landing ----------
 $stat = ['siswa' => 0, 'guru' => 0, 'materi' => 0, 'bintang' => 0];
@@ -22,6 +23,12 @@ $cobaMuat = false;
 try {
     if (tabel_ada('pengaturan')) {
         $cobaMuat = true;
+        // Fase 4 — migrasi aditif untuk instalasi lama (tabel pesan + kode keluarga).
+        try {
+            pastikan_fase4();
+        } catch (Throwable $e) {
+            // dibiarkan diam — halaman tetap tampil
+        }
         $stat = [
             'siswa'   => (int)db()->query('SELECT COUNT(*) FROM siswa WHERE aktif=1')->fetchColumn(),
             'guru'    => (int)db()->query('SELECT COUNT(*) FROM guru WHERE aktif=1')->fetchColumn(),
@@ -68,7 +75,7 @@ $perluInstal = !$cobaMuat;
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RA AL-MUNAWWAROH — Sistem Pendidikan Anak Usia Dini Cerdek | Tasikmalaya</title>
-<meta name="description" content="Situs resmi RA AL-MUNAWWAROH, Raudhatul Athfal di Kampung Gunung Guntur, Desa Padasuka, Kecamatan Sukarame, Kabupaten Tasikmalaya. Supra-sistem pendidikan: Zona Anak, Zona Guru, dan Zona Kepala Sekolah dalam satu platform futuristik.">
+<meta name="description" content="Situs resmi RA AL-MUNAWWAROH, Raudhatul Athfal di Kampung Gunung Guntur, Desa Padasuka, Kecamatan Sukarame, Kabupaten Tasikmalaya. Supra-sistem pendidikan: Zona Anak, Zona Guru, Zona Keluarga, dan Zona Kepala Sekolah dalam satu platform futuristik.">
 <meta name="keywords" content="RA Al Munawwaroh, Raudhatul Athfal, TK Islam, Tasikmalaya, Sukarame, Padasuka, Gunung Guntur, pendidikan anak usia dini">
 <meta property="og:title" content="RA AL-MUNAWWAROH — Supra-Sistem Pendidikan Anak Usia Dini">
 <meta property="og:description" content="Mesin belajar MUNAWAROH, arsitektur RAM-360, dan 99 langkah pembangunan — RA AL-MUNAWWAROH Tasikmalaya.">
@@ -129,7 +136,7 @@ $perluInstal = !$cobaMuat;
           <p class="sub">
             Selamat datang di RA AL-MUNAWWAROH — ekosistem pendidikan anak usia dini
             yang memadukan nilai Islam, kehangatan keluarga, dan teknologi cerdik.
-            Satu pintu untuk murid, guru, dan kepala sekolah.
+            Satu pintu untuk murid, guru, kepala sekolah, dan keluarga.
           </p>
           <div class="hero-cta">
             <button class="tombol tombol-spektrum" id="btnPortalHero">🚀 Masuk Portal Cerdas</button>
@@ -151,7 +158,7 @@ $perluInstal = !$cobaMuat;
             <span class="orbit-chip oc1">😇 Zona Anak</span>
             <span class="orbit-chip oc2">👩‍🏫 Zona Guru</span>
             <span class="orbit-chip oc3">👑 Zona Kepala</span>
-            <span class="orbit-chip oc4">⭐ Bintang Adab</span>
+            <span class="orbit-chip oc4">👨‍👩‍👧 Zona Keluarga</span>
             <span class="orbit-chip oc5">📖 Mesin Munawaroh</span>
           </div>
         </div>

@@ -4,6 +4,52 @@ Format: versi aplikasi web di `25-DIGITAL/app-web/`.
 Roadmap 99 langkah tetap menjadi sumber kebenaran penjadwalan penyempurnaan
 (1 langkah setiap 2 hari, dimulai 28 November 2026).
 
+## [1.3.0] — 28 November 2026 (Fase 4: Zona Keluarga Terhubung)
+
+### Ditambahkan
+- **Portal Keluarga** (Roadmap #34): pintu masuk keempat di Portal Cerdas —
+  pilih nama anak + **kode keluarga** (kolom baru `siswa.kode_keluarga`,
+  6 karakter). Percobaan salah dibatasi 5 kali dengan pembekuan 5 menit;
+  satu sesi hanya satu peran (login keluarga menghapus sesi anak/staf).
+- **Laporan Harian & Presensi Real-time** (Roadmap #35–#36): beranda keluarga
+  menayangkan status kehadiran hari ini begitu guru menandai, riwayat
+  10 hari sekolah terakhir, rekap semester (hadir/sakit/izin/alpa + persen),
+  bintang & gelar dengan progres menuju level berikutnya.
+- **Portofolio Keluarga** (Roadmap #37): catatan observasi guru terbaru
+  lengkap dengan capaian BB/MB/BSH/BSB + tindak lanjut, karya (status
+  terbit/menunggu/dianjurkan), prestasi, dan pengumuman bertarget keluarga.
+- **Pesan Dua Arah** (Roadmap #38): tabel `pesan` — satu benang percakapan
+  per anak antara keluarga dan guru; gelembung chat khas tiap sisi,
+  lencana jumlah belum-dibaca di kedua zona, penanda "dibaca" otomatis saat
+  kotak pesan dibuka, pelindung spam 40 pesan/sesi.
+- **Kalender Akademik** (Roadmap #39): tema & sub-tema minggu ini tampil di
+  beranda keluarga, ditarik dari RPPH kelompok anak yang sedang berjalan.
+- **Akademi Keluarga** (Roadmap #40): 6 artikel pengasuhan terkurasi
+  (adab pagi, bermain = belajar, mengelola amarah, jam tidur, bekal sehat,
+  mengaji menyenangkan) — jenis materi baru `keluarga`.
+- **Rapor Semester Digital** (Roadmap #44): keluarga membaca rapor yang
+  **sudah TERBIT saja** — capaian 6 dimensi STPPA + narasi, kehadiran,
+  bintang, karya, catatan guru untuk keluarga, dan **cetak rapor resmi**
+  berkop sekolah.
+- **Manajemen Guru** (Roadmap #49, Zona Kepala Sekolah): tab baru 👩‍🏫 Guru —
+  daftar staf + rekap kontribusi 30 hari terakhir (observasi, presensi,
+  RPPH, pesan keluarga) per staf.
+- 5 endpoint API baru: `login_keluarga`, `data_keluarga`, `kirim_pesan`,
+  `baca_pesan`, `pesan_benang`; `data_guru` & `data_kepala` diperluas
+  (benang pesan + KPI rapor/pesan/keluarga + rekap staf).
+- Zona Guru: tab baru **💬 Pesan** + KPI "Pesan Keluarga Baru" + aksi cepat
+  balas pesan. Zona Kepala: KPI baru (Rapor Terbit, Benang Keluarga).
+- Seed: kode keluarga tetap per murid (demo `MUNA26`/`AZKA63`), 3 pesan
+  contoh dua arah, artikel akademi keluarga.
+
+### Pemeliharaan
+- **Migrasi otomatis** `pastikan_fase4()`: instalasi lama v1.2.0 ditingkatkan
+  tanpa sentuhan manual — tabel `pesan` dibuat, kolom `kode_keluarga`
+  ditambahkan (SQLite `PRAGMA` / MySQL `SHOW COLUMNS`), kode acak unik
+  diisi untuk murid yang belum punya. Aditif & idempoten; berjalan sekali
+  per proses PHP dari `index.php` dan `api.php`.
+- `install.php`: versi 1.3.0, 17 tabel, kode demo keluarga ditampilkan.
+
 ## [1.2.0] — 28 November 2026 (Fase 3: Zona Guru Produktif)
 
 ### Ditambahkan

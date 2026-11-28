@@ -831,3 +831,49 @@ body.mode-zona .mode-demo { top: 12px; }
   .rppm-aksi { justify-content: flex-start; }
   .modal-kotak.modal-dokumen, .modal-kotak.modal-rapor { max-width: 96vw; margin: 12px; }
 }
+
+/* ============================================================
+   FASE 4 — ZONA KELUARGA: obrolan, gelembung pesan, riwayat
+   ============================================================ */
+.obrolan {
+  max-height: 380px; overflow-y: auto; padding: 6px 2px;
+  display: flex; flex-direction: column; gap: 10px;
+  scroll-behavior: smooth;
+}
+.gelembung { max-width: 82%; padding: 9px 13px; border-radius: 15px; line-height: 1.55; }
+.gelembung .isi { font-size: .88rem; word-wrap: break-word; }
+.gelembung .meta { font-size: .68rem; opacity: .75; margin-top: 5px; }
+.gelembung.milik {
+  align-self: flex-end;
+  color: #04110b; background: linear-gradient(135deg, rgba(16,217,160,.92), rgba(34,211,238,.85));
+  border-bottom-right-radius: 4px;
+}
+.gelembung.lawan {
+  align-self: flex-start;
+  background: rgba(255,255,255,.06); border: 1px solid var(--garis);
+  border-bottom-left-radius: 4px;
+}
+.form-pesan { display: flex; gap: 10px; margin-top: 14px; }
+.form-pesan input {
+  flex: 1; padding: 12px 15px; border-radius: 13px; font-size: .9rem;
+  background: rgba(255,255,255,.05); border: 1px solid var(--garis); color: var(--teks); outline: none;
+}
+.form-pesan input:focus { border-color: rgba(34,211,238,.6); }
+.form-pesan .tombol { white-space: nowrap; }
+
+.riwayat-hari { display: flex; flex-wrap: wrap; gap: 7px; }
+.riwayat-hari .rh {
+  width: 46px; text-align: center; padding: 7px 0 5px; border-radius: 10px;
+  border: 1px solid var(--garis); background: rgba(255,255,255,.04);
+}
+.riwayat-hari .rh b { display: block; font-size: .8rem; }
+.riwayat-hari .rh span { font-size: .62rem; color: var(--redup); }
+.riwayat-hari .rh.hadir b { color: var(--emerald); }
+.riwayat-hari .rh.absen b { color: var(--coral); }
+.riwayat-hari .rh.kosong { opacity: .45; }
+
+@media (max-width: 900px) {
+  .gelembung { max-width: 92%; }
+  .obrolan { max-height: 300px; }
+  .form-pesan { flex-direction: column; }
+}

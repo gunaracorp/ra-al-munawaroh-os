@@ -69,6 +69,8 @@ let mode = "publik";
 let anakData = null;
 let guruData = null;
 let kepalaData = null;
+let keluargaData = null;      // Fase 4 — Zona Keluarga
+let benangAktif = null;       // Fase 4 — benang pesan yang dibuka guru
 let sesiBermain = { game: null };
 let timerLayar = null;
 
@@ -135,9 +137,9 @@ function gerbangPortal() {
         <span class="emo">👑</span><span class="nm">Zona Kepala Sekolah</span>
         <span style="display:block;color:var(--redup);font-size:.7rem;font-weight:400">Dashboard &amp; roadmap</span>
       </button>
-      <button onclick="toast('Zona Keluarga hadir di Fase 4 Roadmap 99 — sekitar Februari 2027 🌱')" style="opacity:.5">
+      <button onclick="portalKeluarga()">
         <span class="emo">👨‍👩‍👧</span><span class="nm">Zona Keluarga</span>
-        <span style="display:block;color:var(--redup);font-size:.7rem;font-weight:400">Segera — Fase 4</span>
+        <span style="display:block;color:var(--redup);font-size:.7rem;font-weight:400">Rapor & kabar anak</span>
       </button>
     </div>
     <p class="sub" style="margin-top:16px;margin-bottom:0;font-size:.72rem;text-align:center">
@@ -170,6 +172,52 @@ async function masukAnak(id) {
     tutupModal();
     mulaiZona("anak");
   } catch (e) { toast(esc(e.message), true); }
+}
+
+// ---------- portal keluarga (Fase 4 — Roadmap #34) ----------
+async function portalKeluarga() {
+  try {
+    const d = await api("daftar_siswa");
+    bukaModal(`
+      <h3>👨‍👩‍👧 Zona Keluarga — Pilih Ananda</h3>
+      <p class="sub">Lalu masukkan kode keluarga dari sekolah untuk melihat kabar, rapor, dan berpesan dengan guru.</p>
+      <div class="pilih-anak">
+        ${d.siswa.map((s) => `
+          <button onclick="formKodeKeluarga('${esc(s.id)}','${esc(s.emoji)}','${esc(s.nama)}')">
+            <span class="emo">${esc(s.emoji)}</span>
+            <span class="nm">${esc(s.nama)}</span>
+            <span style="display:block;color:var(--cyan);font-size:.66rem;font-weight:400">Kelas ${esc(s.kelas)}</span>
+          </button>`).join("")}
+      </div>
+      <button class="tombol tombol-kaca tombol-mini" style="width:100%;margin-top:14px" onclick="gerbangPortal()">← Kembali</button>`);
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+function formKodeKeluarga(id, emoji, nama) {
+  bukaModal(`
+    <h3>${emoji} Keluarga ${esc(nama)}</h3>
+    <p class="sub">Ketik kode keluarga yang diberikan sekolah (6 karakter).</p>
+    <form id="frmKeluarga" onsubmit="return masukKeluarga(event,'${esc(id)}')">
+      <div class="kolom">
+        <label>Kode keluarga</label>
+        <input id="kodeKeluarga" maxlength="12" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em" required autofocus>
+      </div>
+      <button class="tombol tombol-utama" style="width:100%" type="submit">Masuk Zona Keluarga</button>
+    </form>
+    <p class="sub" style="margin-top:14px;margin-bottom:0;font-size:.74rem">
+      Demo: Aisyah Putri — <b>MUNA26</b> · Maryam Azka — <b>AZKA63</b>
+    </p>
+    <button class="tombol tombol-kaca tombol-mini" style="width:100%;margin-top:12px" onclick="gerbangPortal()">← Kembali</button>`);
+}
+
+async function masukKeluarga(ev, id) {
+  ev.preventDefault();
+  try {
+    await api("login_keluarga", { siswa_id: id, kode: $("#kodeKeluarga").value.trim() });
+    tutupModal();
+    mulaiZona("keluarga");
+  } catch (e) { toast(esc(e.message), true); }
+  return false;
 }
 
 // ---------- portal staf ----------
@@ -220,7 +268,8 @@ async function keluar() {
   try { await api("logout"); } catch {}
   mode = "publik";
   document.body.classList.remove("mode-zona");
-  anakData = guruData = kepalaData = null;
+  anakData = guruData = kepalaData = keluargaData = null;
+  benangAktif = null;
   if (timerLayar) { clearTimeout(timerLayar); timerLayar = null; }
   tampilkanPublik();
 }
@@ -260,6 +309,9 @@ async function mulaiZona(peran) {
   } else if (peran === "kepala") {
     kepalaData = await api("data_kepala");
     renderKepala();
+  } else if (peran === "keluarga") {
+    keluargaData = await api("data_keluarga");
+    renderKeluarga();
   }
 }
 
@@ -803,6 +855,321 @@ async function tamatGame() {
 }
 
 // ============================================================
+//        FASE 4 — ZONA KELUARGA TERHUBUNG
+// ============================================================
+let keluargaTab = "beranda";
+
+/** Format waktu pesan "YYYY-MM-DD HH:MM:SS" → "09.30" hari ini / "28 Nov · 09.30". */
+function waktuPesan(iso) {
+  if (!iso) return "";
+  const t = new Date(String(iso).replace(" ", "T"));
+  if (isNaN(t)) return String(iso);
+  const jam = `${String(t.getHours()).padStart(2, "0")}.${String(t.getMinutes()).padStart(2, "0")}`;
+  if (t.toDateString() === new Date().toDateString()) return jam;
+  return `${tanggal(String(iso).slice(0, 10), false)} · ${jam}`;
+}
+
+/** Gelembung chat — "milik" bila pengirim = sisi pemakai, "lawan" bila sebaliknya. */
+function gelembungPesan(p, sisi) {
+  const milik = p.pengirim === sisi;
+  return `
+    <div class="gelembung ${milik ? "milik" : "lawan"}">
+      <div class="isi">${esc(p.isi)}</div>
+      <div class="meta">${esc(p.nama)} · ${waktuPesan(p.dibuat_pada)}</div>
+    </div>`;
+}
+
+function pilKehadiran(status) {
+  const map = {
+    HADIR: ["hadir", "✔ Hadir"], SAKIT: ["sakit", "🌡 Sakit"],
+    IZIN: ["izin", "📝 Izin"], ALPHA: ["alpha", "✖ Alpa"],
+  };
+  if (map[status]) return `<span class="tombol-status ${map[status][0]}">${map[status][1]}</span>`;
+  return `<span class="tombol-status">⏳ Belum tercatat</span>`;
+}
+
+function renderKeluarga() {
+  const d = keluargaData;
+  $("#tampilan").className = "";
+  $("#tampilan").innerHTML = `
+    <div class="zona-top">
+      <div class="konten zona-dalam">
+        <a class="merek" onclick="keluar()" style="cursor:pointer">
+          <span class="logo">🕌</span>
+          <span><b>RA AL-MUNAWWAROH</b><small>Zona Keluarga</small></span>
+        </a>
+        <div class="zona-tab">
+          <button data-t="beranda" class="aktif" onclick="keluargaPindah('beranda')">🏠 Beranda</button>
+          <button data-t="rapor" onclick="keluargaPindah('rapor')">📊 Rapor</button>
+          <button data-t="pesan" onclick="keluargaPindah('pesan')">💬 Pesan${d.pesan_belum ? ` <span class="pil pil-merah">${d.pesan_belum}</span>` : ""}</button>
+          <button data-t="akademi" onclick="keluargaPindah('akademi')">📚 Akademi</button>
+        </div>
+        <button class="tombol tombol-kaca tombol-mini" onclick="keluar()">Keluar</button>
+      </div>
+    </div>
+    <div class="konten" style="padding:26px 0 60px" id="keluargaKonten"></div>`;
+  renderKeluargaTab();
+}
+
+function keluargaPindah(tab) {
+  keluargaTab = tab;
+  $$(".zona-tab button").forEach((b) => b.classList.toggle("aktif", b.dataset.t === tab));
+  renderKeluargaTab();
+}
+
+function renderKeluargaTab() {
+  if (keluargaTab === "beranda") {
+    renderKeluargaBeranda();
+  } else if (keluargaTab === "rapor") {
+    renderKeluargaRapor();
+  } else if (keluargaTab === "pesan") {
+    renderKeluargaPesan();
+    // buka kotak pesan → pesan guru dianggap dibaca (Roadmap #38)
+    if (keluargaData.pesan_belum) {
+      api("baca_pesan", {}).catch(() => {});
+      keluargaData.pesan_belum = 0;
+      (keluargaData.pesan || []).forEach((p) => { if (p.pengirim === "guru") p.dibaca = 1; });
+      const btn = document.querySelector('.zona-tab button[data-t="pesan"]');
+      if (btn) btn.innerHTML = "💬 Pesan";
+    }
+  } else if (keluargaTab === "akademi") {
+    renderKeluargaAkademi();
+  }
+}
+
+function renderKeluargaBeranda() {
+  const d = keluargaData;
+  const w = $("#keluargaKonten");
+  const lvl = d.profil.level || {};
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">Keluarga Terhubung</span>
+      <h2>${esc(d.profil.emoji)} Kabar ${esc(d.profil.nama)}</h2>
+      <p>Kelas ${esc(d.profil.kelas)} (Kelompok ${esc(d.profil.kelompok)}) · Wali: ${esc(d.profil.wali || "—")} · ${tanggal(d.hari_ini)}</p>
+    </div>
+
+    <div class="kaca spektrum" style="margin-bottom:20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:14px">
+        <span style="font-size:2.6rem">${esc(d.profil.emoji)}</span>
+        <div>
+          <b style="font-size:1.1rem">${esc(d.profil.nama)}</b>
+          <div style="color:var(--redup);font-size:.85rem">${esc(lvl.gelar || "Sahabat Baru")} ${esc(lvl.emoji || "🌱")} · ⭐ ${d.profil.bintang} bintang</div>
+        </div>
+      </div>
+      <div style="flex:1;min-width:200px">
+        ${lvl.berikutnya ? `
+        <div class="fase-bar">
+          <div class="atas"><b>Menuju ${esc(lvl.berikutnya.gelar)} ${esc(lvl.berikutnya.emoji)}</b><span>${lvl.sisa_bintang} bintang lagi</span></div>
+          <div class="relay"><i style="width:${lvl.progres}%"></i></div>
+        </div>` : `<p style="color:var(--redup);font-size:.85rem">Gelar tertinggi tercapai 👑</p>`}
+      </div>
+      <div>${pilKehadiran(d.absensi_hari_ini ? d.absensi_hari_ini.status : "")}</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="kaca">
+        <h3 style="margin-bottom:12px">🗓 Tema Minggu Ini</h3>
+        ${d.tema_minggu_ini ? `
+          <p style="font-size:1.05rem"><b>${esc(d.tema_minggu_ini.tema)}</b></p>
+          <p style="color:var(--redup);font-size:.9rem">${esc(d.tema_minggu_ini.sub_tema || "")}</p>
+          <p class="ket" style="margin-top:8px">${tanggal(d.tema_minggu_ini.minggu_mulai, false)} – ${tanggal(d.tema_minggu_ini.minggu_selesai, false)} · RPPH ${esc(d.tema_minggu_ini.status)}</p>` : `<p style="color:var(--redup)">Tema pekan ini belum diumumkan.</p>`}
+      </div>
+      <div class="kaca">
+        <h3 style="margin-bottom:12px">📅 Riwayat Kehadiran — 10 Hari Sekolah</h3>
+        <div class="riwayat-hari">
+          ${(d.riwayat_kehadiran || []).map((r) => `
+            <div class="rh ${r.status === "HADIR" ? "hadir" : r.status === "-" ? "kosong" : "absen"}" title="${tanggal(r.tanggal)}">
+              <b>${r.status === "-" ? "·" : r.status[0] + r.status[1]}</b>
+              <span>${tanggal(r.tanggal, false).slice(0, 6)}</span>
+            </div>`).join("")}
+        </div>
+        <p class="ket" style="margin-top:12px">Semester ${esc(d.semester)}: <b style="color:var(--emerald)">${d.kehadiran.HADIR}</b> hadir ·
+          ${d.kehadiran.SAKIT} sakit · ${d.kehadiran.IZIN} izin · ${d.kehadiran.ALPHA} alpa — <b style="color:var(--emerald)">${d.kehadiran.persen}%</b></p>
+      </div>
+
+      <div class="kaca">
+        <h3 style="margin-bottom:12px">📓 Catatan Guru Terbaru</h3>
+        ${(d.observasi || []).length ? d.observasi.map((o) => `
+          <div class="kartu-karya" style="margin-bottom:10px">
+            <span class="em">${o.capaian ? "⭐" : "📝"}</span>
+            <div class="info">
+              <b>${esc(o.dimensi)}${o.capaian ? ` <span class="pil ${CAPAIAN_WARNA[o.capaian] || "pil-biru"}" style="margin-left:6px">${esc(o.capaian)}</span>` : ""}</b>
+              <span class="ket">${esc(o.catatan)}</span>
+              <span class="ket" style="color:var(--redup);display:block;font-size:.72rem">${esc(o.penulis)} · ${tanggal(o.tanggal, false)}${o.tindak_lanjut ? ` · 🌱 ${esc(o.tindak_lanjut)}` : ""}</span>
+            </div>
+          </div>`).join("") : `<p style="color:var(--redup)">Belum ada catatan baru.</p>`}
+      </div>
+      <div class="kaca">
+        <h3 style="margin-bottom:12px">🎨 Karya & Prestasi Ananda</h3>
+        ${(d.karya || []).length ? d.karya.map((k) => `
+          <div class="kartu-karya" style="margin-bottom:10px">
+            <span class="em">${esc(k.emoji)}</span>
+            <div class="info">
+              <b>${esc(k.judul)}</b>
+              <span class="ket">${k.status === "DISETUJUI" ? "✨ terbit untuk keluarga" : k.status === "MENUNGGU" ? "⏳ menunggu tinjauan guru" : "✎ dianjurkan latihan lagi"} · ${tanggal(k.tanggal, false)}</span>
+            </div>
+          </div>`).join("") : `<p style="color:var(--redup)">Belum ada karya terkirim.</p>`}
+        ${(d.prestasi || []).length ? `<h4 style="margin:14px 0 8px;color:var(--redup)">🏅 Prestasi</h4>${d.prestasi.map((p) => `<p style="font-size:.86rem;margin-bottom:6px">${esc(p.emoji)} ${esc(p.judul)} · <span style="color:var(--redup)">${tanggal(p.tanggal, false)}</span></p>`).join("")}` : ""}
+      </div>
+    </div>
+
+    ${(d.pengumuman || []).length ? `
+    <div class="kaca" style="margin-top:18px">
+      <h3 style="margin-bottom:14px">📢 Pengumuman Sekolah</h3>
+      ${(d.pengumuman || []).map((p) => `
+        <div class="kartu-karya" style="margin-bottom:10px">
+          <span class="em">${p.prioritas === "penting" ? "❗" : "📣"}</span>
+          <div class="info">
+            <b>${esc(p.judul)}</b>
+            <span class="ket">${esc((p.isi || "").slice(0, 160))}…</span>
+            <span class="ket" style="color:var(--redup);display:block;font-size:.72rem">${esc(p.penulis)} · ${tanggal(p.tanggal, false)}</span>
+          </div>
+        </div>`).join("")}
+    </div>` : ""}`;
+}
+
+function renderKeluargaRapor() {
+  const d = keluargaData;
+  const w = $("#keluargaKonten");
+  const r = d.rapor;
+  if (!r) {
+    w.innerHTML = `
+      <div class="kop-judul">
+        <span class="senar">Rapor Semester Digital</span>
+        <h2>📊 Rapor Ananda</h2>
+      </div>
+      <div class="kaca" style="text-align:center;padding:44px 20px">
+        <p style="font-size:2.4rem">🌱</p>
+        <p style="color:var(--redup)">Rapor semester ${esc(d.semester)} (${esc(d.tahun_ajaran)}) belum diterbitkan.<br>
+        Guru menyusun rapor dari catatan observasi sepanjang semester, lalu menerbitkannya di sini.</p>
+      </div>`;
+    return;
+  }
+  const data = r.data || {};
+  const cap = data.capaian || {};
+  const nar = data.narasi || {};
+  const dims = Object.keys(cap);
+  const kehadiran = data.kehadiran || {};
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">Rapor Semester Digital</span>
+      <h2>📊 Rapor Semester ${esc(r.semester)} · ${esc(r.tahun_ajaran)}</h2>
+      <p>Disusun ${esc(r.penyusun || "guru kelas")} · diperbarui ${tanggal(r.diperbarui, false)}</p>
+    </div>
+    <div class="kpi-grid">
+      <div class="kaca kpi spektrum"><span class="ikon">✅</span><b>${kehadiran.HADIR || 0}</b><span>Hari Hadir</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">📊</span><b>${kehadiran.persen || 0}%</b><span>Kehadiran</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">⭐</span><b>${data.bintang || 0}</b><span>Bintang Adab</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">🎨</span><b>${data.karya_terbit || 0}</b><span>Karya Terbit</span></div>
+    </div>
+    <div class="kaca" style="margin-bottom:18px">
+      <h3 style="margin-bottom:6px">🌟 Capaian 6 Dimensi Perkembangan (STPPA)</h3>
+      ${dims.map((dm) => `
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--garis)">
+          <span class="pil ${CAPAIAN_WARNA[cap[dm]] || "pil-kuning"}">${esc(cap[dm] || "—")}</span>
+          <div style="flex:1">
+            <b style="font-size:.92rem">${esc(dm)}</b>
+            <p style="color:var(--redup);font-size:.82rem;margin-top:2px">${esc(nar[dm] || "")}</p>
+          </div>
+        </div>`).join("")}
+    </div>
+    <div class="grid-2">
+      <div class="kaca">
+        <h3 style="margin-bottom:10px">💌 Catatan Guru untuk Keluarga</h3>
+        <p style="color:var(--redup);font-size:.9rem;line-height:1.8">${esc(r.catatan_guru || "—")}</p>
+        ${(data.prestasi || []).length ? `<h4 style="margin:16px 0 8px;color:var(--redup)">🏅 Prestasi Semester</h4>
+          ${data.prestasi.map((p) => `<p style="font-size:.86rem;margin-bottom:6px">${esc(p.emoji)} ${esc(p.judul)} · <span style="color:var(--redup)">${tanggal(p.tanggal, false)}</span></p>`).join("")}` : ""}
+      </div>
+      <div class="kaca spektrum" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;text-align:center">
+        <p style="font-size:2.6rem">🖨</p>
+        <p style="color:var(--redup)">Cetak rapor resmi berkop sekolah —<br>siap menjadi arsip keluarga.</p>
+        <button class="tombol tombol-spektrum" onclick="cetakRaporKeluarga()">🖨 Cetak / Simpan PDF</button>
+      </div>
+    </div>`;
+}
+
+function cetakRaporKeluarga() {
+  const d = keluargaData;
+  if (!d.rapor) return;
+  const dims = Object.keys((d.rapor.data || {}).capaian || {});
+  bukaModal(dokumenRaporHtml(d.rapor, dims) + `
+    <button class="tombol tombol-utama" style="width:100%;margin-top:14px" onclick="cetakDokumen()">🖨 Cetak / Simpan PDF</button>`);
+}
+
+function renderKeluargaPesan() {
+  const d = keluargaData;
+  const w = $("#keluargaKonten");
+  const daftar = d.pesan || [];
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">Komunikasi Dua Arah</span>
+      <h2>💬 Pesan dengan Guru</h2>
+      <p>Obrolan terjaga dalam sistem sekolah. Hormati jam istirahat guru — pesan di luar jam layanan akan dibalas saat bertugas.</p>
+    </div>
+    <div class="kaca" style="padding:18px">
+      <div class="obrolan" id="obrolanKeluarga">
+        ${daftar.length ? daftar.map((p) => gelembungPesan(p, "keluarga")).join("") : `<p style="color:var(--redup);text-align:center;padding:26px 0">Belum ada pesan. Sapa guru Ananda lewat kotak di bawah 🌸</p>`}
+      </div>
+      <form onsubmit="return kirimPesanKeluarga(event)" class="form-pesan">
+        <input id="pesanKeluargaIsi" placeholder="Tulis pesan untuk guru Ananda…" maxlength="1000" required>
+        <button class="tombol tombol-utama" type="submit">Kirim</button>
+      </form>
+    </div>`;
+  const kotak = $("#obrolanKeluarga");
+  if (kotak) kotak.scrollTop = kotak.scrollHeight;
+}
+
+async function kirimPesanKeluarga(ev) {
+  ev.preventDefault();
+  const kotak = $("#pesanKeluargaIsi");
+  const isi = kotak.value.trim();
+  if (!isi) return false;
+  try {
+    const r = await api("kirim_pesan", { isi });
+    kotak.value = "";
+    const obrolan = $("#obrolanKeluarga");
+    if (obrolan) {
+      obrolan.insertAdjacentHTML("beforeend", gelembungPesan({
+        pengirim: "keluarga", nama: r.nama, isi,
+        dibuat_pada: new Date().toISOString().slice(0, 19).replace("T", " "),
+      }, "keluarga"));
+      obrolan.scrollTop = obrolan.scrollHeight;
+    }
+    toast("Pesan terkirim ke guru Ananda ✅");
+  } catch (e) { toast(esc(e.message), true); }
+  return false;
+}
+
+function renderKeluargaAkademi() {
+  const d = keluargaData;
+  const w = $("#keluargaKonten");
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">Akademi Keluarga</span>
+      <h2>📚 Tips Pengasuhan & Adab di Rumah</h2>
+      <p>Artikel terkurasi — kemitraan rumah dan sekolah untuk tumbuh kembang Ananda (Roadmap #40).</p>
+    </div>
+    <div class="grid-3">
+      ${(d.akademi || []).map((a) => `
+        <div class="kaca spektrum">
+          <h3 style="margin-bottom:10px">${esc(a.emoji)} ${esc(a.judul)}</h3>
+          <p style="color:var(--redup);font-size:.86rem">${esc((a.isi || "").slice(0, 150))}…</p>
+          <button class="tombol tombol-kaca tombol-mini" style="margin-top:12px" onclick="bacaArtikelKeluarga('${esc(a.judul)}')">📖 Baca Selengkapnya</button>
+        </div>`).join("")}
+    </div>`;
+}
+
+function bacaArtikelKeluarga(judul) {
+  const d = keluargaData;
+  const a = (d.akademi || []).find((x) => x.judul === judul);
+  if (!a) return;
+  bukaModal(`
+    <h3>${esc(a.emoji)} ${esc(a.judul)}</h3>
+    <div class="kaca" style="font-size:.92rem;line-height:1.85;max-height:60vh;overflow-y:auto">${esc(a.isi)}</div>
+    <button class="tombol tombol-utama" style="width:100%;margin-top:14px" onclick="tutupModal()">Tutup</button>`);
+}
+
+// ============================================================
 //                      ZONA GURU
 // ============================================================
 let guruTab = "beranda";
@@ -831,6 +1198,7 @@ function renderGuru() {
           <button data-t="rpph" onclick="guruPindah('rpph')">🗓 RPPH</button>
           <button data-t="portofolio" onclick="guruPindah('portofolio')">🗂 Portofolio</button>
           <button data-t="rapor" onclick="guruPindah('rapor')">📊 Rapor</button>
+          <button data-t="pesan" onclick="guruPindah('pesan')">💬 Pesan${(typeof guruData.pesan_belum === "number" && guruData.pesan_belum) ? ` <span class="pil pil-merah">${guruData.pesan_belum}</span>` : ""}</button>
           <button data-t="karya" onclick="guruPindah('karya')">🎨 Karya</button>
           <button data-t="materi" onclick="guruPindah('materi')">📚 Materi</button>
           <button data-t="pengumuman" onclick="guruPindah('pengumuman')">📢 Pengumuman</button>
@@ -869,6 +1237,7 @@ function renderGuruTab() {
         <div class="kaca kpi"><span class="ikon">📓</span><b>${d.observasi.length}</b><span>Observasi Terbaru</span></div>
         <div class="kaca kpi"><span class="ikon">🗓</span><b>${rpphMingguIni(d).length ? rpphMingguIni(d).length : "—"}</b><span>RPPH Minggu Ini</span></div>
         <div class="kaca kpi"><span class="ikon">📊</span><b>${(d.laporan || []).length}/${d.siswa.length}</b><span>Rapor Tersusun</span></div>
+        <div class="kaca kpi"><span class="ikon">💬</span><b>${d.pesan_belum || 0}</b><span>Pesan Keluarga Baru</span></div>
       </div>
       <div class="grid-2">
         <div class="kaca">
@@ -890,6 +1259,7 @@ function renderGuruTab() {
             <button class="tombol tombol-kaca tombol-mini" onclick="guruPindah('rpph')">🗓 Susun RPPH Mingguan</button>
             <button class="tombol tombol-kaca tombol-mini" onclick="guruPindah('observasi')">📓 Tulis Observasi</button>
             <button class="tombol tombol-kaca tombol-mini" onclick="guruPindah('rapor')">📊 Susun Rapor Semester</button>
+            ${(d.pesan_belum || 0) ? `<button class="tombol tombol-kaca tombol-mini" onclick="guruPindah('pesan')">💬 Balas ${d.pesan_belum} Pesan Keluarga</button>` : ""}
             <button class="tombol tombol-kaca tombol-mini" onclick="guruPindah('pengumuman')">📢 Buat Pengumuman</button>
           </div>
           <div class="kaca" style="margin-top:16px;background:rgba(16,217,160,.06)">
@@ -1001,6 +1371,8 @@ function renderGuruTab() {
     renderMateriGuru();
   } else if (guruTab === "karya") {
     renderKaryaGuru();
+  } else if (guruTab === "pesan") {
+    renderPesanGuru();
   } else if (guruTab === "akun") {
     renderAkun("guru");
   } else if (guruTab === "pengumuman") {
@@ -1133,6 +1505,82 @@ async function putuskanKarya(id, keputusan) {
       renderGuruTab();
     }
   } catch (e) { toast(esc(e.message), true); }
+}
+
+// ============================================================
+//        FASE 4 — PESAN DUA ARAH (SISI GURU)
+// ============================================================
+function renderPesanGuru() {
+  const d = guruData;
+  const w = $("#guruKonten");
+  const benang = d.pesan || [];
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">Pesan Dua Arah</span>
+      <h2>💬 Pesan Keluarga</h2>
+      <p>Satu benang per murid — keluarga mengirim dari Zona Keluarga; balas dengan hangat dan profesional.</p>
+    </div>
+    ${benang.length ? benang.map((b) => `
+      <div class="kaca kartu-karya" style="margin-bottom:12px;cursor:pointer" onclick="bukaBenang('${esc(b.siswa_id)}')">
+        <span class="em">${esc(b.siswa_emoji)}</span>
+        <div class="info">
+          <b>${esc(b.siswa)}${b.belum ? ` <span class="pil pil-merah">${b.belum} baru</span>` : ""}</b>
+          <span class="ket">${esc(b.terakhir.nama)}: ${esc((b.terakhir.isi || "").slice(0, 90))}${(b.terakhir.isi || "").length > 90 ? "…" : ""}</span>
+          <span class="ket" style="color:var(--redup);display:block;font-size:.72rem">Kelas ${esc(b.kelas)} · Wali ${esc(b.wali || "—")} · ${waktuPesan(b.terakhir.dibuat_pada)}</span>
+        </div>
+        <div class="aksi"><span class="tombol-status hadir">Buka 💬</span></div>
+      </div>`).join("") : `
+    <div class="kaca">
+      <p style="color:var(--redup);text-align:center;padding:26px 0">Belum ada pesan dari keluarga.
+      Keluarga dapat menyapa Ananda lewat Zona Keluarga 🌱</p>
+    </div>`}`;
+}
+
+async function bukaBenang(siswaId) {
+  try {
+    const d = await api("pesan_benang", { siswa_id: siswaId });
+    // benang dibuka → pesan keluarga dianggap dibaca; segarkan daftar & lencana
+    guruData = await api("data_guru");
+    const s = d.siswa;
+    bukaModal(`
+      <h3>${esc(s.emoji)} Keluarga ${esc(s.nama)}</h3>
+      <p class="sub">Kelas ${esc(s.kelas)} · Wali: ${esc(s.wali || "—")}</p>
+      <div class="obrolan" id="obrolanGuru">
+        ${(d.pesan || []).length ? d.pesan.map((p) => gelembungPesan(p, "guru")).join("") : `<p style="color:var(--redup);text-align:center;padding:20px 0">Belum ada pesan — mulai sapaan hangat pertama.</p>`}
+      </div>
+      <form onsubmit="return kirimPesanGuru(event,'${esc(siswaId)}')" class="form-pesan">
+        <input id="pesanGuruIsi" placeholder="Balas keluarga…" maxlength="1000" required>
+        <button class="tombol tombol-utama" type="submit">Kirim</button>
+      </form>`);
+    const kotak = $("#obrolanGuru");
+    if (kotak) kotak.scrollTop = kotak.scrollHeight;
+    // perbarui lencana "belum" pada bar tab & daftar di bawah modal
+    const btn = document.querySelector('.zona-tab button[data-t="pesan"]');
+    if (btn) btn.innerHTML = `💬 Pesan${(guruData.pesan_belum || 0) ? ` <span class="pil pil-merah">${guruData.pesan_belum}</span>` : ""}`;
+    if (guruTab === "pesan") renderPesanGuru();
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function kirimPesanGuru(ev, siswaId) {
+  ev.preventDefault();
+  const kotak = $("#pesanGuruIsi");
+  const isi = kotak.value.trim();
+  if (!isi) return false;
+  try {
+    await api("kirim_pesan", { siswa_id: siswaId, isi });
+    kotak.value = "";
+    const obrolan = $("#obrolanGuru");
+    if (obrolan) {
+      obrolan.insertAdjacentHTML("beforeend", gelembungPesan({
+        pengirim: "guru", nama: guruData.guru.nama, isi,
+        dibuat_pada: new Date().toISOString().slice(0, 19).replace("T", " "),
+      }, "guru"));
+      obrolan.scrollTop = obrolan.scrollHeight;
+    }
+    toast("Pesan terkirim ke keluarga ✅");
+    guruData = await api("data_guru").catch(() => guruData);
+  } catch (e) { toast(esc(e.message), true); }
+  return false;
 }
 
 /** Tab akun staf (guru & kepala) — ganti sandi memakai API ubah_sandi. */
@@ -1980,9 +2428,9 @@ async function cetakRaporLaporan(id) {
   } catch (e) { toast(esc(e.message), true); }
 }
 
-function dokumenRaporHtml(l) {
+function dokumenRaporHtml(l, dimensi = null) {
   const d = l.data || {};
-  const dims = guruData.dimensi || [];
+  const dims = dimensi || (guruData ? guruData.dimensi : []) || [];
   const kepala = l.kelas === "Anggur" ? "Rina Marlina, S.Pd" : "Fitri Handayani, S.Pd.AUD";
   return `
   <div class="dokumen" id="dokCetak">
@@ -2089,6 +2537,7 @@ function renderKepala() {
           <button data-t="beranda" class="aktif" onclick="kepalaPindah('beranda')">🏠 Beranda</button>
           <button data-t="roadmap" onclick="kepalaPindah('roadmap')">🗺 Roadmap 99</button>
           <button data-t="pengumuman" onclick="kepalaPindah('pengumuman')">📢 Pengumuman</button>
+          <button data-t="guru" onclick="kepalaPindah('guru')">👩‍🏫 Guru</button>
           <button data-t="audit" onclick="kepalaPindah('audit')">🛡 Audit</button>
           <button data-t="akun" onclick="kepalaPindah('akun')">⚙ Akun</button>
         </div>
@@ -2122,6 +2571,8 @@ function renderKepalaTab() {
         <div class="kaca kpi spektrum"><span class="ikon">✅</span><b>${d.kpi.persen_hadir}%</b><span>Hadir Hari Ini</span></div>
         <div class="kaca kpi spektrum"><span class="ikon">⭐</span><b>${d.kpi.bintang}</b><span>Total Bintang</span></div>
         <div class="kaca kpi spektrum"><span class="ikon">🎨</span><b>${d.kpi.karya_disetujui ?? 0}</b><span>Karya Terbit</span></div>
+        <div class="kaca kpi spektrum"><span class="ikon">📊</span><b>${d.kpi.rapor_terbit ?? 0}</b><span>Rapor Terbit</span></div>
+        <div class="kaca kpi spektrum"><span class="ikon">💬</span><b>${d.kpi.pesan_keluarga ?? 0}</b><span>Benang Keluarga</span></div>
         <div class="kaca kpi spektrum"><span class="ikon">📚</span><b>${d.kpi.materi}</b><span>Materi</span></div>
       </div>
       ${(d.karya_menunggu_daftar || []).length ? `
@@ -2184,6 +2635,8 @@ function renderKepalaTab() {
           <p style="font-size:.85rem;color:var(--redup)">${esc(p.isi)}</p>
           <p class="ket">🎤 ${esc(p.penulis)} · ${tanggal(p.tanggal)} · audiens: ${esc(p.audiens)}</p>
         </div>`).join("")}`;
+  } else if (kepalaTab === "guru") {
+    renderStafTab();
   } else if (kepalaTab === "audit") {
     w.innerHTML = `
       <div class="kop-judul">
@@ -2217,6 +2670,35 @@ function renderKepalaTab() {
   } else if (kepalaTab === "akun") {
     renderAkun();
   }
+}
+
+// ============================================================
+//        FASE 4 — MANAJEMEN GURU (ZONA KEPALA, #49)
+// ============================================================
+function renderStafTab() {
+  const d = kepalaData;
+  const w = $("#kepalaKonten");
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">Manajemen Guru</span>
+      <h2>👩‍🏫 Data Staf & Aktivitas 30 Hari</h2>
+      <p>Rekap kontribusi tiap staf — observasi, presensi, RPPH, dan pesan keluarga (Roadmap #49).</p>
+    </div>
+    ${(d.staf || []).map((s) => `
+      <div class="kaca kartu-karya" style="margin-bottom:12px">
+        <span class="em">${esc(s.emoji)}</span>
+        <div class="info">
+          <b>${esc(s.nama)}
+            ${s.peran === "kepala" ? `<span class="pil pil-ungu" style="margin-left:6px">Kepala Sekolah</span>` : ""}
+            ${s.aktif ? "" : `<span class="pil pil-kuning" style="margin-left:6px">nonaktif</span>`}
+          </b>
+          <span class="ket">${esc(s.posisi)}</span>
+          <span class="ket" style="display:block;font-size:.74rem;color:var(--redup)">
+            📓 ${s.observasi_30h ?? 0} observasi · ✅ ${s.absensi_30h ?? 0} presensi · 🗓 ${s.rpph_30h ?? 0} RPPH · 💬 ${s.pesan_30h ?? 0} pesan
+          </span>
+        </div>
+        <div class="aksi"><span class="pil ${s.aktif ? "pil-hijau" : "pil-kuning"}">${s.aktif ? "AKTIF" : "TUTUP"}</span></div>
+      </div>`).join("")}`;
 }
 
 async function renderRoadmapKepala() {
@@ -2419,4 +2901,4 @@ renderDunia();
 pasangPendengarPublik();
 
 // matikan cache lama
-window.RA_APP = { versi: "1.2.0" };
+window.RA_APP = { versi: "1.3.0" };

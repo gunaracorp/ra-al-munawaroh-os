@@ -1,6 +1,6 @@
 ════════════════════════════════════════════════════════════════
   RA AL-MUNAWWAROH OS — PANDUAN INSTALASI di CPANEL (SHARES HOSTING)
-  Khusus pemula · dibuat 28 November 2026 · v1.2.0 (Fase 3: Zona Guru Produktif)
+  Khusus pemula · dibuat 28 November 2026 · v1.3.0 (Fase 4: Zona Keluarga Terhubung)
 ════════════════════════════════════════════════════════════════
 
 SELAMAT DATANG, BAPAK/IBU!
@@ -99,6 +99,12 @@ AKUN DEMO YANG OTOMATIS DIBUAT (ubah sandinya setelah masuk):
    Guru Kelas B   → pengguna: fitri    sandi: fitri2026
    Guru Pendamping→ pengguna: dedi     sandi: dedi2026
 
+KELUARGA MURID (Zona Keluarga — pilih nama anak, lalu masukkan kode):
+   Demo: pilih "Aisyah Putri Ramadhani" → kode: MUNA26
+         pilih "Maryam Azka Hidayah"  → kode: AZKA63
+   (Untuk murid lain: kodesinya berbeda — sekolah dapat melihat
+    dan memberitahu kode tersebut kepada wali masing-masing.)
+
 ──────────────────────────────────────────────────────────────
   LANGKAH 6 — PENTING! HAPUS INSTALATOR
 ──────────────────────────────────────────────────────────────
@@ -131,11 +137,23 @@ UNTUK GURU (Zona Guru):
   4. Materi: bank materi siap pakai
   5. Pengumuman: kirim kabar ke keluarga
 
+UNTUK KELUARGA / WALI MURID (Zona Keluarga):
+  1. Buka situs → klik "Masuk Portal" → pilih "Zona Keluarga"
+  2. Pilih nama anak → masukkan KODE KELUARGA dari sekolah
+  3. Beranda: kehadiran hari ini, tema minggu ini, catatan guru,
+     karya, dan pengumuman sekolah
+  4. Rapor: rapor semester muncul setelah guru menerbitkannya,
+     bisa dicetak/di-PDF langsung dari browser
+  5. Pesan: ngobrol dua arah dengan guru — tanpa perlu WhatsApp
+  6. Akademi: baca tips pengasuhan singkat untuk dipakai di rumah
+
 UNTUK KEPALA SEKOLAH (Zona Kepala):
   1. Masuk dengan akun kepala
-  2. Lihat KPI: jumlah murid, kehadiran hari ini, tren 7 hari
-  3. Roadmap 99: pantau progres 9 fase, tandai langkah selesai
-  4. Audit: daftar periksa kepatuhan & perlindungan anak
+  2. Lihat KPI: jumlah murid, kehadiran hari ini, tren 7 hari,
+     rapor terbit, benang pesan keluarga
+  3. Guru: pantau aktivitas staf 30 hari terakhir
+  4. Roadmap 99: pantau progres 9 fase, tandai langkah selesai
+  5. Audit: daftar periksa kepatuhan & perlindungan anak
 
 ════════════════════════════════════════════════════════════════
   TIPS PERAWATAN RUTIN (sangat mudah)
@@ -147,6 +165,10 @@ UNTUK KEPALA SEKOLAH (Zona Kepala):
 • Upgrade tampilan/konten: cukup edit via File Manager.
   Label teks ada di index.php (bagian bercitra HTML),
   identitas sekolah ada di config.php.
+• Baru v1.3.0: bagi pemakai versi lama — cukup timpa file
+  dengan versi baru; penyesuaian basis data (tabel pesan +
+  kode keluarga) berlangsung OTOMATIS saat situs dibuka.
+  Data lama tidak terhapus.
 • Roadmap 99 otomatis menandai jadwal setiap 2 hari —
   buka Zona Kepala > Roadmap 99 untuk melihat langkah berikutnya.
 

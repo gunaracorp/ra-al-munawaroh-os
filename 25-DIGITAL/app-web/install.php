@@ -118,7 +118,7 @@ if (!$sudah_terpasang && $_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="kartu">
   <div class="logo">🕌✨</div>
   <h1>Instalasi <span>RA AL-MUNAWWAROH OS</span></h1>
-  <p class="sub">Wizard pemasangan supra-sistem pendidikan — v1.2.0 · PHP <?= PHP_VERSION ?></p>
+  <p class="sub">Wizard pemasangan supra-sistem pendidikan — v1.3.0 · PHP <?= PHP_VERSION ?></p>
 
   <?php if ($error): ?>
     <div class="baris err"><b>✕ Gagal:</b> <?= htmlspecialchars($error) ?></div>
@@ -135,7 +135,9 @@ if (!$sudah_terpasang && $_SERVER['REQUEST_METHOD'] === 'POST') {
       Kepala Sekolah — pengguna: <code>kepala</code> · sandi: <code>munawwaroh26</code><br>
       Guru Kelas A — pengguna: <code>rina</code> · sandi: <code>rina2026</code><br>
       Guru Kelas B — pengguna: <code>fitri</code> · sandi: <code>fitri2026</code><br>
-      Guru Pendamping — pengguna: <code>dedi</code> · sandi: <code>dedi2026</code>
+      Guru Pendamping — pengguna: <code>dedi</code> · sandi: <code>dedi2026</code><br>
+      <span style="color:var(--redup)">Zona Keluarga (pilih nama anak + kode):</span><br>
+      Aisyah Putri — kode <code>MUNA26</code> · Maryam Azka — kode <code>AZKA63</code>
     </div>
     <div class="peringatan">
       <b>KEAMANAN — WAJIB:</b> sekarang buka cPanel &gt; File Manager &gt; <b>hapus file install.php</b>.
@@ -151,7 +153,7 @@ if (!$sudah_terpasang && $_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="baris"><b>1.</b> Mode database aktif: <b><?= strtoupper($DB_DRIVER) ?></b></div>
     <?php if ($DB_DRIVER === 'mysql'): ?>
       <div class="baris"><b>2.</b> Database tujuan: <b><?= htmlspecialchars($DB_NAME) ?></b></div>
-      <div class="baris"><b>3.</b> Klik tombol di bawah — 13 tabel + data awal akan dibuat otomatis.</div>
+      <div class="baris"><b>3.</b> Klik tombol di bawah — 17 tabel + data awal akan dibuat otomatis.</div>
     <?php else: ?>
       <div class="baris"><b>2.</b> File SQLite: <b>data/demo.sqlite</b> (mode uji coba instan)</div>
       <div class="baris"><b>3.</b> Klik tombol di bawah untuk memasang.</div>
