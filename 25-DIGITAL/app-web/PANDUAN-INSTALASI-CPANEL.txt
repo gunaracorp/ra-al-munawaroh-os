@@ -1,0 +1,164 @@
+════════════════════════════════════════════════════════════════
+  RA AL-MUNAWWAROH OS — PANDUAN INSTALASI di CPANEL (SHARES HOSTING)
+  Khusus pemula · dibuat 28 November 2026 · v1.0.0
+════════════════════════════════════════════════════════════════
+
+SELAMAT DATANG, BAPAK/IBU!
+Panduan ini dibuat untuk Anda yang baru belajar cPanel.
+Ikuti urut-urutan nomor di bawah — sekitar 10-15 menit selesai.
+Bila tersesat, cukup ulang dari langkah tempat Anda berhenti.
+
+──────────────────────────────────────────────────────────────
+  PERSIAPAN (yang Anda butuhkan)
+──────────────────────────────────────────────────────────────
+☑ Paket berkas "ra-almunawwaroh" (folder ini)
+☑ Akses cPanel hosting Anda (dari juraganwebsite.web.id)
+☑ Nama domain almunawwaroh.web.id sudah terhubung ke hosting
+
+──────────────────────────────────────────────────────────────
+  LANGKAH 1 — MASUK KE CPANEL
+──────────────────────────────────────────────────────────────
+1. Buka email dari hosting Anda; cari alamat cPanel
+   (biasanya: https://namadomainanda/cpanel atau alamat khusus dari hosting)
+2. Masuk dengan username & password hosting.
+3. Anda akan melihat halaman penuh ikon. Jangan kawatir —
+   kita hanya akan memakai 2 menu: "File Manager" dan "MySQL Databases".
+
+──────────────────────────────────────────────────────────────
+  LANGKAH 2 — BUAT DATABASE (5 menit)
+──────────────────────────────────────────────────────────────
+1. Di kolom pencarian menu cPanel, ketik: MySQL
+2. Klik menu "MySQL Databases".
+3. Di kotak "Create New Database", tulis nama: almunawwaroh
+   lalu klik "Create Database".
+   → cPanel akan menambahkan awalan otomatis, misalnya:
+     cpuser123_almunawwaroh  (CATAT nama lengkap ini!)
+4. Gulir ke bawah ke bagian "MySQL Users → Add New User":
+   - Username: admin
+   - Password: buat sandi yang kuat, CATAT baik-baik!
+   - Klik "Create User".
+   → Nama jadi misalnya: cpuser123_admin (CATAT!)
+5. Di bagian "Add User To Database":
+   - Pilih user cpuser123_admin  dan  database cpuser123_almunawwaroh
+   - Klik "Add".
+   - Muncul halaman privileges → pilih "ALL PRIVILEGES" → klik "Make Changes".
+
+✍ CATATAN PENTING — simpan 4 baris ini di tempat aman:
+   Nama database : ______________________________
+   User database : ______________________________
+   Password      : ______________________________
+   Host          : localhost (hampir selalu ini)
+
+──────────────────────────────────────────────────────────────
+  LANGKAH 3 — UNGGAH BERKAS APLIKASI
+──────────────────────────────────────────────────────────────
+1. Di cPanel, buka menu "File Manager".
+2. Buka folder public_html
+   (bila situs utama Anda memakai domain almunawwaroh.web.id,
+    biasanya folder-nya public_html; bila domain tambahan/addon,
+    cari folder dengan nama domain tersebut).
+3. Klik tombol "Upload" di kanan atas.
+4. Seret (drag) SELURUH ISI folder "ra-almunawwaroh" ini:
+   ✅ index.php    ✅ api.php    ✅ install.php    ✅ config.php
+   ✅ .htaccess    ✅ folder includes/    ✅ folder assets/    ✅ folder data/
+   (folder "PANDUAN" ini tidak perlu diunggah ke server)
+5. Tunggu sampai selesai 100%, lalu klik "Go back to…"
+
+   TIP: bila File Manager tidak bisa mengunggah folder, unggah
+   berkas satu-satu, lalu klik kanan > New Folder untuk membuat
+   folder "includes", "assets/css", "assets/js", "assets/img", "data"
+   secara manual, lalu masuk ke masing-masing folder dan unggah
+   isinya. (Trik lain: unggah file .zip lalu klik kanan > Extract.)
+
+──────────────────────────────────────────────────────────────
+  LANGKAH 4 — ISI DATA DATABASE DI config.php
+──────────────────────────────────────────────────────────────
+1. Masih di File Manager, cari berkas config.php di public_html.
+2. Klik kanan berkas itu → pilih "Edit" → klik "Edit" lagi.
+3. Ubah 4 baris ini (paling atas berkas), contoh:
+
+     $DB_NAME = 'cpuser123_almunawwaroh';   ← nama database Anda
+     $DB_USER = 'cpuser123_admin';          ← user database Anda
+     $DB_PASS = 'SandiKuatAnda123';         ← password user database
+
+4. Klik "Save Changes" (kanan atas).
+
+──────────────────────────────────────────────────────────────
+  LANGKAH 5 — JALANKAN INSTALATOR (sekali saja!)
+──────────────────────────────────────────────────────────────
+1. Buka browser dan ketik alamat:
+     https://almunawwaroh.web.id/install.php
+2. Klik tombol "🚀 Pasang Sekarang".
+3. Bila muncul "INSTALASI BERHASIL" — selesai! 🎉
+   (Bila muncul "Gagal", cek kembali Langkah 4 — biasanya salah
+    ketik nama database / user / password.)
+
+AKUN DEMO YANG OTOMATIS DIBUAT (ubah sandinya setelah masuk):
+   Kepala Sekolah → pengguna: kepala   sandi: munawwaroh26
+   Guru Kelas A   → pengguna: rina     sandi: rina2026
+   Guru Kelas B   → pengguna: fitri    sandi: fitri2026
+   Guru Pendamping→ pengguna: dedi     sandi: dedi2026
+
+──────────────────────────────────────────────────────────────
+  LANGKAH 6 — PENTING! HAPUS INSTALATOR
+──────────────────────────────────────────────────────────────
+Kembali ke File Manager → klik kanan berkas install.php → Delete.
+Ini mencegah orang lain memasang ulang sistem Anda.
+
+──────────────────────────────────────────────────────────────
+  LANGKAH 7 — PASANG SSL (HTTPS) — GRATIS
+──────────────────────────────────────────────────────────────
+1. Di cPanel cari menu "SSL/TLS Status" (atau "Let's Encrypt").
+2. Pilih domain almunawwaroh.web.id → klik "Run AutoSSL".
+3. Tunggu beberapa menit — gembok hijau akan muncul di browser.
+
+════════════════════════════════════════════════════════════════
+  CARA MEMAKAI SITUS (setelah terpasang)
+════════════════════════════════════════════════════════════════
+
+UNTUK MURID (Zona Anak):
+  1. Buka situs → klik "Masuk Portal" → pilih "Zona Anak"
+  2. Anak memilih namanya sendiri (tanpa password — ramah anak)
+  3. Bermain: Berhitung Ceria, Hijaiyah Match, Memori Cerdas
+  4. Centang doa harian → dapat bintang ⭐
+  5. Timer layar sehat mengingatkan istirahat tiap 20 menit
+
+UNTUK GURU (Zona Guru):
+  1. Masuk dengan username & password guru
+  2. Presensi: sentuh HADIR/SAKIT/IZIN/ALPHA per murid —
+     tersimpan seketika, tidak perlu kertas lagi
+  3. Observasi: tulis catatan perkembangan 6 dimensi STPPA
+  4. Materi: bank materi siap pakai
+  5. Pengumuman: kirim kabar ke keluarga
+
+UNTUK KEPALA SEKOLAH (Zona Kepala):
+  1. Masuk dengan akun kepala
+  2. Lihat KPI: jumlah murid, kehadiran hari ini, tren 7 hari
+  3. Roadmap 99: pantau progres 9 fase, tandai langkah selesai
+  4. Audit: daftar periksa kepatuhan & perlindungan anak
+
+════════════════════════════════════════════════════════════════
+  TIPS PERAWATAN RUTIN (sangat mudah)
+════════════════════════════════════════════════════════════════
+• Ganti semua sandi demo di hari pertama! (menu "ubah sandi"
+  akan tersedia; atau minta bantuan tim digital)
+• Backup bulanan: cPanel > phpMyAdmin > pilih database >
+  tab "Export" > klik "Go" → file .sql terunduh → simpan aman.
+• Upgrade tampilan/konten: cukup edit via File Manager.
+  Label teks ada di index.php (bagian bercitra HTML),
+  identitas sekolah ada di config.php.
+• Roadmap 99 otomatis menandai jadwal setiap 2 hari —
+  buka Zona Kepala > Roadmap 99 untuk melihat langkah berikutnya.
+
+════════════════════════════════════════════════════════════════
+  KONTAK BANTUAN
+════════════════════════════════════════════════════════════════
+  Desain & pengembangan : Digiman.id — PT Digital Bisnis Manajemen
+  Perizinan & konsultasi: PT Top Konsultan Internasional
+                          (pusatperizinan.com)
+  Hosting & domain      : Juragan Website (juraganwebsite.web.id)
+
+  Alamat lembaga        : Kampung Gunung Guntur, Desa Padasuka,
+                          Kecamatan Sukarame, Kabupaten Tasikmalaya,
+                          Jawa Barat
+════════════════════════════════════════════════════════════════

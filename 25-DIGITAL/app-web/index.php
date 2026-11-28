@@ -1,0 +1,487 @@
+<?php
+/**
+ * RA AL-MUNAWWAROH OS — HALAMAN UTAMA
+ * Landing publik (server-rendered, SEO friendly) + tempat zona
+ * interaktif (Zona Anak / Guru / Kepala Sekolah) digambar oleh app.js.
+ * Tidak perlu diedit untuk penggunaan normal.
+ */
+
+declare(strict_types=1);
+
+require __DIR__ . '/config.php';
+require __DIR__ . '/includes/functions.php';
+require __DIR__ . '/includes/db.php';
+
+// ---------- data landing ----------
+$stat = ['siswa' => 0, 'guru' => 0, 'materi' => 0, 'bintang' => 0];
+$berita = [];
+$sistemDunia = [];
+$ringkas = null;
+$cobaMuat = false;
+
+try {
+    if (tabel_ada('pengaturan')) {
+        $cobaMuat = true;
+        $stat = [
+            'siswa'   => (int)db()->query('SELECT COUNT(*) FROM siswa WHERE aktif=1')->fetchColumn(),
+            'guru'    => (int)db()->query('SELECT COUNT(*) FROM guru WHERE aktif=1')->fetchColumn(),
+            'materi'  => (int)db()->query('SELECT COUNT(*) FROM materi')->fetchColumn(),
+            'bintang' => (int)db()->query('SELECT COALESCE(SUM(bintang),0) FROM siswa')->fetchColumn(),
+        ];
+        $q = db()->prepare('SELECT judul, isi, prioritas, penulis, tanggal FROM pengumuman WHERE audiens IN ("semua","keluarga") ORDER BY tanggal DESC, dibuat_pada DESC LIMIT 3');
+        $q->execute();
+        $berita = $q->fetchAll(PDO::FETCH_ASSOC);
+        $sistemDunia = db()->query('SELECT * FROM sistem_dunia ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        // ringkasan roadmap
+        $baris = db()->query('SELECT id, fase, nama_fase, judul, jadwal, status FROM roadmap_99 ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $fase = [];
+        $selesaiTotal = 0;
+        $berikutnya = null;
+        foreach ($baris as $b) {
+            // Konsisten dengan status_tampil() di api.php
+            $st = $b['status'];
+            if ($b['status'] !== 'SELESAI') {
+                if ($b['jadwal'] < hari_ini()) $st = 'TERTINGGAL';
+                elseif ($b['status'] === 'BERJALAN') $st = 'BERJALAN';
+                elseif ($b['jadwal'] === hari_ini()) $st = 'BERJALAN';
+                else $st = 'TERJADWAL';
+            }
+            if (!isset($fase[$b['fase']])) {
+                $fase[$b['fase']] = ['nama' => $b['nama_fase'], 'total' => 0, 'selesai' => 0];
+            }
+            $fase[$b['fase']]['total']++;
+            if ($st === 'SELESAI') { $fase[$b['fase']]['selesai']++; $selesaiTotal++; }
+            if ($st === 'BERJALAN' && $berikutnya === null) {
+                $berikutnya = $b;
+            }
+        }
+        $ringkas = ['fase' => $fase, 'total' => count($baris), 'selesai' => $selesaiTotal, 'berikutnya' => $berikutnya];
+    }
+} catch (Throwable $e) {
+    $cobaMuat = false;
+}
+$perluInstal = !$cobaMuat;
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RA AL-MUNAWWAROH — Sistem Pendidikan Anak Usia Dini Cerdek | Tasikmalaya</title>
+<meta name="description" content="Situs resmi RA AL-MUNAWWAROH, Raudhatul Athfal di Kampung Gunung Guntur, Desa Padasuka, Kecamatan Sukarame, Kabupaten Tasikmalaya. Supra-sistem pendidikan: Zona Anak, Zona Guru, dan Zona Kepala Sekolah dalam satu platform futuristik.">
+<meta name="keywords" content="RA Al Munawwaroh, Raudhatul Athfal, TK Islam, Tasikmalaya, Sukarame, Padasuka, Gunung Guntur, pendidikan anak usia dini">
+<meta property="og:title" content="RA AL-MUNAWWAROH — Supra-Sistem Pendidikan Anak Usia Dini">
+<meta property="og:description" content="Mesin belajar MUNAWAROH, arsitektur RAM-360, dan 99 langkah pembangunan — RA AL-MUNAWWAROH Tasikmalaya.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/omnibrand.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+<div class="bintang" aria-hidden="true"></div>
+<?php if ($MODE_DEMO): ?><div class="mode-demo">Mode Demo</div><?php endif; ?>
+
+<div class="shell">
+
+  <!-- ================= NAVBAR ================= -->
+  <nav class="navbar">
+    <div class="konten navbar-dalam">
+      <a class="merek" href="#atas">
+        <span class="logo">🕌</span>
+        <span>
+          <b>RA AL-MUNAWWAROH</b>
+          <small>Supra-Sistem Pendidikan</small>
+        </span>
+      </a>
+      <div class="menu-nav" id="menuPublik">
+        <a href="#tentang">Tentang</a>
+        <a href="#mesin">Mesin Belajar</a>
+        <a href="#dunia">10 Sistem Dunia</a>
+        <a href="#program">Program</a>
+        <a href="#roadmap">Roadmap 99</a>
+        <a href="#kontak">Kontak</a>
+      </div>
+      <button class="tombol tombol-utama tombol-mini" id="btnPortal">✦ Masuk Portal</button>
+    </div>
+  </nav>
+
+  <?php if ($perluInstal): ?>
+  <div class="konten" style="padding-top:24px">
+    <div class="kaca" style="border-color:rgba(251,191,36,.5)">
+      <b style="color:var(--amber)">⚠ Sistem belum terpasang.</b>
+      <p style="color:var(--redup);font-size:.9rem">Buka <a href="install.php">install.php</a> satu kali untuk memasang basis data &amp; data awal.</p>
+    </div>
+  </div>
+  <?php endif; ?>
+
+  <!-- wadah zona interaktif (digambar app.js) -->
+  <main id="tampilan" class="tampilan-publik">
+
+    <!-- ================= HERO ================= -->
+    <header class="hero" id="atas">
+      <div class="konten hero-grid">
+        <div>
+          <span class="lencana-atas">✦ Raudhatul Athfal · Tasikmalaya, Jawa Barat</span>
+          <h1>
+            Merawat Manusia Hari Ini,<br>
+            <span class="grad">Membangun Peradaban Esok.</span>
+          </h1>
+          <p class="sub">
+            Selamat datang di RA AL-MUNAWWAROH — ekosistem pendidikan anak usia dini
+            yang memadukan nilai Islam, kehangatan keluarga, dan teknologi cerdik.
+            Satu pintu untuk murid, guru, dan kepala sekolah.
+          </p>
+          <div class="hero-cta">
+            <button class="tombol tombol-spektrum" id="btnPortalHero">🚀 Masuk Portal Cerdas</button>
+            <a class="tombol tombol-kaca" href="#roadmap">🗺 Lihat Roadmap 99</a>
+          </div>
+          <div class="statistik">
+            <div class="kaca"><b><?= (int)$stat['siswa'] ?></b><span>Murid Ceria</span></div>
+            <div class="kaca"><b><?= (int)$stat['guru'] ?></b><span>Guru Teladan</span></div>
+            <div class="kaca"><b><?= (int)$stat['materi'] ?></b><span>Materi Belajar</span></div>
+            <div class="kaca"><b>☆ <?= (int)$stat['bintang'] ?></b><span>Bintang Ananda</span></div>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="orbit">
+            <div class="orbit-cincin"></div>
+            <div class="orbit-cincin"></div>
+            <div class="orbit-cincin"></div>
+            <div class="orbit-pusat">🕌</div>
+            <span class="orbit-chip oc1">😇 Zona Anak</span>
+            <span class="orbit-chip oc2">👩‍🏫 Zona Guru</span>
+            <span class="orbit-chip oc3">👑 Zona Kepala</span>
+            <span class="orbit-chip oc4">⭐ Bintang Adab</span>
+            <span class="orbit-chip oc5">📖 Mesin Munawaroh</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= TENTANG ================= -->
+    <section class="seksi" id="tentang">
+      <div class="konten">
+        <div class="kop-judul">
+          <span class="senar">Jati Diri</span>
+          <h2>North Star — Kompas Peradaban Kami</h2>
+          <p>Membantu setiap anak tumbuh menjadi manusia yang beriman, beradab, sehat, ingin tahu,
+          mampu berpikir, kreatif, peduli, dan siap berkontribusi sesuai usianya.</p>
+        </div>
+        <div class="grid-3">
+          <div class="kaca spektrum">
+            <h3 style="margin-bottom:10px">🏫 Lembaga</h3>
+            <p style="color:var(--redup);font-size:.9rem">
+              <b style="color:var(--teks)">RA AL-MUNAWWAROH</b> — Raudhatul Athfal (TK Islam)
+              untuk anak usia 4–6 tahun, berkhidmat dengan pendekatan <i>belajar sambil bermain</i>.
+            </p>
+          </div>
+          <div class="kaca spektrum">
+            <h3 style="margin-bottom:10px">📍 Berkedudukan</h3>
+            <p style="color:var(--redup);font-size:.9rem">
+              Kampung Gunung Guntur, Desa Padasuka,<br>
+              Kecamatan Sukarame, Kabupaten Tasikmalaya,<br>Jawa Barat, Indonesia.
+            </p>
+            <p style="color:var(--cyan);font-size:.84rem;margin-top:10px">🗓 <?= e($SEKOLAH['jam']) ?></p>
+          </div>
+          <div class="kaca spektrum">
+            <h3 style="margin-bottom:10px">🤝 Janji Inti</h3>
+            <p style="color:var(--redup);font-size:.9rem">
+              Teknologi membantu manusia, tidak menggantikan kehangatan.
+              Data membantu keputusan, tidak mereduksi anak menjadi angka.
+            </p>
+          </div>
+          <div class="kaca spektrum">
+            <h3 style="margin-bottom:10px">✨ Prinsip Tak Tertawar</h3>
+            <p style="color:var(--redup);font-size:.9rem">
+              Child First · Iman, Adab, Ilmu, Ihsan, Rahmah · Human Before Digital ·
+              Safeguarding by Design · Continuous Improvement.
+            </p>
+          </div>
+          <div class="kaca spektrum">
+            <h3 style="margin-bottom:10px">🧠 Arsitektur RAM-360</h3>
+            <p style="color:var(--redup);font-size:.9rem">
+              25 sistem operasi pendidikan (RAM-000 s.d. RAM-024) dalam satu peta induk —
+              dari konstitusi nilai hingga warisan 100 tahun.
+            </p>
+          </div>
+          <div class="kaca spektrum">
+            <h3 style="margin-bottom:10px">🌍 Sumber Kebenaran</h3>
+            <p style="color:var(--redup);font-size:.9rem">
+              Dokumentasi induk hidup di GitHub:
+              <a href="https://github.com/gunaracorp/ra-al-munawaroh-os" target="_blank" rel="noopener">ra-al-munawaroh-os</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MESIN MUNAWAROH ================= -->
+    <section class="seksi" id="mesin" style="background:rgba(255,255,255,.015)">
+      <div class="konten">
+        <div class="kop-judul">
+          <span class="senar">Mesin Pembelajaran</span>
+          <h2>Siklus MUNAWAROH — 11 Denyut Belajar</h2>
+          <p>Bukan skrip kaku: guru menyesuaikan ritme ini dengan usia, minat, dan respons anak.</p>
+        </div>
+        <div class="siklus-track" id="siklusTrack"></div>
+        <div class="grid-2" style="margin-top:28px">
+          <div class="kaca">
+            <h3 style="margin-bottom:12px">❓ Tujuh Pertanyaan Pembuka Pikiran</h3>
+            <p style="color:var(--redup);font-size:.9rem;letter-spacing:.08em;line-height:2">
+              <b style="color:var(--emerald)">WHO</b> · <b style="color:var(--cyan)">WHY</b> ·
+              <b style="color:var(--violet)">WHAT</b> · <b style="color:var(--amber)">HOW</b> ·
+              <b style="color:var(--coral)">CAN</b> · <b style="color:var(--pink)">WHAT IF</b> ·
+              <b style="color:var(--lime)">WHAT SHOULD</b>
+            </p>
+          </div>
+          <div class="kaca">
+            <h3 style="margin-bottom:12px">📈 Tangga Penguasaan</h3>
+            <p style="color:var(--redup);font-size:.9rem;letter-spacing:.08em;line-height:2">
+              <b style="color:var(--emerald)">KNOW</b> → <b style="color:var(--cyan)">UNDERSTAND</b> →
+              <b style="color:var(--violet)">APPLY</b> → <b style="color:var(--amber)">CREATE</b> →
+              <b style="color:var(--coral)">TRANSFORM</b>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RAM-360 ================= -->
+    <section class="seksi" id="ram">
+      <div class="konten">
+        <div class="kop-judul">
+          <span class="senar">Arsitektur</span>
+          <h2>RAM-360 — 25 Sistem Operasi Pendidikan</h2>
+          <p>Peta induk yang memastikan seluruh sistem saling terhubung dan dapat diwariskan.</p>
+        </div>
+        <div class="ram-grid" id="ramGrid"></div>
+      </div>
+    </section>
+
+    <!-- ================= 10 SISTEM DUNIA ================= -->
+    <section class="seksi" id="dunia" style="background:rgba(255,255,255,.015)">
+      <div class="konten">
+        <div class="kop-judul">
+          <span class="senar">Adaptasi Global</span>
+          <h2>10 Sistem Terbaik Dunia, Satu Jiwa Munawaroh</h2>
+          <p>Kami belajar secara selektif dari praktik terbaik lintas negara — bukan menyalin,
+          melainkan berakar pada nilai Islam dan kebutuhan anak Indonesia.</p>
+        </div>
+        <div class="grid-3" id="gridDunia"></div>
+      </div>
+    </section>
+
+    <!-- ================= PROGRAM ================= -->
+    <section class="seksi" id="program">
+      <div class="konten">
+        <div class="kop-judul">
+          <span class="senar">Program</span>
+          <h2>Dua Kelompok, Satu Perjalanan Tumbuh</h2>
+        </div>
+        <div class="grid-2">
+          <div class="kaca spektrum">
+            <span class="pil pil-hijau">Kelompok A · 4–5 Tahun</span>
+            <h3 style="margin:14px 0 10px">🍇 Kelas Anggur</h3>
+            <p style="color:var(--redup);font-size:.9rem">
+              Fokus: pembiasaan adab, kemandirian bertahap, literasi &amp; numerasi awal
+              lewat bermain, seni, dan gerak. Doa harian menjadi irama kelas.
+            </p>
+          </div>
+          <div class="kaca spektrum">
+            <span class="pil pil-biru">Kelompok B · 5–6 Tahun</span>
+            <h3 style="margin:14px 0 10px">🍈 Kelas Melon</h3>
+            <p style="color:var(--redup);font-size:.9rem">
+              Fokus: kesiapan sekolah dasar dengan cara gembira — eksplorasi sains mini,
+              proyek alam, bercerita, dan kolaborasi — transisi yang lembut, tanpa tekanan.
+            </p>
+          </div>
+          <div class="kaca">
+            <h3 style="margin-bottom:12px">⏰ Irama Hari Kami</h3>
+            <table>
+              <tbody>
+                <tr><td>07.30</td><td>Bersalaman &amp; doa pagi</td></tr>
+                <tr><td>07.45</td><td>Senam &amp; lagu ceria</td></tr>
+                <tr><td>08.10</td><td>Siklus belajar tema</td></tr>
+                <tr><td>09.30</td><td>Snack sehat &amp; bermain bebas</td></tr>
+                <tr><td>10.30</td><td>Proyek / eksplorasi</td></tr>
+                <tr><td>11.15</td><td>Refleksi, doa pulang, bersalaman</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="kaca">
+            <h3 style="margin-bottom:12px">🧭 6 Dimensi Perkembangan (STPPA)</h3>
+            <p style="color:var(--redup);font-size:.9rem;line-height:2">
+              <b style="color:var(--emerald)">1.</b> Nilai Agama &amp; Moral<br>
+              <b style="color:var(--cyan)">2.</b> Fisik Motorik<br>
+              <b style="color:var(--violet)">3.</b> Kognitif<br>
+              <b style="color:var(--amber)">4.</b> Bahasa<br>
+              <b style="color:var(--coral)">5.</b> Sosial Emosional<br>
+              <b style="color:var(--pink)">6.</b> Seni
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ROADMAP ================= -->
+    <section class="seksi" id="roadmap" style="background:rgba(255,255,255,.015)">
+      <div class="konten">
+        <div class="kop-judul">
+          <span class="senar">Peta Jalan</span>
+          <h2>Roadmap 99 — Diperbarui Setiap 2 Hari</h2>
+          <p>Sembilan fase menuju supra-sistem generasi kedua. Dimulai 28 November 2026,
+          satu langkah penyempurnaan lahir setiap dua hari.</p>
+        </div>
+        <?php if ($ringkas): ?>
+        <div class="grid-2">
+          <div class="kaca spektrum">
+            <h3 style="margin-bottom:14px">🎯 Upgrade Berikutnya</h3>
+            <?php if ($ringkas['berikutnya']): ?>
+              <p style="font-size:1.05rem;margin-bottom:8px">
+                <b style="color:var(--cyan)">Langkah #<?= (int)$ringkas['berikutnya']['id'] ?></b> —
+                <?= e($ringkas['berikutnya']['judul']) ?>
+              </p>
+              <p style="color:var(--redup);font-size:.86rem">
+                Fase: <?= e($ringkas['berikutnya']['nama_fase']) ?><br>
+                Jadwal: <?= tanggal_indo($ringkas['berikutnya']['jadwal']) ?>
+              </p>
+            <?php else: ?>
+              <p style="color:var(--redup)">Seluruh 99 langkah telah selesai — menuju generasi kedua. ✨</p>
+            <?php endif; ?>
+            <p style="margin-top:16px;font-size:.86rem;color:var(--redup)">
+              Progres: <b style="color:var(--emerald)"><?= (int)$ringkas['selesai'] ?></b> /
+              <?= (int)$ringkas['total'] ?> langkah selesai
+            </p>
+            <div class="relay" style="margin-top:8px"><i style="width:<?= $ringkas['total'] ? (int)round($ringkas['selesai'] * 100 / $ringkas['total']) : 0 ?>%"></i></div>
+          </div>
+          <div class="kaca">
+            <h3 style="margin-bottom:14px">📊 Progres per Fase</h3>
+            <?php foreach ($ringkas['fase'] as $i => $f): ?>
+              <div class="fase-bar">
+                <div class="atas">
+                  <b>Fase <?= $i + 1 ?> · <?= e($f['nama']) ?></b>
+                  <span><?= (int)$f['selesai'] ?>/<?= (int)$f['total'] ?></span>
+                </div>
+                <div class="relay"><i style="width:<?= $f['total'] ? (int)round($f['selesai'] * 100 / $f['total']) : 0 ?>%"></i></div>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        </div>
+        <p style="text-align:center;margin-top:22px">
+          <button class="tombol tombol-kaca" id="btnRoadmapLengkap">📜 Buka Daftar Lengkap 99 Langkah</button>
+        </p>
+        <?php endif; ?>
+      </div>
+    </section>
+
+    <!-- ================= BERITA ================= -->
+    <?php if ($berita): ?>
+    <section class="seksi" id="berita">
+      <div class="konten">
+        <div class="kop-judul">
+          <span class="senar">Kabar Sekolah</span>
+          <h2>Pengumuman Terbaru</h2>
+        </div>
+        <div class="grid-3">
+          <?php foreach ($berita as $b): ?>
+          <div class="kaca berita-kartu <?= $b['prioritas'] === 'penting' ? 'penting' : '' ?>">
+            <h3><?= e($b['judul']) ?></h3>
+            <p><?= e(mb_substr($b['isi'], 0, 140)) ?>…</p>
+            <p class="ket">📍 <?= e($b['penulis']) ?> · <?= tanggal_indo($b['tanggal'], false) ?></p>
+          </div>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    </section>
+    <?php endif; ?>
+
+    <!-- ================= KONTAK / PPDB ================= -->
+    <section class="seksi" id="kontak" style="background:rgba(255,255,255,.015)">
+      <div class="konten">
+        <div class="kop-judul">
+          <span class="senar">Bergabung</span>
+          <h2>Pendaftaran &amp; Kunjungan</h2>
+          <p>Kami menampung kuota terbatas agar setiap anak benar-benar dikenali namanya.</p>
+        </div>
+        <div class="grid-2">
+          <div class="kaca spektrum">
+            <h3 style="margin-bottom:12px">📝 PPDB 2027/2028</h3>
+            <p style="color:var(--redup);font-size:.9rem;margin-bottom:14px">
+              Gelombang 1: <b style="color:var(--emerald)">1 Desember 2026</b> — kuota terbatas.
+              Usia Kelompok A: 4 tahun per 1 Oktober 2027; Kelompok B: 5 tahun.
+            </p>
+            <ul style="color:var(--redup);font-size:.88rem;line-height:2">
+              <li>✅ Fotokopi akta kelahiran</li>
+              <li>✅ Fotokopi Kartu Keluarga</li>
+              <li>✅ Pas foto 3×4 (2 lembar)</li>
+              <li>✅ Anak hadir bersama wali untuk berkenalan</li>
+            </ul>
+          </div>
+          <div class="kaca">
+            <h3 style="margin-bottom:12px">📮 Hubungi Kami</h3>
+            <p style="color:var(--redup);font-size:.9rem;line-height:2">
+              <b style="color:var(--teks)">RA AL-MUNAWWAROH</b><br>
+              Kampung Gunung Guntur, Desa Padasuka,<br>
+              Kec. Sukarame, Kab. Tasikmalaya, Jawa Barat<br><br>
+              🕗 <?= e($SEKOLAH['jam']) ?><br>
+              🌐 <?= e($SEKOLAH['domain']) ?>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="kaki">
+    <div class="konten">
+      <div class="kaki-grid">
+        <div>
+          <h4>RA AL-MUNAWWAROH</h4>
+          <p>Raudhatul Athfal — ekosistem pendidikan anak usia dini berbasis Islam,
+          berkelas dunia, berorientasi masa depan. Arah yang jelas, anak yang dimuliakan,
+          ilmu yang dihidupkan, peradaban yang dibangun.</p>
+        </div>
+        <div>
+          <h4>Navigasi</h4>
+          <ul>
+            <li><a href="#tentang">Tentang Kami</a></li>
+            <li><a href="#mesin">Mesin Munawaroh</a></li>
+            <li><a href="#program">Program &amp; Kelas</a></li>
+            <li><a href="#roadmap">Roadmap 99</a></li>
+            <li><a href="#kontak">PPDB &amp; Kontak</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Alamat</h4>
+          <p>Kampung Gunung Guntur, Desa Padasuka,<br>
+          Kecamatan Sukarame, Kabupaten Tasikmalaya,<br>Jawa Barat, Indonesia<br><br>
+          <?= e($SEKOLAH['jam']) ?></p>
+        </div>
+      </div>
+      <div class="kaki-credit">
+        <span>Design by <b>Digiman.id — PT Digital Bisnis Manajemen</b></span>
+        <span>Licensing by <b>PT Top Konsultan Internasional</b> — <a href="https://pusatperizinan.com" target="_blank" rel="noopener">pusatperizinan.com</a></span>
+        <span>Hosting &amp; Domain by <b>Juragan Website</b> — <a href="https://juraganwebsite.web.id" target="_blank" rel="noopener">juraganwebsite.web.id</a></span>
+        <span>© 2026 RA AL-MUNAWWAROH · Nama resmi: <b>RA ALMUNAWWAROH</b></span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- wadah modal -->
+<div id="modalWadah"></div>
+<!-- wadah toast -->
+<div id="toastWadah"></div>
+
+<script>
+window.RA_INISIAL = {
+  perluInstal: <?= $perluInstal ? 'true' : 'false' ?>,
+  modeDemo: <?= $MODE_DEMO ? 'true' : 'false' ?>,
+  hariIni: '<?= hari_ini() ?>',
+  sekolah: <?= json_encode($SEKOLAH, JSON_UNESCAPED_UNICODE) ?>
+};
+</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
