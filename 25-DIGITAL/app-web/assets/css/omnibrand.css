@@ -877,3 +877,38 @@ body.mode-zona .mode-demo { top: 12px; }
   .obrolan { max-height: 300px; }
   .form-pesan { flex-direction: column; }
 }
+
+/* ====== FASE 5 — PPDB ONLINE / PAPAN RISIKO / LAPORAN BULANAN ====== */
+.kartu-ppdb { padding: 18px; }
+.kartu-ppdb.ppdb-diterima { border-color: rgba(16,217,160,.45); }
+
+/* matriks risiko 5x5 — baris = dampak, kolom = kemungkinan */
+.matriks-risiko { margin: 10px auto 0; max-width: 460px; display: grid; gap: 3px; }
+.mr-y-judul {
+  grid-column: 1 / -1; font-size: .66rem; letter-spacing: .14em; color: var(--redup);
+  text-transform: uppercase; margin-bottom: 2px;
+}
+.mr-baris { display: grid; grid-template-columns: 96px repeat(5, 1fr); gap: 3px; align-items: stretch; }
+.mr-sel {
+  display: flex; align-items: center; justify-content: center; min-height: 40px;
+  border: 1px solid; border-radius: 9px; font-weight: 800; font-size: .9rem;
+  background: rgba(255,255,255,.03);
+}
+.mr-label { font-size: .62rem; color: var(--redup); display: flex; align-items: center; }
+.mr-baris.mr-sumbu .mr-label { justify-content: center; font-size: .58rem; }
+.mr-x-judul {
+  grid-column: 2 / -1; font-size: .66rem; letter-spacing: .14em; color: var(--redup);
+  text-transform: uppercase; text-align: center; margin-top: 4px;
+}
+
+@media (max-width: 620px) {
+  .matriks-risiko { max-width: 100%; }
+  .mr-baris { grid-template-columns: 72px repeat(5, 1fr); }
+  .mr-label { font-size: .52rem; }
+  .mr-sel { min-height: 34px; font-size: .78rem; }
+}
+
+/* input bulan mengikuti gaya kolom */
+input[type="month"] {
+  background: var(--panel); color: var(--teks);
+}

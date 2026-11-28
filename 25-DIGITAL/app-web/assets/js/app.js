@@ -1,6 +1,7 @@
 /* ============================================================
-   RA AL-MUNAWAROH OS — LOGIKA APLIKASI
-   Zona Anak · Zona Guru · Zona Kepala Sekolah
+   RA AL-MUNAWWAROH OS — LOGIKA APLIKASI
+   Zona Anak · Zona Guru · Zona Kepala Sekolah · Zona Keluarga
+   + PPDB Online Publik, Papan Risiko, Laporan Bulanan (Fase 5)
    Vanilla JS murni — ringan untuk ponsel & shared hosting.
    ============================================================ */
 "use strict";
@@ -220,6 +221,165 @@ async function masukKeluarga(ev, id) {
   return false;
 }
 
+// ---------- PPDB Online publik (Fase 5 — Roadmap #41) ----------
+function bukaFormPpdb() {
+  const th = new Date().getFullYear();
+  bukaModal(`
+    <h3>📝 PPDB Online ${th}/${th + 1}</h3>
+    <p class="sub">Gelombang 1 — kuota terbatas. Isi formulir ini, lalu simpan nomor
+    pendaftaran Ananda untuk melacak statusnya tanpa perlu akun.</p>
+    <form id="frmPpdb" onsubmit="return kirimPpdb(event)">
+      <div class="kolom">
+        <label>Nama lengkap anak *</label>
+        <input id="ppdbNama" maxlength="100" required placeholder="cth: Faiz Abdurrahman" autofocus>
+      </div>
+      <div class="grid-2" style="gap:10px">
+        <div class="kolom">
+          <label>Jenis kelamin *</label>
+          <select id="ppdbKelamin" required>
+            <option value="L">Laki-laki</option>
+            <option value="P">Perempuan</option>
+          </select>
+        </div>
+        <div class="kolom">
+          <label>Tanggal lahir *</label>
+          <input id="ppdbLahir" type="date" required>
+        </div>
+      </div>
+      <div class="kolom">
+        <label>Kelompok yang dituju *</label>
+        <select id="ppdbKelompok" required>
+          <option value="A">Kelompok A — usia 4 tahun (Kelas Anggur)</option>
+          <option value="B">Kelompok B — usia 5 tahun (Kelas Melon)</option>
+        </select>
+      </div>
+      <div class="grid-2" style="gap:10px">
+        <div class="kolom">
+          <label>Nama wali *</label>
+          <input id="ppdbWali" maxlength="100" required placeholder="cth: Bpk. Sofyan Abdurrahman">
+        </div>
+        <div class="kolom">
+          <label>Hubungan *</label>
+          <select id="ppdbHubungan">
+            <option>Ayah</option><option>Ibu</option><option>Wali</option>
+          </select>
+        </div>
+      </div>
+      <div class="kolom">
+        <label>No. telepon / WhatsApp *</label>
+        <input id="ppdbTelepon" maxlength="20" required placeholder="08xxxxxxxxxx" inputmode="tel">
+      </div>
+      <div class="kolom">
+        <label>Alamat lengkap *</label>
+        <textarea id="ppdbAlamat" maxlength="400" required placeholder="Kampung, RT/RW, Desa, Kecamatan"></textarea>
+      </div>
+      <div class="kolom">
+        <label>Catatan untuk sekolah (opsional)</label>
+        <textarea id="ppdbCatatan" maxlength="500" style="min-height:60px" placeholder="cth: kakaknya alumni RA AL-MUNAWWAROH"></textarea>
+      </div>
+      <input id="ppdbSitus" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="tombol tombol-utama" style="width:100%" type="submit">🚀 Kirim Pendaftaran</button>
+    </form>
+    <p class="sub" style="margin-top:12px;margin-bottom:0;font-size:.72rem">
+      Data Ananda kami jaga sesuai kebijakan perlindungan data anak dan hanya digunakan
+      untuk proses PPDB.</p>`);
+}
+
+async function kirimPpdb(ev) {
+  ev.preventDefault();
+  const btn = ev.target.querySelector('button[type="submit"]');
+  if (btn) btn.disabled = true;
+  try {
+    const d = await api("daftar_ppdb", {
+      nama_anak: $("#ppdbNama").value.trim(),
+      jenis_kelamin: $("#ppdbKelamin").value,
+      tanggal_lahir: $("#ppdbLahir").value,
+      kelompok: $("#ppdbKelompok").value,
+      nama_wali: $("#ppdbWali").value.trim(),
+      hubungan: $("#ppdbHubungan").value,
+      telepon: $("#ppdbTelepon").value.trim(),
+      alamat: $("#ppdbAlamat").value.trim(),
+      catatan: $("#ppdbCatatan").value.trim(),
+      situs_web: $("#ppdbSitus").value,
+    });
+    bukaModal(`
+      <h3>✅ Pendaftaran Tercatat</h3>
+      <p class="sub">Simpan nomor ini — satu-satunya kunci melacak status pendaftaran Ananda.</p>
+      <div class="kaca" style="text-align:center;border-color:rgba(16,217,160,.45)">
+        <p style="color:var(--redup);font-size:.78rem;margin-bottom:6px">NOMOR PENDAFTARAN</p>
+        <b style="font-size:1.6rem;letter-spacing:.12em;color:var(--emerald)">${esc(d.no_daftar)}</b>
+        <p style="color:var(--redup);font-size:.8rem;margin-top:10px">${esc(d.nama_anak)} · Kelompok ${esc(d.kelompok)}</p>
+      </div>
+      <p class="sub" style="font-size:.78rem">Sekolah menghubungi wali melalui nomor telepon
+      yang dicantumkan dalam 2–3 hari kerja. Status juga dapat dilacak sendiri kapan saja.</p>
+      <div class="grid-2" style="gap:10px">
+        <button class="tombol tombol-utama" onclick="bukaLacakPpdb('${esc(d.no_daftar)}')">🔎 Lacak Status</button>
+        <button class="tombol tombol-kaca" onclick="tutupModal()">Selesai</button>
+      </div>`);
+  } catch (e) {
+    toast(esc(e.message), true);
+    if (btn) btn.disabled = false;
+  }
+  return false;
+}
+
+function bukaLacakPpdb(isiAwal = "") {
+  bukaModal(`
+    <h3>🔎 Lacak Status PPDB</h3>
+    <p class="sub">Masukkan nomor pendaftaran (contoh: PPDB-2026-001).</p>
+    <form id="frmLacak" onsubmit="return lacakPpdb(event)">
+      <div class="kolom">
+        <label>Nomor pendaftaran</label>
+        <input id="lacakNo" maxlength="20" required value="${esc(isiAwal)}" style="text-transform:uppercase;letter-spacing:.08em" autofocus>
+      </div>
+      <button class="tombol tombol-utama" style="width:100%" type="submit">Lacak Sekarang</button>
+    </form>`);
+  if (isiAwal) $("#lacakNo").focus();
+}
+
+const PIL_PPDB = {
+  MENUNGGU: ["pil-kuning", "⏳"],
+  PROSES: ["pil-biru", "🔍"],
+  DITERIMA: ["pil-hijau", "🎉"],
+  DITOLAK: ["pil-merah", "✉"],
+};
+
+async function lacakPpdb(ev) {
+  ev.preventDefault();
+  try {
+    const d = await api("lacak_ppdb", { no_daftar: $("#lacakNo").value.trim() });
+    const [pilCls, pilEmo] = PIL_PPDB[d.status] || ["pil-kuning", "⏳"];
+    const langkah = ["MENUNGGU", "PROSES", "DITERIMA"];
+    const posisi = langkah.indexOf(d.status);
+    bukaModal(`
+      <h3>Hasil Pelacakan</h3>
+      <div class="kaca">
+        <div class="baris-atas">
+          <div>
+            <b style="font-size:1.02rem">${esc(d.nama_anak)}</b>
+            <p class="ket" style="color:var(--redup);font-size:.78rem;margin-top:2px">Kelompok ${esc(d.kelompok)} · wali ${esc(d.wali)}</p>
+          </div>
+          <span class="pil ${pilCls}">${pilEmo} ${esc(d.status_label)}</span>
+        </div>
+        ${d.status === "DITOLAK" ? "" : `
+        <div style="display:flex;gap:6px;margin:14px 0 6px">
+          ${langkah.map((l, i) => {
+            const selesai = posisi >= i && d.status !== "DITOLAK";
+            return `<span style="flex:1;text-align:center;font-size:.68rem;padding:7px 2px;border-radius:9px;
+              ${selesai ? "background:rgba(16,217,160,.14);color:var(--emerald);border:1px solid rgba(16,217,160,.4)" : "color:var(--redup);border:1px dashed var(--garis)"}">${selesai ? "✔ " : ""}${["Tercatat", "Diproses", "Hasil"][i]}</span>`;
+          }).join("")}
+        </div>`}
+        ${d.catatan ? `<p style="font-size:.82rem;color:var(--teks);margin-top:12px"><b>Catatan sekolah:</b><br>${esc(d.catatan)}</p>` : ""}
+        ${d.sudah_murid ? `<p style="font-size:.8rem;color:var(--emerald);margin-top:12px">🎓 Ananda sudah terdaftar sebagai murid — kode keluarga dapat diambil di kantor sekolah.</p>` : ""}
+      </div>
+      <p class="sub" style="font-size:.72rem">Terdaftar: ${esc(String(d.didaftar || ""))}</p>
+      <button class="tombol tombol-kaca" style="width:100%" onclick="tutupModal()">Tutup</button>`);
+  } catch (e) {
+    toast(esc(e.message), true);
+  }
+  return false;
+}
+
 // ---------- portal staf ----------
 function portalStaf(peran) {
   const judul = peran === "kepala" ? "👑 Zona Kepala Sekolah" : "👩‍🏫 Zona Guru";
@@ -293,6 +453,11 @@ function pasangPendengarPublik() {
   if (heroBtn) heroBtn.onclick = gerbangPortal;
   const rBtn = $("#btnRoadmapLengkap");
   if (rBtn) rBtn.onclick = bukaRoadmapModal;
+  // Fase 5 — pintu PPDB Online dari seksi Pendaftaran
+  const pDaftar = $("#btnPpdbDaftar");
+  if (pDaftar) pDaftar.onclick = bukaFormPpdb;
+  const pLacak = $("#btnPpdbLacak");
+  if (pLacak) pLacak.onclick = () => bukaLacakPpdb("");
 }
 
 async function mulaiZona(peran) {
@@ -1910,7 +2075,7 @@ function tambahKegiatanRpph(h) {
   rppmEdit.hari[h].inti.push({ nama: "", dimensi: "", metode: "", media: "", menit: 20 });
   renderRpphEditor();
 }
-function hapusKegiatanRppm(h, i) {
+function hapusKegiatanRpph(h, i) {  // v1.4.0: nama fungsi diselaraskan dengan tombol (bug Fase 3)
   rppmEdit.hari[h].inti.splice(i, 1);
   renderRpphEditor();
 }
@@ -2522,6 +2687,11 @@ let kepalaTab = "beranda";
 let roadmapSaring = "semua";
 let roadmapCari = "";
 let roadmapData = null;
+let ppdbSaring = "semua";    // Fase 5 — filter tab PPDB
+let ppdbData = null;          // Fase 5 — data PPDB kepala
+let risikoData = null;        // Fase 5 — data papan risiko
+let bulanLaporan = "";        // Fase 5 — bulan laporan bulanan (YYYY-MM)
+let laporanBulananData = null;
 
 function renderKepala() {
   const d = kepalaData;
@@ -2535,6 +2705,9 @@ function renderKepala() {
         </a>
         <div class="zona-tab">
           <button data-t="beranda" class="aktif" onclick="kepalaPindah('beranda')">🏠 Beranda</button>
+          <button data-t="ppdb" onclick="kepalaPindah('ppdb')">📝 PPDB</button>
+          <button data-t="bulanan" onclick="kepalaPindah('bulanan')">📊 Bulanan</button>
+          <button data-t="risiko" onclick="kepalaPindah('risiko')">⚠ Risiko</button>
           <button data-t="roadmap" onclick="kepalaPindah('roadmap')">🗺 Roadmap 99</button>
           <button data-t="pengumuman" onclick="kepalaPindah('pengumuman')">📢 Pengumuman</button>
           <button data-t="guru" onclick="kepalaPindah('guru')">👩‍🏫 Guru</button>
@@ -2594,6 +2767,22 @@ function renderKepalaTab() {
             </div>
           </div>`).join("")}
       </div>` : ""}
+      ${(d.kpi.ppdb_menunggu ?? 0) > 0 ? `
+      <div class="kaca" style="margin-bottom:22px;border-color:rgba(34,211,238,.4)">
+        <div class="baris-atas" style="margin-bottom:8px">
+          <h3 style="font-size:.98rem">📝 ${d.kpi.ppdb_menunggu} Pendaftar PPDB Menunggu Tindakan</h3>
+          <button class="tombol-status izin" onclick="kepalaPindah('ppdb')">Buka Tab PPDB →</button>
+        </div>
+        <p style="font-size:.8rem;color:var(--redup)">Verifikasi berkas dan terima calon murid baru — pendaftar diterima otomatis menjadi murid dengan kode keluarga.</p>
+      </div>` : ""}
+      ${(d.kpi.risiko_kritis ?? 0) > 0 || (d.kpi.risiko_lewat ?? 0) > 0 ? `
+      <div class="kaca" style="margin-bottom:22px;border-color:rgba(251,113,133,.4)">
+        <div class="baris-atas" style="margin-bottom:8px">
+          <h3 style="font-size:.98rem">⚠ ${(d.kpi.risiko_kritis ?? 0)} Risiko Kritis${(d.kpi.risiko_lewat ?? 0) > 0 ? ` · ${(d.kpi.risiko_lewat ?? 0)} Lewat Tenggat` : ""}</h3>
+          <button class="tombol-status alpha" onclick="kepalaPindah('risiko')">Buka Papan Risiko →</button>
+        </div>
+        <p style="font-size:.8rem;color:var(--redup)">Tindak lanjut mitigasi RAM-020 menuntut perhatian kepala sekolah.</p>
+      </div>` : ""}
       <div class="grid-2">
         <div class="kaca grafik spektrum">
           <h3>📈 Tren Kehadiran — 10 Hari Sekolah</h3>
@@ -2618,6 +2807,12 @@ function renderKepalaTab() {
             </div>`).join("")}
         </div>
       </div>`;
+  } else if (kepalaTab === "ppdb") {
+    renderPpdbKepala();
+  } else if (kepalaTab === "risiko") {
+    renderRisikoKepala();
+  } else if (kepalaTab === "bulanan") {
+    renderBulananKepala();
   } else if (kepalaTab === "roadmap") {
     renderRoadmapKepala();
   } else if (kepalaTab === "pengumuman") {
@@ -2809,6 +3004,597 @@ async function bukaRoadmapModal() {
 }
 
 // ============================================================
+//        FASE 5 — PPDB KEPALA SEKOLAH (ROADMAP #41)
+// ============================================================
+async function renderPpdbKepala() {
+  const w = $("#kepalaKonten");
+  if (!w) return;
+  try { ppdbData = await api("data_ppdb"); } catch (e) { toast(esc(e.message), true); return; }
+  gambarPpdbKepala();
+}
+
+function setPpdbSaring(v) { ppdbSaring = v; gambarPpdbKepala(); }
+
+function gambarPpdbKepala() {
+  const w = $("#kepalaKonten");
+  if (!w || !ppdbData) return;
+  const s = ppdbData.stat;
+  const daftar = ppdbData.daftar.filter((p) =>
+    ppdbSaring === "semua" || p.status === ppdbSaring);
+
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">Penerimaan Peserta Didik Baru</span>
+      <h2>📝 Verifikasi PPDB Online</h2>
+      <p>Pendaftar dari situs publik almunawwaroh.web.id — pendaftaran diterima
+      otomatis menjadi murid dengan kode keluarga.</p>
+    </div>
+    <div class="kpi-grid">
+      <div class="kaca kpi spektrum"><span class="ikon">📥</span><b>${s.total}</b><span>Total Pendaftar</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">⏳</span><b>${s.MENUNGGU}</b><span>Menunggu</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">🔍</span><b>${s.PROSES}</b><span>Diproses</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">🎉</span><b>${s.DITERIMA}</b><span>Diterima</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">🍇</span><b>${ppdbData.kelompok.A}</b><span>Calon Kel. A</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">🍈</span><b>${ppdbData.kelompok.B}</b><span>Calon Kel. B</span></div>
+    </div>
+    <div class="kaca" style="margin-bottom:22px">
+      <div class="baris-atas" style="margin-bottom:0">
+        <div class="zona-tab">
+          ${[["semua", "Semua"], ["MENUNGGU", "Menunggu"], ["PROSES", "Diproses"], ["DITERIMA", "Diterima"], ["DITOLAK", "Ditolak"]].map(([v, l]) => `
+            <button class="${ppdbSaring === v ? "aktif" : ""}" onclick="setPpdbSaring('${v}')">${l}${v !== "semua" ? ` ${s[v] ?? 0}` : ""}</button>`).join("")}
+        </div>
+      </div>
+    </div>
+    ${daftar.length ? daftar.map((p) => kartuPpdb(p)).join("") : `
+    <div class="kaca"><p style="color:var(--redup)">Tidak ada pendaftar pada filter ini. Formulir publik
+    menampung pendaftaran baru setiap saat.</p></div>`}
+    <div class="kaca" style="margin-top:22px">
+      <p style="font-size:.8rem;color:var(--redup)">💡 Alur: <b>Pendaftar mengisi formulir publik</b> →
+      kepala memverifikasi berkas (telepon/wawancara) → <b>Proses</b> saat berkas diperiksa →
+      <b>Diterima</b> menciptakan data murid + kode keluarga, atau <b>Ditolak</b> dengan catatan yang santun.</p>
+    </div>`;
+}
+
+function kartuPpdb(p) {
+  const [pilCls, pilEmo] = PIL_PPDB[p.status] || ["pil-kuning", "⏳"];
+  const aksi = [];
+  if (p.status === "MENUNGGU") {
+    aksi.push(`<button class="tombol-status izin" onclick="putuskanPpdb('${esc(p.id)}','PROSES')">🔍 Proses Berkas</button>`);
+  }
+  if (p.status === "MENUNGGU" || p.status === "PROSES") {
+    aksi.push(`<button class="tombol-status hadir" onclick="formPutuskanPpdb('${esc(p.id)}','DITERIMA')">✔ Terima</button>`);
+    aksi.push(`<button class="tombol-status alpha" onclick="formPutuskanPpdb('${esc(p.id)}','DITOLAK')">✕ Tolak</button>`);
+  }
+  if (p.status === "DITERIMA" && !p.siswa_id) {
+    aksi.push(`<button class="tombol-status hadir" onclick="putuskanPpdb('${esc(p.id)}','DITERIMA')">🎓 Jadikan Murid</button>`);
+  }
+  if (p.status === "PROSES") {
+    aksi.push(`<button class="tombol-status sakit" onclick="formPutuskanPpdb('${esc(p.id)}','MENUNGGU')">↩ Kembalikan</button>`);
+  }
+  return `
+  <div class="kaca kartu-ppdb ${p.status === "DITERIMA" ? "ppdb-diterima" : ""}" style="margin-bottom:14px">
+    <div class="baris-atas">
+      <div>
+        <b style="font-size:1rem">${esc(p.nama_anak)} <span style="font-size:.8rem;color:var(--redup)">${p.jenis_kelamin === "P" ? "👧" : "👦"} ${p.usia} tahun</span></b>
+        <p class="ket" style="color:var(--cyan);font-size:.76rem;margin-top:2px;font-family:monospace">${esc(p.no_daftar)}</p>
+      </div>
+      <span class="pil ${pilCls}">${pilEmo} ${esc(p.status_label)}</span>
+    </div>
+    <p style="font-size:.82rem;color:var(--redup);margin-bottom:8px">
+      🍇 Kelompok ${esc(p.kelompok)} (${p.kelompok === "A" ? "Anggur" : "Melon"}) ·
+      🎂 ${tanggal(p.tanggal_lahir, false)} · Gelombang ${p.gelombang}
+    </p>
+    <p style="font-size:.82rem;color:var(--redup)">
+      👤 ${esc(p.nama_wali)} (${esc(p.hubungan)}) · 📱 ${esc(p.telepon)}
+    </p>
+    <p style="font-size:.8rem;color:var(--redup);margin-top:4px">📍 ${esc(p.alamat)}</p>
+    ${p.catatan ? `<p style="font-size:.8rem;color:var(--teks);margin-top:8px">💬 ${esc(p.catatan)}</p>` : ""}
+    ${p.catatan_verifikasi ? `<p style="font-size:.78rem;margin-top:8px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04)">
+      <b style="color:var(--cyan)">Catatan verifikasi</b> (${esc(p.verifikator)}):<br>${esc(p.catatan_verifikasi)}</p>` : ""}
+    ${p.siswa_id ? `<p style="font-size:.75rem;color:var(--emerald);margin-top:8px">🎓 Sudah terdaftar sebagai murid</p>` : ""}
+    ${aksi.length ? `<div class="aksi" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${aksi.join("")}</div>` : ""}
+  </div>`;
+}
+
+async function putuskanPpdb(id, status, catatan = "") {
+  try {
+    const d = await api("putuskan_ppdb", { id, status, catatan });
+    if (status === "DITERIMA" && d.siswa_id) {
+      toast("🎉 Pendaftar diterima & tercatat sebagai murid baru.");
+    } else {
+      toast(`Status PPDB menjadi ${status}.`);
+    }
+    tutupModal();
+    renderPpdbKepala();
+    kepalaData = await api("data_kepala"); // segarkan KPI beranda
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+function formPutuskanPpdb(id, status) {
+  const p = (ppdbData?.daftar || []).find((x) => x.id === id);
+  const judul = status === "DITERIMA" ? "✔ Terima Pendaftar" : status === "DITOLAK" ? "✕ Tolak Pendaftar" : "↩ Kembalikan ke Menunggu";
+  bukaModal(`
+    <h3>${judul}</h3>
+    <p class="sub">${p ? `${esc(p.nama_anak)} · ${esc(p.no_daftar)}` : ""}</p>
+    ${status === "DITERIMA" ? `
+    <div class="kaca" style="border-color:rgba(16,217,160,.4);margin-bottom:14px">
+      <p style="font-size:.8rem;color:var(--redup)">Pendaftar yang <b style="color:var(--emerald)">diterima</b> otomatis
+      menjadi murid aktif pada kelas ${p && p.kelompok === "A" ? "Anggur" : "Melon"} beserta
+      kode keluarga untuk Zona Keluarga.</p>
+    </div>` : ""}
+    <form id="frmPutus" onsubmit="return jalankanPutusPpdb(event,'${esc(id)}','${status}')">
+      <div class="kolom">
+        <label>Catatan verifikasi ${status === "DITOLAK" ? "(disarankan — santun & jelas)" : "(opsional)"}</label>
+        <textarea id="putusCatatan" maxlength="500" style="min-height:80px"
+          placeholder="${status === "DITOLAK" ? "cth: Kuota Kelompok B gelombang 1 telah penuh; Ananda dapat mendaftar gelombang 2 (Febuari)." : "cth: Berkas lengkap; jadwal berkenalan Sabtu pekan ini."}"></textarea>
+      </div>
+      <button class="tombol tombol-utama" style="width:100%" type="submit">${judul}</button>
+    </form>
+    <button class="tombol tombol-kaca tombol-mini" style="width:100%;margin-top:10px" onclick="tutupModal()">Batal</button>`);
+}
+
+async function jalankanPutusPpdb(ev, id, status) {
+  ev.preventDefault();
+  await putuskanPpdb(id, status, $("#putusCatatan").value.trim());
+  return false;
+}
+
+// ============================================================
+//        FASE 5 — PAPAN RISIKO (ROADMAP #53)
+// ============================================================
+async function renderRisikoKepala() {
+  const w = $("#kepalaKonten");
+  if (!w) return;
+  try { risikoData = await api("data_risiko"); } catch (e) { toast(esc(e.message), true); return; }
+  gambarRisikoKepala();
+}
+
+function gambarRisikoKepala() {
+  const w = $("#kepalaKonten");
+  if (!w || !risikoData) return;
+  const r = risikoData;
+  const daftar = r.daftar.filter((x) => x.status !== "TERTUTUP" || true); // tampil semua, urut skor
+
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">Kendali Risiko Lembaga</span>
+      <h2>⚠ Papan Risiko — RAM-020</h2>
+      <p>Register risiko hidup: skor = kemungkinan × dampak. Status naik hanya
+      dengan bukti mitigasi, bukan niat baik semata.</p>
+    </div>
+    <div class="kpi-grid">
+      <div class="kaca kpi spektrum"><span class="ikon">📋</span><b>${r.per_status.total}</b><span>Total Risiko</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">🔥</span><b>${r.daftar.filter((x) => x.level.kode === "KRITIS" && x.status !== "TERTUTUP").length}</b><span>Kritis Terbuka</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">⏰</span><b>${r.lewat}</b><span>Lewat Tenggat</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">🛠</span><b>${r.per_status.DIMITIGASI}</b><span>Dimitigasi</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">✅</span><b>${r.per_status.TERTUTUP}</b><span>Tertutup</span></div>
+    </div>
+    <div class="grid-2">
+      <div class="kaca grafik spektrum">
+        <h3>🗺 Matriks Risiko 5×5</h3>
+        ${matriksRisikoHtml(r.matriks)}
+      </div>
+      <div class="kaca">
+        <h3 style="margin-bottom:14px">🧺 Sebaran Kategori</h3>
+        ${Object.entries(r.per_kategori).map(([kat, n]) => `
+          <div class="fase-bar">
+            <div class="atas"><b>${esc(kat)}</b><span>${n}</span></div>
+            <div class="relay"><i style="width:${Math.round(n * 100 / Math.max(1, r.per_status.total))}%"></i></div>
+          </div>`).join("") || "<p style='color:var(--redup)'>Belum ada risiko tercatat.</p>"}
+      </div>
+    </div>
+    <div class="kaca" style="margin:22px 0">
+      <div class="baris-atas" style="margin-bottom:0">
+        <h3 style="font-size:.98rem">📜 Register Risiko (${daftar.length})</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="tombol-status hadir" onclick="formRisiko('')">＋ Tambah Risiko</button>
+          <button class="tombol-status izin" onclick="cetakPapanRisiko()">🖨 Cetak Register</button>
+        </div>
+      </div>
+    </div>
+    ${daftar.length ? daftar.map((x) => kartuRisiko(x)).join("") : `
+    <div class="kaca"><p style="color:var(--redup)">Papan risiko masih kosong — catat risiko pertama
+    lembaga melalui tombol "Tambah Risiko".</p></div>`}`;
+}
+
+const SKALA_M = ["Sangat kecil", "Kecil", "Sedang", "Besar", "Sangat besar"];
+const SKALA_D = ["Tidak signifikan", "Minor", "Sedang", "Mayor", "Parah"];
+
+function matriksRisikoHtml(m) {
+  // baris = dampak (5 teratas), kolom = kemungkinan (1→5)
+  let html = `<div class="matriks-risiko" role="img" aria-label="Matriks risiko 5 kali 5"><span class="mr-y-judul">Dampak ↑</span>`;
+  for (let d = 5; d >= 1; d--) {
+    html += `<div class="mr-baris"><span class="mr-label">${SKALA_D[d - 1]}</span>`;
+    for (let k = 1; k <= 5; k++) {
+      const n = (m[k] && m[k][d]) || 0;
+      const skor = k * d;
+      const warna = skor >= 15 ? "#fb7185" : skor >= 10 ? "#fb923c" : skor >= 5 ? "#fbbf24" : "#34d399";
+      html += `<span class="mr-sel" style="background:${warna}22;border-color:${warna}66">
+        <b style="color:${warna}">${n || "·"}</b></span>`;
+    }
+    html += `</div>`;
+  }
+  html += `<div class="mr-baris mr-sumbu"><span class="mr-label"></span>${SKALA_M.map((s) => `<span class="mr-label" style="text-align:center">${s}</span>`).join("")}</div>`;
+  html += `<span class="mr-x-judul">Kemungkinan →</span></div>`;
+  html += `<p style="font-size:.7rem;color:var(--redup);margin-top:8px">Angka = jumlah risiko pada sel.
+  Hijau rendah (1–4) · kuning sedang (5–9) · oranye tinggi (10–14) · merah kritis (15–25).</p>`;
+  return html;
+}
+
+const PIL_RISIKO_STATUS = {
+  AKTIF: ["pil-merah", "AKTIF"],
+  DIMITIGASI: ["pil-kuning", "DIMITIGASI"],
+  TERTUTUP: ["pil-hijau", "TERTUTUP"],
+};
+
+function kartuRisiko(x) {
+  const [pilCls, pilLabel] = PIL_RISIKO_STATUS[x.status] || ["pil-kuning", x.status];
+  const aksi = [];
+  if (x.status === "AKTIF") aksi.push(`<button class="tombol-status sakit" onclick="ubahStatusRisiko('${esc(x.id)}','DIMITIGASI')">🛠 Mitigasi Berjalan</button>`);
+  if (x.status === "DIMITIGASI") aksi.push(`<button class="tombol-status hadir" onclick="ubahStatusRisiko('${esc(x.id)}','TERTUTUP')">✅ Tutup</button>`);
+  if (x.status !== "AKTIF") aksi.push(`<button class="tombol-status izin" onclick="ubahStatusRisiko('${esc(x.id)}','AKTIF')">↩ Aktifkan</button>`);
+  aksi.push(`<button class="tombol-status izin" onclick="formRisiko('${esc(x.id)}')">✎ Ubah</button>`);
+  aksi.push(`<button class="tombol-status alpha" onclick="konfirmasiHapusRisiko('${esc(x.id)}')">🗑</button>`);
+
+  return `
+  <div class="kaca" style="margin-bottom:14px;border-left:3px solid ${x.level.warna}">
+    <div class="baris-atas">
+      <div>
+        <b style="font-size:.98rem">${esc(x.kode)} · ${esc(x.judul)}</b>
+        <p class="ket" style="color:var(--redup);font-size:.76rem;margin-top:2px">${esc(x.kategori)} · pemilik ${esc(x.pemilik)}</p>
+      </div>
+      <span class="pil" style="color:${x.level.warna};background:${x.level.warna}1c;border:1px solid ${x.level.warna}55">
+        K${x.kemungkinan} × D${x.dampak} = ${x.skor} · ${esc(x.level.label)}</span>
+    </div>
+    <p style="font-size:.82rem;color:var(--redup)">${esc(x.deskripsi)}</p>
+    <p style="font-size:.8rem;margin-top:8px;padding:10px;border-radius:10px;background:rgba(16,217,160,.06)">
+      <b style="color:var(--emerald)">🛡 Mitigasi:</b> ${esc(x.mitigasi)}</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center">
+      <span class="pil ${pilCls}">${pilLabel}</span>
+      <span style="font-size:.76rem;color:${x.lewat ? "var(--coral)" : "var(--redup)"}">
+        ⏰ Tenggat: ${tanggal(x.tenggat, false)}${x.lewat ? " — LEWAT!" : ""}</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${aksi.join("")}</div>
+  </div>`;
+}
+
+function formRisiko(id) {
+  const x = id ? (risikoData?.daftar || []).find((r) => r.id === id) : null;
+  bukaModal(`
+    <h3>${x ? `✎ Ubah Risiko ${esc(x.kode)}` : "＋ Risikoku Baru"}</h3>
+    <p class="sub">Skor dihitung otomatis: kemungkinan × dampak.</p>
+    <form id="frmRisiko" onsubmit="return simpanRisiko(event,'${esc(id)}')">
+      <div class="grid-2" style="gap:10px">
+        <div class="kolom">
+          <label>Kategori *</label>
+          <select id="rskKategori" required>
+            ${["Kesehatan", "Keamanan", "Keuangan", "SDM", "Akademik", "Reputasi", "Sarana", "Digital"].map((k) =>
+              `<option ${x && x.kategori === k ? "selected" : ""}>${k}</option>`).join("")}
+          </select>
+        </div>
+        <div class="kolom">
+          <label>Status</label>
+          <select id="rskStatus">
+            ${["AKTIF", "DIMITIGASI", "TERTUTUP"].map((s) =>
+              `<option ${(x ? x.status : "AKTIF") === s ? "selected" : ""}>${s}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="kolom">
+        <label>Judul risiko *</label>
+        <input id="rskJudul" maxlength="150" required value="${x ? esc(x.judul) : ""}" placeholder="cth: Atap aula bocor saat musim hujan">
+      </div>
+      <div class="kolom">
+        <label>Deskripsi risiko *</label>
+        <textarea id="rskDeskripsi" maxlength="1000" required>${x ? esc(x.deskripsi) : ""}</textarea>
+      </div>
+      <div class="grid-2" style="gap:10px">
+        <div class="kolom">
+          <label>Kemungkinan (1–5) *</label>
+          <select id="rskK" required>
+            ${SKALA_M.map((s, i) => `<option value="${i + 1}" ${x && x.kemungkinan === i + 1 ? "selected" : ""}>${i + 1} — ${s}</option>`).join("")}
+          </select>
+        </div>
+        <div class="kolom">
+          <label>Dampak (1–5) *</label>
+          <select id="rskD" required>
+            ${SKALA_D.map((s, i) => `<option value="${i + 1}" ${x && x.dampak === i + 1 ? "selected" : ""}>${i + 1} — ${s}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="kolom">
+        <label>Rencana mitigasi *</label>
+        <textarea id="rskMitigasi" maxlength="1000" required>${x ? esc(x.mitigasi) : ""}</textarea>
+      </div>
+      <div class="grid-2" style="gap:10px">
+        <div class="kolom">
+          <label>Pemilik / penanggung jawab *</label>
+          <input id="rskPemilik" maxlength="100" required value="${x ? esc(x.pemilik) : "Hj. Euis Komariah, S.Pd.AUD"}">
+        </div>
+        <div class="kolom">
+          <label>Tenggat tindak lanjut *</label>
+          <input id="rskTenggat" type="date" required value="${x ? esc(x.tenggat) : ""}">
+        </div>
+      </div>
+      <button class="tombol tombol-utama" style="width:100%" type="submit">💾 Simpan Risiko</button>
+    </form>
+    <button class="tombol tombol-kaca tombol-mini" style="width:100%;margin-top:10px" onclick="tutupModal()">Batal</button>`);
+}
+
+async function simpanRisiko(ev, id) {
+  ev.preventDefault();
+  try {
+    await api("simpan_risiko", {
+      id,
+      kategori: $("#rskKategori").value,
+      judul: $("#rskJudul").value.trim(),
+      deskripsi: $("#rskDeskripsi").value.trim(),
+      kemungkinan: parseInt($("#rskK").value, 10),
+      dampak: parseInt($("#rskD").value, 10),
+      mitigasi: $("#rskMitigasi").value.trim(),
+      pemilik: $("#rskPemilik").value.trim(),
+      tenggat: $("#rskTenggat").value,
+      status: $("#rskStatus").value,
+    });
+    toast("Risiko tersimpan di register.");
+    tutupModal();
+    renderRisikoKepala();
+    kepalaData = await api("data_kepala");
+  } catch (e) { toast(esc(e.message), true); }
+  return false;
+}
+
+async function ubahStatusRisiko(id, status) {
+  try {
+    await api("status_risiko", { id, status });
+    toast(`Status risiko menjadi ${status}.`);
+    renderRisikoKepala();
+    kepalaData = await api("data_kepala");
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+function konfirmasiHapusRisiko(id) {
+  const x = (risikoData?.daftar || []).find((r) => r.id === id);
+  bukaModal(`
+    <h3>🗑 Hapus Risiko ${esc(x ? x.kode : "")}?</h3>
+    <p class="sub">Register risiko sebaiknya dipertahankan sebagai jejak keputusan.
+    Pertimbangkan status TERTUTUP sebagai ganti penghapusan.</p>
+    <div class="grid-2" style="gap:10px">
+      <button class="tombol-status alpha" onclick="jalankanHapusRisiko('${esc(id)}')">🗑 Hapus Permanen</button>
+      <button class="tombol tombol-kaca" onclick="tutupModal()">Batal</button>
+    </div>`);
+}
+
+async function jalankanHapusRisiko(id) {
+  try {
+    await api("hapus_risiko", { id });
+    toast("Risiko dihapus dari register.");
+    tutupModal();
+    renderRisikoKepala();
+    kepalaData = await api("data_kepala");
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+function cetakPapanRisiko() {
+  const r = risikoData;
+  if (!r) return;
+  bukaModal(`
+    <div class="modal-kotak modal-dokumen">
+      ${dokumenRisikoHtml(r)}
+      <div class="grid-2" style="gap:10px;margin-top:14px">
+        <button class="tombol tombol-utama" onclick="cetakDokumen()">🖨 Cetak / Simpan PDF</button>
+        <button class="tombol tombol-kaca" onclick="tutupModal()">Tutup</button>
+      </div>
+    </div>`);
+}
+
+function dokumenRisikoHtml(r) {
+  return `
+  <div class="dokumen">
+    <p class="dok-sekolah">RAUDHATUL ATHFAL AL-MUNAWWAROH</p>
+    <p class="dok-alamat">Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya · almunawwaroh.web.id</p>
+    <h3 class="dok-judul">REGISTER RISIKO — PAPAN RISIKO RAM-020</h3>
+    <table class="dok-tabel dok-identitas">
+      <tr><td>Tanggal cetak</td><td>: ${tanggal(r.hari_ini)}</td><td>Total risiko</td><td>: ${r.per_status.total} (${r.lewat} lewat tenggat)</td></tr>
+      <tr><td>Status</td><td>: AKTIF ${r.per_status.AKTIF} · DIMITIGASI ${r.per_status.DIMITIGASI} · TERTUTUP ${r.per_status.TERTUTUP}</td><td>Disusun oleh</td><td>: ${esc(r.kepala)}</td></tr>
+    </table>
+    <table class="dok-tabel">
+      <tr><th style="width:38px">Kode</th><th style="width:120px">Kategori</th><th>Risiko &amp; Deskripsi</th><th style="width:86px">K×D=Skor</th><th>Mitigasi</th><th style="width:128px">Pemilik / Tenggat</th></tr>
+      ${r.daftar.map((x) => `
+      <tr>
+        <td><b>${esc(x.kode)}</b></td>
+        <td>${esc(x.kategori)}</td>
+        <td><b>${esc(x.judul)}</b><br><span style="font-size:.68rem;color:#5a6b7d">${esc(x.deskripsi)}</span><br><span style="font-size:.66rem">${esc(x.status)}</span></td>
+        <td>K${x.kemungkinan}×D${x.dampak}=<b>${x.skor}</b><br><span style="font-size:.66rem">${esc(x.level.label)}</span></td>
+        <td>${esc(x.mitigasi)}</td>
+        <td>${esc(x.pemilik)}<br>${tanggal(x.tenggat, false)}${x.lewat ? " (LEWAT)" : ""}</td>
+      </tr>`).join("")}
+    </table>
+    <div class="dok-ttd">
+      <div><p class="dok-kecil">Diperiksa oleh</p><p class="dok-nama-ttd">${esc(r.kepala)}</p><p class="dok-kecil">Kepala RA AL-MUNAWWAROH</p></div>
+      <div><p class="dok-kecil">Ditetapkan di Tasikmalaya</p><p class="dok-nama-ttd">${tanggal(r.hari_ini)}</p></div>
+    </div>
+    <p class="dok-credit">Design by Digiman.id — PT Digital Bisnis Manajemen · Licensing by PT Top Konsultan Internasional · Hosting &amp; Domain by Juragan Website</p>
+  </div>`;
+}
+
+// ============================================================
+//        FASE 5 — LAPORAN BULANAN OTOMATIS (ROADMAP #52)
+// ============================================================
+function renderBulananKepala() {
+  const w = $("#kepalaKonten");
+  if (!w) return;
+  if (!bulanLaporan) {
+    const t = new Date();
+    bulanLaporan = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}`;
+  }
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">Evaluasi Bulanan</span>
+      <h2>📊 Laporan Bulanan Otomatis</h2>
+      <p>Disusun langsung dari data hidup — kehadiran, observasi, karya, keluarga,
+      PPDB, dan risiko dalam satu dokumen siap cetak.</p>
+    </div>
+    <div class="kaca" style="margin-bottom:22px">
+      <div class="baris-atas" style="margin-bottom:0">
+        <div class="kolom" style="margin:0">
+          <label for="bulanPilih">Pilih bulan</label>
+          <input id="bulanPilih" type="month" value="${bulanLaporan}" onchange="gantiBulanLaporan(this.value)">
+        </div>
+        <button class="tombol-status hadir" onclick="cetakLaporanBulanan()">🖨 Cetak / Simpan PDF</button>
+      </div>
+    </div>
+    <div id="isiBulanan"><p style="color:var(--redup)">Menyusun laporan…</p></div>`;
+  muatLaporanBulanan(bulanLaporan);
+}
+
+function gantiBulanLaporan(v) {
+  bulanLaporan = v;
+  muatLaporanBulanan(v);
+}
+
+async function muatLaporanBulanan(bulan) {
+  const w = $("#isiBulanan");
+  if (!w) return;
+  try {
+    laporanBulananData = await api("laporan_bulanan", { bulan });
+  } catch (e) {
+    w.innerHTML = `<div class="kaca"><p style="color:var(--redup)">${esc(e.message)}</p></div>`;
+    return;
+  }
+  const d = laporanBulananData;
+  const k = d.kehadiran;
+  w.innerHTML = `
+    <div class="kpi-grid">
+      <div class="kaca kpi spektrum"><span class="ikon">✅</span><b>${k.persen}%</b><span>Kehadiran</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">🗓</span><b>${d.rentang.hari_efektif}</b><span>Hari Efektif</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">📓</span><b>${d.dimensi.reduce((a, x) => a + x.n, 0)}</b><span>Observasi</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">🎨</span><b>${d.karya.DISETUJUI}</b><span>Karya Terbit</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">💬</span><b>${d.pesan_bulan}</b><span>Pesan Keluarga</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">📝</span><b>${d.ppdb_bulan}</b><span>Pendaftar PPDB</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">⭐</span><b>${d.bintang_bulan}</b><span>Bintang Guru</span></div>
+      <div class="kaca kpi spektrum"><span class="ikon">🛡</span><b>${d.risiko_kritis}</b><span>Risiko Kritis</span></div>
+    </div>
+    <div class="kaca spektrum" style="margin-bottom:22px">
+      <h3>📝 Ringkasan Naratif — ${esc(d.label)}</h3>
+      <p style="font-size:.9rem;line-height:1.8">${esc(d.narasi)}</p>
+    </div>
+    <div class="grid-2">
+      <div class="kaca grafik spektrum">
+        <h3>📈 Tren Kehadiran Harian</h3>
+        ${grafikGaris(d.tren)}
+      </div>
+      <div class="kaca grafik spektrum">
+        <h3>🏫 Kehadiran per Kelas (%)</h3>
+        ${grafikBatang((d.kelas || []).map((x) => ({ n: x.persen, dimensi: x.kelas })))}
+        ${(d.kelas || []).map((x) => `<p style="font-size:.8rem;color:var(--redup)">${esc(x.kelas)}: ${x.hadir}/${x.total} catatan · <b style="color:var(--teks)">${x.persen}%</b></p>`).join("")}
+      </div>
+      <div class="kaca grafik spektrum">
+        <h3>📊 Observasi per Dimensi STPPA</h3>
+        ${grafikBatang(d.dimensi)}
+      </div>
+      <div class="kaca">
+        <h3 style="margin-bottom:14px">🎚 Sebaran Capaian Bulan Ini</h3>
+        ${[["BSB", "Sangat Baik"], ["BSH", "Sesuai Harapan"], ["MB", "Mulai Berkembang"], ["BB", "Belum Berkembang"]].map(([kode, label]) => {
+          const n = d.capaian[kode] || 0;
+          const total = Object.values(d.capaian).reduce((a, b) => a + b, 0) || 1;
+          return `<div class="fase-bar">
+            <div class="atas"><b>${kode} — ${label}</b><span>${n}</span></div>
+            <div class="relay"><i style="width:${Math.round(n * 100 / total)}%"></i></div>
+          </div>`;
+        }).join("")}
+        <p style="font-size:.76rem;color:var(--redup);margin-top:12px">RPPH mingguan disusun: ${d.rppm_bulan} ·
+        Prestasi tercatat: ${d.prestasi_bulan} · Pengumuman: ${d.pengumuman_bulan}</p>
+      </div>
+    </div>
+    <div class="kaca">
+      <h3 style="margin-bottom:12px">👩‍🏫 Kontribusi Observasi per Guru</h3>
+      ${(d.observasi_guru || []).map((g) => `
+        <div class="doa-baris">
+          <span style="font-size:1.2rem">📓</span>
+          <div class="info"><b>${esc(g.penulis || "—")}</b><span>catatan observasi ${esc(d.label)}</span></div>
+          <b style="color:var(--cyan)">${g.n}</b>
+        </div>`).join("") || "<p style='color:var(--redup)'>Belum ada observasi bulan ini.</p>"}
+    </div>`;
+}
+
+function cetakLaporanBulanan() {
+  const d = laporanBulananData;
+  if (!d) { toast("Menyusun laporan dulu…", true); return; }
+  bukaModal(`
+    <div class="modal-kotak modal-dokumen">
+      ${dokumenBulananHtml(d)}
+      <div class="grid-2" style="gap:10px;margin-top:14px">
+        <button class="tombol tombol-utama" onclick="cetakDokumen()">🖨 Cetak / Simpan PDF</button>
+        <button class="tombol tombol-kaca" onclick="tutupModal()">Tutup</button>
+      </div>
+    </div>`);
+}
+
+function dokumenBulananHtml(d) {
+  const k = d.kehadiran;
+  const kelasBaris = (d.kelas || []).map((x) =>
+    `<tr><td>${esc(x.kelas)}</td><td>${x.hadir}/${x.total}</td><td>${x.persen}%</td></tr>`).join("");
+  const dimBaris = (d.dimensi || []).map((x) =>
+    `<tr><td>${esc(x.dimensi)}</td><td>${x.n}</td></tr>`).join("");
+  return `
+  <div class="dokumen">
+    <p class="dok-sekolah">RAUDHATUL ATHFAL AL-MUNAWWAROH</p>
+    <p class="dok-alamat">Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya · almunawwaroh.web.id</p>
+    <h3 class="dok-judul">LAPORAN BULANAN LEMBAGA — ${esc(d.label.toUpperCase())}</h3>
+    <table class="dok-tabel dok-identitas">
+      <tr><td>Periode</td><td>: ${tanggal(d.rentang.mulai, false)} s.d. ${tanggal(d.rentang.selesai, false)}</td><td>Hari efektif</td><td>: ${d.rentang.hari_efektif} hari</td></tr>
+      <tr><td>Murid aktif</td><td>: ${d.siswa_aktif}</td><td>Guru &amp; staf</td><td>: ${d.guru_aktif}</td></tr>
+      <tr><td>Penyusun</td><td>: ${esc(d.penyusun)}</td><td>Tanggal</td><td>: ${tanggal(d.tanggal)}</td></tr>
+    </table>
+    <div class="dok-hari"><div class="dok-hari-judul">A. RINGKASAN NARATIF</div>
+      <p style="line-height:1.7">${esc(d.narasi)}</p>
+    </div>
+    <div class="dok-hari"><div class="dok-hari-judul">B. KEHADIRAN</div>
+      <table class="dok-tabel">
+        <tr><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th><th>Total catatan</th><th>Persentase hadir</th></tr>
+        <tr style="text-align:center"><td>${k.HADIR}</td><td>${k.SAKIT}</td><td>${k.IZIN}</td><td>${k.ALPHA}</td><td>${k.total}</td><td><b>${k.persen}%</b></td></tr>
+      </table>
+      ${kelasBaris ? `
+      <table class="dok-tabel" style="margin-top:8px">
+        <tr><th>Kelas</th><th>Hadir/Catatan</th><th>%</th></tr>${kelasBaris}
+      </table>` : ""}
+    </div>
+    <div class="dok-hari"><div class="dok-hari-judul">C. PEMBELAJARAN &amp; PERKEMBANGAN</div>
+      <table class="dok-tabel">
+        <tr><th>Indikator</th><th>Jumlah</th></tr>
+        <tr><td>Observasi perkembangan (jurnal guru)</td><td>${(d.dimensi || []).reduce((a, x) => a + x.n, 0)}</td></tr>
+        <tr><td>Capaian BSB / BSH / MB / BB</td><td>${d.capaian.BSB} / ${d.capaian.BSH} / ${d.capaian.MB} / ${d.capaian.BB}</td></tr>
+        <tr><td>RPPH mingguan disusun</td><td>${d.rppm_bulan}</td></tr>
+        <tr><td>Karya anak terbit / menunggu</td><td>${d.karya.DISETUJUI} / ${d.karya.MENUNGGU}</td></tr>
+        <tr><td>Bintang penguatan dari guru</td><td>${d.bintang_bulan}</td></tr>
+        <tr><td>Prestasi &amp; sertifikat</td><td>${d.prestasi_bulan}</td></tr>
+      </table>
+      ${dimBaris ? `<table class="dok-tabel" style="margin-top:8px"><tr><th>Dimensi STPPA</th><th>Observasi</th></tr>${dimBaris}</table>` : ""}
+    </div>
+    <div class="dok-hari"><div class="dok-hari-judul">D. KEMITRAAN KELUARGA &amp; PPDB</div>
+      <table class="dok-tabel">
+        <tr><th>Indikator</th><th>Jumlah</th></tr>
+        <tr><td>Pesan dua arah guru ↔ keluarga</td><td>${d.pesan_bulan}</td></tr>
+        <tr><td>Pendaftar PPDB online (diterima)</td><td>${d.ppdb_bulan} (${d.ppdb_terima})</td></tr>
+        <tr><td>Pengumuman sekolah terbit</td><td>${d.pengumuman_bulan}</td></tr>
+      </table>
+    </div>
+    <div class="dok-hari"><div class="dok-hari-judul">E. TATA KELOLA &amp; RISIKO</div>
+      <table class="dok-tabel">
+        <tr><th>Indikator</th><th>Jumlah</th></tr>
+        <tr><td>Risiko terbuka (kritis)</td><td>${d.risiko_aktif} (${d.risiko_kritis})</td></tr>
+      </table>
+    </div>
+    <div class="dok-ttd">
+      <div><p class="dok-kecil">Disusun oleh</p><p class="dok-nama-ttd">${esc(d.penyusun)}</p><p class="dok-kecil">Kepala RA AL-MUNAWWAROH</p></div>
+      <div><p class="dok-kecil">Tasikmalaya</p><p class="dok-nama-ttd">${tanggal(d.tanggal)}</p></div>
+    </div>
+    <p class="dok-credit">Design by Digiman.id — PT Digital Bisnis Manajemen · Licensing by PT Top Konsultan Internasional · Hosting &amp; Domain by Juragan Website</p>
+  </div>`;
+}
+
+// ============================================================
 //                      GRAFIK SVG VANILLA
 // ============================================================
 function grafikGaris(data) {
@@ -2901,4 +3687,4 @@ renderDunia();
 pasangPendengarPublik();
 
 // matikan cache lama
-window.RA_APP = { versi: "1.3.0" };
+window.RA_APP = { versi: "1.4.0" };

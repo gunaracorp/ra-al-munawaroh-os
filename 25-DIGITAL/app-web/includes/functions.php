@@ -235,6 +235,71 @@ function tabel_ada(string $nama): bool
 }
 
 // =====================================================
+//        FASE 5 — PPDB ONLINE & PAPAN RISIKO
+// =====================================================
+
+/**
+ * Level risiko dari skor (kemungkinan × dampak) — Roadmap #53.
+ * 1-4 RENDAH, 5-9 SEDANG, 10-14 TINGGI, 15-25 KRITIS.
+ * @return array{kode:string,label:string,warna:string}
+ */
+function level_risiko(int $skor): array
+{
+    return match (true) {
+        $skor >= 15 => ['kode' => 'KRITIS',  'label' => 'Kritis',  'warna' => '#fb7185'],
+        $skor >= 10 => ['kode' => 'TINGGI',  'label' => 'Tinggi',  'warna' => '#fb923c'],
+        $skor >= 5  => ['kode' => 'SEDANG',  'label' => 'Sedang',  'warna' => '#fbbf24'],
+        default     => ['kode' => 'RENDAH', 'label' => 'Rendah',  'warna' => '#34d399'],
+    };
+}
+
+/** Kategori risiko baku (RAM-020 — risiko & kesinambungan). */
+const KATEGORI_RISIKO = [
+    'Kesehatan', 'Keamanan', 'Keuangan', 'SDM', 'Akademik', 'Reputasi', 'Sarana', 'Digital',
+];
+
+/** Status PPDB yang sah beserta label ramahnya. */
+const STATUS_PPDB = [
+    'MENUNGGU' => 'Menunggu verifikasi',
+    'PROSES'   => 'Sedang diproses',
+    'DITERIMA' => 'Diterima',
+    'DITOLAK'  => 'Tidak dapat diproses',
+];
+
+/**
+ * Nomor pendaftaran berikutnya: PPDB-<tahun>-<urutan 3 digit>.
+ * Urutan naik dari jumlah baris; benturan dicek dengan loop.
+ */
+function no_daftar_baru(PDO $pdo): string
+{
+    $tahun = (int)zona_wib()->format('Y');
+    $q = $pdo->prepare("SELECT COUNT(*) FROM ppdb WHERE no_daftar LIKE ?");
+    $awalan = 'PPDB-' . $tahun . '-%';
+    $q->execute([$awalan]);
+    $n = (int)$q->fetchColumn() + 1;
+    do {
+        $no = sprintf('PPDB-%d-%03d', $tahun, $n);
+        $qCek = $pdo->prepare('SELECT COUNT(*) FROM ppdb WHERE no_daftar = ?');
+        $qCek->execute([$no]);
+        $ada = (int)$qCek->fetchColumn() > 0;
+        $n++;
+    } while ($ada);
+    return $no;
+}
+
+/**
+ * Usia (tahun penuh) anak pada tanggal acuan — dipakai validasi PPDB.
+ */
+function usia_tahun(string $tanggalLahir, ?string $acuan = null): int
+{
+    $lahir = DateTimeImmutable::createFromFormat('Y-m-d', $tanggalLahir);
+    if (!$lahir) return -1;
+    $acuan = $acuan ? DateTimeImmutable::createFromFormat('Y-m-d', $acuan) : zona_wib();
+    if (!$acuan) return -1;
+    return (int)$lahir->diff($acuan)->format('%y');
+}
+
+// =====================================================
 //          FASE 3 — ZONA GURU PRODUKTIF
 // =====================================================
 

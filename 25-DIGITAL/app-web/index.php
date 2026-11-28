@@ -26,6 +26,7 @@ try {
         // Fase 4 — migrasi aditif untuk instalasi lama (tabel pesan + kode keluarga).
         try {
             pastikan_fase4();
+            pastikan_fase5();
         } catch (Throwable $e) {
             // dibiarkan diam — halaman tetap tampil
         }
@@ -408,7 +409,8 @@ $perluInstal = !$cobaMuat;
         <div class="kop-judul">
           <span class="senar">Bergabung</span>
           <h2>Pendaftaran &amp; Kunjungan</h2>
-          <p>Kami menampung kuota terbatas agar setiap anak benar-benar dikenali namanya.</p>
+          <p>Kami menampung kuota terbatas agar setiap anak benar-benar dikenali namanya —
+          daftar sekarang bisa dari rumah.</p>
         </div>
         <div class="grid-2">
           <div class="kaca spektrum">
@@ -417,10 +419,14 @@ $perluInstal = !$cobaMuat;
               Gelombang 1: <b style="color:var(--emerald)">1 Desember 2026</b> — kuota terbatas.
               Usia Kelompok A: 4 tahun per 1 Oktober 2027; Kelompok B: 5 tahun.
             </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+              <button class="tombol tombol-utama" id="btnPpdbDaftar">🚀 Daftar Online Sekarang</button>
+              <button class="tombol tombol-kaca" id="btnPpdbLacak">🔎 Lacak Status</button>
+            </div>
             <ul style="color:var(--redup);font-size:.88rem;line-height:2">
-              <li>✅ Fotokopi akta kelahiran</li>
-              <li>✅ Fotokopi Kartu Keluarga</li>
-              <li>✅ Pas foto 3×4 (2 lembar)</li>
+              <li>✅ Formulir online ±3 menit, tanpa antre ke kantor</li>
+              <li>✅ Nomor pendaftaran untuk melacak status kapan saja</li>
+              <li>✅ Fotokopi akta kelahiran &amp; Kartu Keluarga saat verifikasi</li>
               <li>✅ Anak hadir bersama wali untuk berkenalan</li>
             </ul>
           </div>

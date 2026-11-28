@@ -1,6 +1,6 @@
-<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.3.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
+<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.4.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
 
-# Aplikasi Web RA AL-MUNAWWAROH OS — v1.3.0
+# Aplikasi Web RA AL-MUNAWWAROH OS — v1.4.0
 
 Aplikasi PHP + MySQL murni (tanpa composer, tanpa build step) yang menjalankan
 situs publik dan supra-sistem internal RA AL-MUNAWWAROH:
@@ -10,7 +10,7 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
 > Domain resmi: **almunawwaroh.web.id** · Nama resmi lembaga: **RA ALMUNAWWAROH**
 > Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya, Jawa Barat.
 
-## Ringkasan fitur (v1.3.0 — Fase 1 + 2 + 3 + 4 Roadmap 99)
+## Ringkasan fitur (v1.4.0 — Fase 1 + 2 + 3 + 4 + 5 Roadmap 99)
 
 ### Zona Anak (ramah anak, tanpa sandi — pilih nama + avatar)
 - 🎮 4 permainan: Berhitung Ceria, Hijaiyah Match, Memori Cerdas, **Kuis Cerdas**
@@ -42,9 +42,21 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
 
 ### Zona Kepala Sekolah
 - 👑 Dashboard KPI real-time (murid, guru, hadir, bintang, karya, rapor terbit,
-  benang keluarga, materi).
+  benang keluarga, materi, PPDB, risiko).
 - 📈 Grafik SVG vanilla: tren kehadiran 10 hari, observasi per dimensi, sebaran kelas.
-- 👩‍🏫 **Manajemen Guru (Fase 4)**: data staf + rekap kontribusi 30 hari
+- 📝 **PPDB Online (Fase 5 — #41)**: formulir pendaftaran publik di landing
+  (nama anak, lahir, kelompok, wali, telepon, alamat) → nomor pendaftaran
+  PPDB-2026-00X → **lacak status mandiri**; Zona Kepala memverifikasi
+  (MENUNGGU → PROSES → DITERIMA/DITOLAK) dan pendaftar diterima
+  **otomatis menjadi murid** dengan kode keluarga.
+- 📊 **Laporan Bulanan Otomatis (Fase 5 — #52)**: satu klik menyusun statistik
+  bulan pilihan — kehadiran per hari & per kelas, observasi per dimensi & guru,
+  capaian BB/MB/BSH/BSB, karya, bintang, pesan keluarga, PPDB, risiko —
+  lengkap dengan narasi otomatis dan **dokumen cetak berkop**.
+- ⚠ **Papan Risiko (Fase 5 — #53)**: register risiko RAM-020 — matriks panas
+  5×5 (kemungkinan × dampak), level RENDAH/SEDANG/TINGGI/KRITIS, pemilik &
+  tenggat (penanda lewat), status AKTIF/DIMITIGASI/TERTUTUP, cetak register resmi.
+- 👩‍🏫 **Manajemen Guru (Fase 4 — #51)**: data staf + rekap kontribusi 30 hari
   (observasi, presensi, RPPH, pesan keluarga) per staf.
 - 🗺 **Pelacak Roadmap 99** (9 fase, filter, pencarian, tandai selesai).
 - 🎨 Persetujuan cepat karya menunggu di beranda.
@@ -75,8 +87,8 @@ app-web/
 ├── PANDUAN-INSTALASI-CPANEL.txt  # Panduan bahasa Indonesia untuk pemula
 ├── includes/
 │   ├── db.php                 # PDO dual-driver (MySQL / SQLite demo)
-│   ├── schema.php             # 17 tabel + indeks + migrasi otomatis Fase 4 (MySQL & SQLite)
-│   ├── seed.php               # Data awal: guru, siswa, 99 roadmap, materi, doa, karya, RPPH, rapor, pesan
+│   ├── schema.php             # 19 tabel + indeks + migrasi otomatis Fase 4 & 5 (MySQL & SQLite)
+│   ├── seed.php               # Data awal: guru, siswa, 99 roadmap, materi, doa, karya, RPPH, rapor, pesan, PPDB, risiko
 │   └── functions.php          # Helper, level bintang, capaian STPPA, semester, laporan
 └── assets/
     ├── css/omnibrand.css      # Sistem desain omnibrand (spektrum penuh, ringan)
@@ -99,8 +111,9 @@ app-web/
 4. Zona Keluarga (demo): pilih **Aisyah Putri** + kode `MUNA26`, atau
    **Maryam Azka** + kode `AZKA63`.
 
-> **Upgrade dari v1.2.0?** Cukup timpa file — migrasi skema (tabel `pesan` +
-> kolom `kode_keluarga`) berjalan otomatis saat situs dibuka, data lama aman.
+> **Upgrade dari v1.2.0/v1.3.0?** Cukup timpa file — migrasi skema (tabel `pesan` +
+> kolom `kode_keluarga` + tabel `ppdb` & `risiko`) berjalan otomatis saat situs
+> dibuka, data lama aman.
 
 Panduan lengkap bahasa Indonesia: `PANDUAN-INSTALASI-CPANEL.txt`.
 

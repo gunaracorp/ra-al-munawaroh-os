@@ -504,9 +504,60 @@ function seed_semua(PDO $pdo, string $mulai, int $kadensi): void
         $qPs->execute([uid(), $p[0], $p[1], $p[2], $p[3], $p[4], $p[5]]);
     }
 
+    // ---------- PPDB ONLINE CONTOH (Fase 5 — Roadmap #41) ----------
+    // Nomor mengikuti konvensi no_daftar_baru(): PPDB-<tahun berjalan>-<urutan>.
+    // Pendaftar publik berikutnya otomatis lanjut ke -004.
+    $tahunPPDB = (int)zona_wib()->format('Y');
+    $qPpdb = $pdo->prepare('INSERT INTO ppdb (id, no_daftar, nama_anak, jenis_kelamin, tanggal_lahir, kelompok, nama_wali, hubungan, telepon, alamat, catatan, gelombang, status, catatan_verifikasi, verifikator, dibuat_pada) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+    $ppdbSeed = [
+        // menunggu — baru masuk, belum diverifikasi
+        ['PPDB-' . $tahunPPDB . '-001', 'Faiz Abdurrahman', 'L', ($tahunPPDB - 4) . '-05-12', 'A', 'Bpk. Sofyan Abdurrahman', 'Ayah', '082223311401', 'Kp. Gunung Guntur RT 03 RW 05, Desa Padasuka, Kec. Sukarame, Tasikmalaya', 'Ananda sudah bisa baca huruf hijaiyah dan sangat menyukai balok. Mohon info jadwal berkenalan.', 1, 'MENUNGGU', '', '', tambah_hari(hari_ini(), -3) . ' 09:12:00'],
+        // proses — dokumen lengkap, menunggu jadwal tes berkenalan
+        ['PPDB-' . $tahunPPDB . '-002', 'Naila Syakira Putri', 'P', ($tahunPPDB - 5) . '-02-27', 'B', 'Ibu Dewi Masitoh', 'Ibu', '085788221109', 'Kp. Cibeureum RT 02, Desa Padasuka, Kec. Sukarame, Tasikmalaya', 'Kakaknya alumni RA AL-MUNAWWAROH. Berkas akta & KK sudah diserahkan ke kantor.', 1, 'PROSES', 'Berkas lengkap; tinggal jadwal berkenalan bersama wali (Sabtu pekan ini).', 'Hj. Euis Komariah, S.Pd.AUD', tambah_hari(hari_ini(), -6) . ' 14:40:00'],
+        // diterima — sudah menjadi murid (siswa_id dikosongkan agar contoh tampil sederhana)
+        ['PPDB-' . $tahunPPDB . '-003', 'Rizky Maulana', 'L', ($tahunPPDB - 4) . '-09-03', 'A', 'Bpk. Endang Suryana', 'Ayah', '081322445907', 'Kp. Gunung Guntur RT 05 RW 02, Desa Padasuka, Kec. Sukarame, Tasikmalaya', 'Pindahan dari TK lain karena pindah rumah.', 1, 'DITERIMA', 'Diterima pada Gelombang 1 — kuota Kelompok A masih tersedia. Selamat bergabung!', 'Hj. Euis Komariah, S.Pd.AUD', tambah_hari(hari_ini(), -9) . ' 10:05:00'],
+    ];
+    foreach ($ppdbSeed as $p) {
+        $qPpdb->execute([uid(), $p[0], $p[1], $p[2], $p[3], $p[4], $p[5], $p[6], $p[7], $p[8], $p[9], $p[10], $p[11], $p[12], $p[13], $p[14]]);
+    }
+
+    // ---------- PAPAN RISIKO CONTOH (Fase 5 — Roadmap #53) ----------
+    // [kode, kategori, judul, deskripsi, kemungkinan, dampak, mitigasi, pemilik, tenggat, status]
+    $qRsk = $pdo->prepare('INSERT INTO risiko (id, kode, kategori, judul, deskripsi, kemungkinan, dampak, skor, mitigasi, pemilik, tenggat, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
+    $risikoSeed = [
+        ['R-01', 'Kesehatan', 'Penularan infeksi saluran pernapasan di kelas',
+            'Anak usia dini bermain berdekatan; wabah ISPA/flu dapat menyebar cepat lintas kelompok dan memaksa penutupan sementara.',
+            3, 5, 15,
+            'Pembiasaan cuci tangan 6 langkah sebelum makan, pemeriksaan suhu pagi, isolasi ruang istirahat bagi anak demam, koordinasi Puskesmas Sukarame untuk vaksinasi musiman.',
+            'Hj. Euis Komariah, S.Pd.AUD', tambah_hari(hari_ini(), 60), 'AKTIF'],
+        ['R-02', 'Digital', 'Kebocoran data anak & keluarga dari basis data',
+            'Data pribadi murid (nama, wali, kode keluarga, catatan perkembangan) berisiko bocor bila sandi staf lemah atau berkas data terunggah ke lokasi publik.',
+            2, 5, 10,
+            'Kebijakan sandi minimal 8 karakter + pergantian tiap semester, sesi hanya satu peran, backup mingguan disimpan di folder non-publik, dan penghapusan data alumni sesuai kebijakan retensi.',
+            'Hj. Euis Komariah, S.Pd.AUD', tambah_hari(hari_ini(), 45), 'AKTIF'],
+        ['R-03', 'Keuangan', 'Keterlambatan SPP keluarga menekan arus kas operasional',
+            'Pendapatan utama lembaga berasal dari SPP; keterlambatan masif setelah libur panjang dapat mengganggu pembayaran honor guru.',
+            3, 3, 9,
+            'Skema cicilan dua termin per bulan, pengingat lunak via Pesan Dua Arah menjelang tanggal 25, dan dana cadangan satu bulan operasional di rekening lembaga.',
+            'Hj. Euis Komariah, S.Pd.AUD', tambah_hari(hari_ini(), -5), 'AKTIF'],
+        ['R-04', 'SDM', 'Guru kunci mengundurkan di tengah tahun ajaran',
+            'Setiap kelas hanya memiliki satu guru kelas; kepergian mendadak menyulitkan kontinuitas pembelajaran dan kelekatan anak.',
+            2, 4, 8,
+            'Pembentukan kaderisasi: satu guru pendamping per kelas, pendokumentasian RPPH & jurnal di sistem agar guru baru cepat melanjutkan, dan jejaring alumni PG-PAUD Tasikmalaya.',
+            'Hj. Euis Komariah, S.Pd.AUD', tambah_hari(hari_ini(), 30), 'DIMITIGASI'],
+        ['R-05', 'Sarana', 'Atap aula bermain bocor saat musim hujan',
+            'Sebagian plafon aula kegiatan menunjukkan rembesan; kegiatan besar terganggu bila hujan panjang.',
+            3, 2, 6,
+            'Pemeriksaan atap rutin tiap awal musim hujan, alih daya perbaikan bertahap, dan relokasi kegiatan ke ruang kelas saat cuaca buruk.',
+            'Bpk. Ujang Solihin (Sarpras)', tambah_hari(hari_ini(), 14), 'AKTIF'],
+    ];
+    foreach ($risikoSeed as $r) {
+        $qRsk->execute([uid(), $r[0], $r[1], $r[2], $r[3], $r[4], $r[5], $r[6], $r[7], $r[8], $r[9], $r[10]]);
+    }
+
     // ---------- PENGATURAN ----------
     $qP = $pdo->prepare('INSERT INTO pengaturan (kunci, nilai) VALUES (?,?)');
-    $qP->execute(['versi', '1.3.0']);
+    $qP->execute(['versi', '1.4.0']);
     $qP->execute(['terpasang', hari_ini()]);
     $qP->execute(['roadmap_mulai', $mulai]);
     $qP->execute(['roadmap_kadensi', (string)$kadensi]);

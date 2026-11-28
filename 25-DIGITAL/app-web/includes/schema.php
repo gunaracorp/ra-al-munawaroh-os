@@ -221,7 +221,120 @@ function skema_tabel(): array
             {$w('dibuat_pada')}
         )
         ; CREATE INDEX idx_pesan_siswa ON pesan (siswa_id, dibuat_pada)",
+
+        // Fase 5 — Roadmap #41 "PPDB Online v1": pendaftaran peserta didik
+        // baru dari halaman publik. no_daftar menjadi rahasia kecil pemohon
+        // untuk melacak status tanpa perlu akun.
+        'ppdb' => "CREATE TABLE ppdb (
+            id VARCHAR(32) PRIMARY KEY,
+            no_daftar VARCHAR(20) NOT NULL UNIQUE,
+            nama_anak VARCHAR(100) NOT NULL,
+            jenis_kelamin VARCHAR(1) NOT NULL,
+            tanggal_lahir DATE NOT NULL,
+            kelompok VARCHAR(1) NOT NULL,
+            nama_wali VARCHAR(100) NOT NULL,
+            hubungan VARCHAR(30) DEFAULT 'Wali',
+            telepon VARCHAR(20) NOT NULL,
+            alamat TEXT NOT NULL,
+            catatan TEXT DEFAULT '',
+            gelombang INTEGER DEFAULT 1,
+            status VARCHAR(12) DEFAULT 'MENUNGGU',
+            catatan_verifikasi TEXT DEFAULT '',
+            verifikator VARCHAR(100) DEFAULT '',
+            siswa_id VARCHAR(32) DEFAULT '',
+            {$w('dibuat_pada')}
+        )
+        ; CREATE INDEX idx_ppdb_status ON ppdb (status, dibuat_pada)",
+
+        // Fase 5 — Roadmap #53 "Papan Risiko": register risiko lembaga.
+        // skor = kemungkinan (1-5) x dampak (1-5); 1-4 rendah, 5-9 sedang,
+        // 10-14 tinggi, 15-25 kritis (lihat level_risiko() di functions).
+        'risiko' => "CREATE TABLE risiko (
+            id VARCHAR(32) PRIMARY KEY,
+            kode VARCHAR(10) NOT NULL,
+            kategori VARCHAR(30) NOT NULL,
+            judul VARCHAR(150) NOT NULL,
+            deskripsi TEXT NOT NULL,
+            kemungkinan INTEGER NOT NULL,
+            dampak INTEGER NOT NULL,
+            skor INTEGER NOT NULL,
+            mitigasi TEXT NOT NULL,
+            pemilik VARCHAR(100) NOT NULL,
+            tenggat DATE NOT NULL,
+            status VARCHAR(12) DEFAULT 'AKTIF',
+            {$w('dibuat_pada')}
+        )
+        ; CREATE INDEX idx_risiko_status ON risiko (status, skor)",
     ];
+}
+
+/**
+ * Fase 5 — migrasi tambahan yang aman untuk instalasi lama (v1.3.0).
+ * Aditif & idempoten: tabel `ppdb` dan `risiko` dibuat bila belum ada.
+ * Data lama tidak pernah diubah/dihapus. Dipanggil dari api.php &
+ * index.php — sekali per proses.
+ */
+function pastikan_fase5(): void
+{
+    static $sudah = false;
+    if ($sudah) return;
+    $sudah = true;
+
+    $pdo = db();
+
+    if (!tabel_ada('siswa')) {
+        return; // belum terpasang sama sekali — install.php yang mengurus
+    }
+
+    if (!tabel_ada('ppdb')) {
+        $pdo->exec("CREATE TABLE ppdb (
+            id VARCHAR(32) PRIMARY KEY,
+            no_daftar VARCHAR(20) NOT NULL UNIQUE,
+            nama_anak VARCHAR(100) NOT NULL,
+            jenis_kelamin VARCHAR(1) NOT NULL,
+            tanggal_lahir DATE NOT NULL,
+            kelompok VARCHAR(1) NOT NULL,
+            nama_wali VARCHAR(100) NOT NULL,
+            hubungan VARCHAR(30) DEFAULT 'Wali',
+            telepon VARCHAR(20) NOT NULL,
+            alamat TEXT NOT NULL,
+            catatan TEXT DEFAULT '',
+            gelombang INTEGER DEFAULT 1,
+            status VARCHAR(12) DEFAULT 'MENUNGGU',
+            catatan_verifikasi TEXT DEFAULT '',
+            verifikator VARCHAR(100) DEFAULT '',
+            siswa_id VARCHAR(32) DEFAULT '',
+            " . tanda_waktu('dibuat_pada') . "
+        )");
+        try {
+            $pdo->exec('CREATE INDEX idx_ppdb_status ON ppdb (status, dibuat_pada)');
+        } catch (Throwable $e) {
+            // indeks duplikat/tidak didukung — bukan masalah
+        }
+    }
+
+    if (!tabel_ada('risiko')) {
+        $pdo->exec("CREATE TABLE risiko (
+            id VARCHAR(32) PRIMARY KEY,
+            kode VARCHAR(10) NOT NULL,
+            kategori VARCHAR(30) NOT NULL,
+            judul VARCHAR(150) NOT NULL,
+            deskripsi TEXT NOT NULL,
+            kemungkinan INTEGER NOT NULL,
+            dampak INTEGER NOT NULL,
+            skor INTEGER NOT NULL,
+            mitigasi TEXT NOT NULL,
+            pemilik VARCHAR(100) NOT NULL,
+            tenggat DATE NOT NULL,
+            status VARCHAR(12) DEFAULT 'AKTIF',
+            " . tanda_waktu('dibuat_pada') . "
+        )");
+        try {
+            $pdo->exec('CREATE INDEX idx_risiko_status ON risiko (status, skor)');
+        } catch (Throwable $e) {
+            // indeks duplikat/tidak didukung — bukan masalah
+        }
+    }
 }
 
 /**

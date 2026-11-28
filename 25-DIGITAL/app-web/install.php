@@ -71,7 +71,7 @@ if (!$sudah_terpasang && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // 3. Isi data awal
         seed_semua($pdo, $ROADMAP_MULAI, $ROADMAP_KADENSI_HARI);
-        $langkah_selesai[] = 'Data awal lengkap dimasukkan (guru, siswa, karya contoh, 99 roadmap, materi, doa, 10 sistem dunia)';
+        $langkah_selesai[] = 'Data awal lengkap dimasukkan (guru, siswa, karya contoh, 99 roadmap, materi, doa, 10 sistem dunia, PPDB & risiko contoh)';
 
         $sukses_pesan = 'INSTALASI BERHASIL';
     } catch (Throwable $e) {
@@ -118,7 +118,7 @@ if (!$sudah_terpasang && $_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="kartu">
   <div class="logo">🕌✨</div>
   <h1>Instalasi <span>RA AL-MUNAWWAROH OS</span></h1>
-  <p class="sub">Wizard pemasangan supra-sistem pendidikan — v1.3.0 · PHP <?= PHP_VERSION ?></p>
+  <p class="sub">Wizard pemasangan supra-sistem pendidikan — v1.4.0 · PHP <?= PHP_VERSION ?></p>
 
   <?php if ($error): ?>
     <div class="baris err"><b>✕ Gagal:</b> <?= htmlspecialchars($error) ?></div>
@@ -153,7 +153,7 @@ if (!$sudah_terpasang && $_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="baris"><b>1.</b> Mode database aktif: <b><?= strtoupper($DB_DRIVER) ?></b></div>
     <?php if ($DB_DRIVER === 'mysql'): ?>
       <div class="baris"><b>2.</b> Database tujuan: <b><?= htmlspecialchars($DB_NAME) ?></b></div>
-      <div class="baris"><b>3.</b> Klik tombol di bawah — 17 tabel + data awal akan dibuat otomatis.</div>
+      <div class="baris"><b>3.</b> Klik tombol di bawah — 19 tabel + data awal akan dibuat otomatis.</div>
     <?php else: ?>
       <div class="baris"><b>2.</b> File SQLite: <b>data/demo.sqlite</b> (mode uji coba instan)</div>
       <div class="baris"><b>3.</b> Klik tombol di bawah untuk memasang.</div>

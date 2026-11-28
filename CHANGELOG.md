@@ -4,6 +4,57 @@ Format: versi aplikasi web di `25-DIGITAL/app-web/`.
 Roadmap 99 langkah tetap menjadi sumber kebenaran penjadwalan penyempurnaan
 (1 langkah setiap 2 hari, dimulai 28 November 2026).
 
+## [1.4.0] — 28 November 2026 (Fase 5: Kendali Kepala Sekolah)
+
+### Ditambahkan
+- **PPDB Online** (Roadmap #41): formulir pendaftaran peserta didik baru langsung
+  dari situs publik — seksi Pendaftaran kini ber-tombol "Daftar Online" &
+  "Lacak Status". Tabel `ppdb` (no_daftar unik PPDB-2026-00X, profil anak +
+  wali, gelombang, status, catatan verifikasi, siswa_id). Validasi ketat
+  (usia 3–7 tahun, telepon 9–15 digit, alamat >=10 karakter), honeypot
+  anti-bot, batas 3 pendaftaran & 10 pelacakan per sesi.
+- **Lacak status mandiri** (publik): pemohon melacak lewat nomor pendaftaran —
+  lini masa Tercatat → Diproses → Hasil, catatan verifikasi sekolah, dan
+  penanda "sudah menjadi murid". Tanpa akun: nomor pendaftaran = kunci.
+- **Verifikasi PPDB di Zona Kepala**: tab baru 📝 PPDB — KPI
+  (total/menunggu/diproses/diterima/calon A/B), filter status, kartu
+  pendaftar lengkap, alur MENUNGGU → PROSES → DITERIMA/DITOLAK dengan
+  catatan verifikasi. **"Diterima" otomatis menciptakan murid aktif** di
+  kelas Anggur/Melon lengkap dengan kode keluarga 6 karakter unik (murid
+  dengan nama+wali sama dipakai ulang, tanpa duplikasi).
+- **Papan Risiko** (Roadmap #53): tabel `risiko` — kode R-01…, kategori
+  RAM-020, skor = kemungkinan x dampak (level RENDAH/SEDANG/TINGGI/KRITIS),
+  mitigasi, pemilik, tenggat dengan penanda LEWAT, status
+  AKTIF/DIMITIGASI/TERTUTUP. Tab baru ⚠ Risiko: KPI, **matriks panas 5×5**
+  hitung per sel, sebaran kategori, register lengkap
+  (tambah/ubah/tutup/hapus), dan **cetak register risiko resmi** berkop.
+- **Laporan Bulanan Otomatis** (Roadmap #52): endpoint menyusun seluruh
+  statistik bulan pilihan (YYYY-MM) dari data hidup — kehadiran per hari &
+  per kelas, observasi per dimensi STPPA & per guru, sebaran capaian
+  BB/MB/BSH/BSB, karya, bintang, prestasi, RPPH, pesan keluarga, PPDB,
+  pengumuman, risiko — plus **narasi ringkasan otomatis** dari angka.
+  Tab baru 📊 Bulanan: pemilih bulan, KPI, grafik tren/batang, kontribusi
+  guru, dan **dokumen cetak laporan bulanan resmi** (bagian A–E + TTD).
+- 9 endpoint API baru: `daftar_ppdb`, `lacak_ppdb` (publik), `data_ppdb`,
+  `putuskan_ppdb`, `data_risiko`, `simpan_risiko`, `status_risiko`,
+  `hapus_risiko`, `laporan_bulanan` (kepala). Total endpoint: 45.
+- Zona Kepala beranda: KPI PPDB (total/menunggu/diterima) & risiko
+  (aktif/kritis/lewat tenggat) + kartu peringatan menuju tab terkait.
+- Helper baru: `level_risiko()`, `no_daftar_baru()`, `usia_tahun()`,
+  konstanta `KATEGORI_RISIKO` & `STATUS_PPDB`.
+- Seed: 3 pendaftar PPDB contoh (Faiz menunggu, Naila diproses, Rizky
+  diterima) + 5 risiko contoh lintas kategori (ISPA kritis, kebocoran
+  data, arus kas SPP lewat tenggat, kaderisasi guru dimitigasi, atap aula).
+
+### Pemeliharaan
+- **Migrasi otomatis** `pastikan_fase5()`: instalasi lama v1.3.0 naik kelas
+  tanpa sentuhan manual — tabel `ppdb` & `risiko` dibuat bila belum ada
+  (aditif & idempoten, data lama tak tersentuh). Berjalan dari `index.php`
+  dan `api.php` sekali per proses PHP.
+- `install.php`: versi 1.4.0, 19 tabel; README & panduan instalasi disinkron.
+- Perbaikan dokumen: rujukan roadmap "Manajemen Guru" diluruskan ke #51
+  (semula tertulis #49 pada CHANGELOG 1.3.0).
+
 ## [1.3.0] — 28 November 2026 (Fase 4: Zona Keluarga Terhubung)
 
 ### Ditambahkan
@@ -31,7 +82,7 @@ Roadmap 99 langkah tetap menjadi sumber kebenaran penjadwalan penyempurnaan
   **sudah TERBIT saja** — capaian 6 dimensi STPPA + narasi, kehadiran,
   bintang, karya, catatan guru untuk keluarga, dan **cetak rapor resmi**
   berkop sekolah.
-- **Manajemen Guru** (Roadmap #49, Zona Kepala Sekolah): tab baru 👩‍🏫 Guru —
+- **Manajemen Guru** (Roadmap #51, Zona Kepala Sekolah): tab baru 👩‍🏫 Guru —
   daftar staf + rekap kontribusi 30 hari terakhir (observasi, presensi,
   RPPH, pesan keluarga) per staf.
 - 5 endpoint API baru: `login_keluarga`, `data_keluarga`, `kirim_pesan`,
