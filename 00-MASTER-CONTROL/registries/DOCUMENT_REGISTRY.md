@@ -171,7 +171,7 @@ The execution checklist is tracked in [Issue #2 — archive primary curriculum s
 | RAM-007 | `07-TEACHER/RAM-007_TEACHER_OS.md` | DRAFT v0.1.0 | Validate staffing roles, SOPs, training and workload with school leadership and teachers |
 | RAM-008 | `08-FAMILY/RAM-008_PARENT_FAMILY_OS.md` | DRAFT v0.1.0 | Review communications, complaint and emergency pathways with family representatives |
 | RAM-009 | `09-CHILD-DEVELOPMENT/RAM-009_CHILD_DEVELOPMENT_WELLBEING_OS.md` | DRAFT v0.1.0 | Review with PAUD/RA and safeguarding/health roles; not a diagnostic instrument |
-| RAM-017 | `17-SAFEGUARDING/RAM-017_SAFEGUARDING_CHILD_PROTECTION_ETHICS_OS.md` | DRAFT — HIGH-PRIORITY REVIEW REQUIRED | Validate current Indonesian requirements, designate responsible people, create and test operational SOPs |
+| RAM-017 | `17-SAFEGUARDING-CHILD-PROTECTION-ETHICS/RAM-017_SAFEGUARDING_CHILD_PROTECTION_ETHICS_OS.md` | DRAFT — HIGH-PRIORITY REVIEW REQUIRED | Validate current Indonesian requirements, designate responsible people, create and test operational SOPs |
 | RAM-DIG-PRD-001 | `25-DIGITAL/RA-AL-MUNAWAROH-DIGITAL-PLATFORM-PRD.md` | DRAFT v0.1.0 | Product requirements only; choose stack after repo audit, privacy/security review and owner decisions |
 
 
