@@ -1,0 +1,126 @@
+# Source-text transcription — Brand Standards v0.1
+
+> Search-friendly text extraction from the original 2-page PDF deliverable. Page layout is not preserved. The original PDF binary is catalogued separately as not transferred in this commit.
+
+<PARSED TEXT FOR PAGE: 1 / 2>
+                                RA AL-MUNAWWAROH
+                                       ISLAMIC & UNIVERSAL EARLY CHILDHOOD EDUCATION
+
+
+
+
+                                      BRAND STANDARDS | VERSI KERJA 0.1 | 7 DESEMBER 2026
+
+
+
+ 01. Identitas dan prinsip utama
+ Nama visual yang diminta: RA AL-MUNAWWAROH (M-U-N-A-W-W-A-R-O-H; dua huruf W berurutan). Gunakan ejaan ini secara konsisten
+ pada materi visual setelah disahkan cocok dengan nama resmi pada akta yayasan dan dokumen pendidikan.
+ Janji visual: identitas pendidikan Islam usia dini yang hangat, terpercaya, berwawasan universal, dan berorientasi pada perkembangan anak
+ yang utuh. Anak dimuliakan; rasa aman, kasih sayang, adab, rasa ingin tahu, dan pertumbuhan menjadi pusat pengalaman belajar.
+
+ 02. Makna simbol
+
+  Lengkung / mihrab                                                     Bintang cahaya
+  Ruang aman, arah, perlindungan, dan akar nilai Islam.                 Nur, ilmu, petunjuk, harapan, dan masa depan.
+
+
+
+
+  Tunas dua daun                                                        Buku terbuka
+  Pertumbuhan alami, potensi, kehidupan, dan kepedulian.                Belajar, literasi, pengetahuan, dan keterbukaan pada dunia.
+
+
+
+
+ 03. Palet warna inti
+                          Emerald Green
+                          #07594F
+                          Utama: nama dan simbol
+
+                          Champagne Gold
+                          #D4B16A
+                          Aksen: cahaya dan garis
+
+                          Sage Green
+                          #91B5A6
+                          Sekunder: bidang pendukung
+
+                          Ivory Cream
+                          #F7F3E9
+                          Latar: ruang dan kehangatan
+
+
+ 04. Tipografi
+ Wordmark logo: perlakukan sebagai artwork tetap; jangan mengetik ulang atau mengganti font-nya. Judul dan heading: gunakan serif elegan
+ seperti EB Garamond atau Playfair Display. Isi, navigasi, formulir, dan UI: gunakan sans-serif yang bersih seperti Inter atau Montserrat.
+ Prioritaskan keterbacaan pada layar kecil.
+
+
+
+
+RA AL-MUNAWWAROH | BRAND STANDARDS v0.1 | WORKING MASTER                                                                                     1
+<PARSED TEXT FOR PAGE: 2 / 2>
+                                 PANDUAN PENGGUNAAN
+                                   Aturan dasar agar logo tetap konsisten dari sekolah hingga ekosistem digital.
+
+
+
+ 05. Versi logo dan ruang aman
+ Logo utama: gunakan komposisi horizontal berwarna pada latar Ivory atau putih. Logo mark: gunakan simbol saja untuk favicon, avatar,
+ aplikasi, bordir kecil, dan penanda ruang. Monokrom: gunakan satu warna Emerald untuk dokumen satu warna; versi putih hanya di atas
+ bidang gelap dengan kontras cukup.
+ Ruang aman: sisakan ruang kosong sekurang-kurangnya setinggi bintang di sekeliling keseluruhan logo. Jangan menempatkan teks, foto,
+ garis, atau tepi bidang di dalam ruang ini. Ukuran kerja awal: logo horizontal minimal 35 mm pada cetak dan 220 px pada layar; untuk ukuran
+ lebih kecil, gunakan logo mark. Uji hasil bordir dan cetak sebelum produksi massal.
+
+ 06. Jangan lakukan
+  Jangan meregangkan atau memampatkan.                                              Jangan mengubah warna inti tanpa versi resmi.
+
+                                                                                    Jangan menambahkan bayangan, bevel, outline, atau efek
+  Jangan memutar, membalik, atau mengubah susunan elemen.
+                                                                                    dekoratif.
+
+  Jangan meletakkan di atas foto yang ramai atau kontras rendah.                    Jangan mengetik ulang nama memakai font pengganti.
+
+
+
+ 07. Penerapan lintas kanal
+  Digital                                                                           Lingkungan sekolah
+  Website, dashboard, PPDB, aplikasi, media sosial, email, dan                      Papan nama, wayfinding, ruang kelas, seragam, apron, tas, botol,
+  favicon. Gunakan PNG master untuk sementara; siapkan master                       dan materi acara. Uji warna material dan bordir sebelum produksi.
+  vektor SVG/PDF sebelum produksi skala besar. Jaga kontras dan
+  ukuran pada mobile.
+
+
+
+
+  Dokumen resmi                                                                     Komunikasi belajar
+  Kop surat, rapor, sertifikat, kebijakan, SOP, proposal, presentasi,               Buku aktivitas, kartu belajar, lembar observasi, portofolio,
+  dan dokumen keluarga. Letakkan secara konsisten di header atau                    pengumuman, serta materi orang tua. Logo tidak boleh
+  footer.                                                                           mengganggu informasi anak.
+
+
+
+
+ 08. Tata kelola dan pengesahan
+ Tetapkan satu folder master berisi: logo utama, logo transparan, logo mark, favicon/app icon, palet warna, font, template dokumen, dan
+ panduan ini. Tunjuk satu penanggung jawab identitas merek; semua vendor harus menerima file master yang sama. Gunakan penamaan versi,
+ catat setiap perubahan, dan jangan membuat variasi logo baru tanpa persetujuan tertulis.
+ Catatan ejaan: brief pemilik meminta dua W: AL-MUNAWWAROH. Namun README repositori publik yang ditinjau masih menulis “RA
+ AL-MUNAWAROH” (satu W). Nama lengkap yayasan tidak ditemukan di README yang diperiksa. Sebelum penerapan final, cocokkan
+ dengan akta pendirian, AHU, izin operasional, dan dokumen resmi lembaga; setelah itu sinkronkan repo, domain, aplikasi, dokumen, serta
+ materi cetak.
+ Catatan perlindungan hukum: logo tidak “dipatenkan” melalui permohonan paten. Perlindungan identitas komersial yang relevan adalah
+ pendaftaran merek di DJKI; hak cipta atas karya visual merupakan ranah yang berbeda. Lakukan penelusuran merek terdahulu dan pastikan
+ pemohon adalah pihak yang berhak (yayasan atau badan yang tepat) sebelum mengajukan. DJKI mencantumkan persyaratan dan alur pada
+ situs resminya. Proses, kelas, dokumen, dan tarif perlu diperiksa ulang saat pengajuan.
+ Rujukan resmi: https://www.dgip.go.id/menu-utama/merek/syarat-prosedur | FAQ merek:
+ https://www.dgip.go.id/faq/daftar-faq/merek/Merek%20-%20Permohonan
+ Status dokumen: standar kerja awal, belum merupakan pengesahan pengurus yayasan, pemeriksaan merek, sertifikat merek, atau file master vektor final. Versi v1.0
+ ditetapkan setelah ejaan legal dan pemilik hak dikonfirmasi.
+
+
+
+
+RA AL-MUNAWWAROH | BRAND STANDARDS v0.1 | WORKING MASTER                                                                                                           2

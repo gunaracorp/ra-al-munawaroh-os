@@ -1,0 +1,962 @@
+# Source-text transcription — Master Philosophy v0.2
+
+> Search-friendly text extraction from the original 16-page DOCX deliverable. Page breaks and some layout/table formatting are not preserved. The original DOCX/PDF binary files are catalogued separately as not transferred in this commit.
+
+<PARSED TEXT FOR PAGE: 1 / 16>
+RA AL-MUNAWWAROH | BRAND PHILOSOPHY & GOVERNANCE
+
+
+
+
+                 MASTER PHILOSOPHY
+                       & IDENTITY ARCHITECTURE
+
+       BERAKAR PADA IMAN • BERTUMBUH DALAM ILMU • BERBUAH DALAM AKHLAK
+
+
+
+                      Kajian nama Arab, nilai Qur’an dan hadis, semantik logo,
+                         kerangka 7 cakrawala nilai × 7 lapisan penerapan,
+                               dan tata kelola identitas lintas kanal.
+
+
+
+
+                               DRAFT STRATEGIS v0.2 | 7 DESEMBER 2026
+              Dokumen kajian dan rekomendasi; bukan fatwa, tafsir baru, atau pengesahan legal merek.
+
+
+
+
+                                                                    RA AL-MUNAWWAROH | MASTER PHILOSOPHY • 1
+<PARSED TEXT FOR PAGE: 2 / 16>
+RA AL-MUNAWWAROH | BRAND PHILOSOPHY & GOVERNANCE
+
+
+
+Ringkasan eksekutif
+RA Al-Munawwaroh perlu memiliki identitas yang mengikat tiga hal tanpa saling meniadakan: kedalaman nilai
+Islam, mutu pendidikan anak usia dini, dan keterbukaan pada pengetahuan universal. Keunggulan merek tidak
+terletak pada banyaknya simbol, melainkan pada konsistensi antara nama, perilaku pendidik, pengalaman anak,
+sistem sekolah, dan komunikasi kepada keluarga.
+
+
+    Tesis identitas
+    RA Al-Munawwaroh adalah taman pendidikan anak usia dini yang berusaha menjadi lingkungan aman,
+    penuh rahmah, dan kaya pengalaman belajar; tempat anak dihormati martabatnya, dirawat
+    pertumbuhannya, serta diperkenalkan pada iman, adab, ilmu, kreativitas, dan tanggung jawab sosial.
+
+
+Rumusan ini adalah positioning yang diusulkan untuk diuji terhadap visi-misi, kurikulum, kebijakan perlindungan
+anak, dan isi repository. Ia bukan kutipan atau deskripsi resmi yang sudah terverifikasi dari repository.
+
+Keputusan strategis utama
+    Makna nama Munawwaroh diposisikan sebagai “yang diterangi”, bukan klaim bahwa institusi adalah sumber
+     hidayah atau cahaya ilahi.
+    Simbol utama dibaca sebagai ruang perlindungan, pertumbuhan, pembelajaran, dan harapan; tidak setiap
+     elemen dipaksakan menjadi simbol literal ayat atau hadis.
+    “Tujuh langit dan tujuh bumi” menjadi inspirasi reflektif untuk kerangka 7 cakrawala nilai × 7 lapisan
+     penerapan, bukan tafsir atau pemetaan kosmologi Qur’ani.
+    Nama Latin master mengikuti arahan pemilik: RA AL-MUNAWWAROH (dua W). Ejaan legal final harus
+     dicocokkan dengan akta dan dokumen yayasan.
+    Brand manual harus mengatur aset, warna, tipografi, aksesibilitas, penggunaan, dan tata kelola; bukan sekadar
+     kumpulan mockup.
+
+Status audit repository
+Tautan yang menjadi objek kajian: https://github.com/gunaracorp/ra-al-munawaroh-os. Pada sesi penyusunan ini,
+koneksi GitHub tampak terhubung, tetapi konten direktori, kode, histori commit, branch, konfigurasi, dan issue
+tidak terbuka untuk dibaca secara menyeluruh. Oleh karena itu, dokumen ini tidak mengklaim sebagai audit teknis
+repository dari hulu ke hilir. Informasi yang pernah muncul sebelumnya menunjukkan README memakai ejaan
+satu W, “RA AL-MUNAWAROH”; hal ini harus diverifikasi lagi terhadap file aktual dan dokumen legal. Semua
+rekomendasi filosofi di bawah ditandai sebagai usulan strategis, bukan fakta repository.
+
+
+    Batas integritas penelitian
+    Tidak ada modul perangkat lunak, kurikulum, fitur sistem, atau kebijakan sekolah yang diasumsikan
+    sudah ada hanya berdasarkan nama repository. Audit repository lengkap perlu mencatat struktur folder,
+    README terkini, arsitektur aplikasi, model data, akses pengguna, alur layanan, keamanan, dan riwayat
+    perubahan.
+
+
+
+
+                                                                   RA AL-MUNAWWAROH | MASTER PHILOSOPHY • 2
+<PARSED TEXT FOR PAGE: 3 / 16>
+RA AL-MUNAWWAROH | BRAND PHILOSOPHY & GOVERNANCE
+
+
+
+1. Kajian bahasa Arab dan makna nama
+1.1 Bentuk Arab dan morfologi
+Bentuk Arab yang paling dekat dengan ejaan merek tersebut ialah ‫( الُمَنَّوَر ة‬al-munawwarah). Akar katanya ‫ن و ر‬
+(n-w-r), yang berkaitan dengan cahaya. Majma‘ al-Lughah al-‘Arabiyyah di Kairo menjelaskan ‫ َنَّوَر‬antara lain
+               ‫َأ‬                                                                     ‫َأ‬
+sebagai ‫( َضاَء‬menerangi/menjadi terang), dan dalam konteks tertentu ‫( ْر َش َد َوَبَّيَن‬membimbing atau
+menjelaskan). Rujukan leksikal ini mendukung medan makna cahaya dan kejelasan, bukan satu-satunya tafsir
+teologis nama.
+
+ Bentuk                                   Kategori                                 Makna ringkas
+
+
+ ‫ | ُنوٌر‬nūr                              Nomina                                   Cahaya; terang.
+
+                                                                                   Menerangi, membuat terang,
+ ‫ | َنَّوَر‬nawwara                        Fi‘il māḍī, bentuk II
+                                                                                   memperjelas.
+
+                                                                                   Sedang/akan menerangi atau
+ ‫ | ُيَنِّوُر‬yunawwiru                    Fi‘il muḍāri‘
+                                                                                   memperjelas.
+
+
+ ‫ | ُمَنِّوٌر‬munawwir                     Isim fā‘il, mudzakkar                    Yang menerangi.
+
+
+ ‫ | ُمَنَّوٌر‬munawwar                     Isim maf‘ūl, mudzakkar                   Yang diterangi.
+
+
+ ‫ | ُمَنَّوَر ٌة‬munawwarah                Isim maf‘ūl, mu’annats                   Yang diterangi; bentuk feminin.
+
+                                                                                   Yang diterangi/bercahaya; feminin
+ ‫ | الُمَنَّوَر ة‬al-munawwarah            Bentuk definit
+                                                                                   definit.
+
+
+
+Karena bentuk ‫ ُمَنَّوَر ة‬adalah feminin, ia dapat berpadanan dengan nomina feminin seperti ‫( َرْوَضة‬rawḍah, taman).
+Frasa konseptual ‫ َرْوَضٌة ُمَنَّوَر ٌة‬berarti “taman yang diterangi”. Ini adalah konstruksi bahasa untuk
+mengembangkan filosofi, bukan penetapan nama resmi berbahasa Arab lembaga.
+
+1.2 Ejaan merek dan transliterasi
+ Konteks                                  Bentuk yang disarankan                   Catatan
+
+                                                                                   Mempertahankan ejaan institusi yang
+ Nama merek Latin                         RA AL-MUNAWWAROH
+                                                                                   diminta pemilik; dua W.
+
+                                                                                   Bentuk transliterasi yang lebih dekat ke
+ Transliterasi ilmiah Arab                al-Munawwarah
+                                                                                   pengucapan Arab baku.
+
+                                                                                   Perlu pemeriksaan akhir ahli bahasa
+ Tulisan Arab konseptual                  ‫الُمَنَّوَر ة‬                            Arab dan kecocokan konteks.
+
+                                                                                   “Taman yang diterangi”; bukan nama
+ Frasa filosofi                           ‫َرْوَضٌة ُمَنَّوَر ٌة‬                    legal lembaga.
+
+
+
+
+  Makna brand yang paling aman dan kuat
+  “Lingkungan pendidikan yang diterangi nilai iman, ilmu, adab, dan kasih sayang.” Makna ini bersifat
+  aspiratif: sekolah berikhtiar menyediakan lingkungan yang baik, sementara hidayah dan cahaya dalam
+  makna ketuhanan tetap milik Allah.
+
+
+
+                                                                        RA AL-MUNAWWAROH | MASTER PHILOSOPHY • 3
+<PARSED TEXT FOR PAGE: 4 / 16>
+RA AL-MUNAWWAROH | BRAND PHILOSOPHY & GOVERNANCE
+
+
+
+
+1.3 Narasi nama dalam bahasa Indonesia
+Perkenalkan RA Al-Munawwaroh sebagai taman pendidikan anak usia dini yang diterangi nilai iman dan ilmu,
+dirawat dengan kasih sayang, serta menguatkan akhlak. Hindari klaim bahwa sekolah adalah sumber hidayah atau
+cahaya ilahi.
+
+
+2. Landasan Qur’an, hadis, dan adab pendidikan
+Bagian ini merupakan penerjemahan nilai untuk budaya lembaga dan filosofi visual. Ia bukan fatwa pendidikan,
+tafsir baru, atau pengganti kajian guru agama. Kutipan ayat dan hadis harus selalu diperiksa konteks, teks Arab,
+terjemahan, serta kualitas rujukannya sebelum dipakai pada media resmi.
+
+    Sumber                               Prinsip yang relevan                               Penerapan sebagai filosofi sekolah
+
+                                                                                            Budaya literasi, rasa ingin tahu,
+                                         Iqra’; membaca, belajar, dan
+    QS Al-‘Alaq 96:1–5                                                                      pengenalan ilmu, dan pembelajaran
+                                         pengajaran dengan pena.
+                                                                                            yang bermakna.
+
+                                                                                            Inspirasi reflektif untuk nama
+                                         Perumpamaan cahaya, ceruk, pelita,
+    QS An-Nur 24:35                                                                         Munawwaroh; bukan klaim bahwa logo
+                                         kaca, dan “cahaya di atas cahaya”.
+                                                                                            adalah representasi ayat atau zat Allah.
+
+                                                                                            Menghormati fitrah; mendampingi
+                                         Fitrah manusia dan orientasi lurus
+    QS Ar-Rum 30:30                                                                         pertumbuhan, bukan menyeragamkan
+                                         kepada agama.
+                                                                                            anak.
+
+                                                                                            Lingkungan dan teladan orang dewasa
+                                         Setiap anak dilahirkan di atas fitrah;
+                                                                                            penting; jangan menafsirkannya
+    Sahih Muslim 2658e                   riwayat ini juga membahas pengaruh
+                                                                                            sebagai teori perkembangan anak yang
+                                         lingkungan keluarga.
+                                                                                            lengkap.
+
+                                         Pendengaran, penglihatan, dan hati;                Pembelajaran multisensori,
+    QS An-Nahl 16:78                     manusia memperoleh kemampuan                       pengalaman nyata, observasi, bahasa,
+                                         untuk belajar dan bersyukur.                       dan refleksi sesuai usia.
+
+                                                                                            Martabat, penghormatan, inklusi,
+    QS Al-Isra’ 17:70                    Kemuliaan anak Adam.
+                                                                                            perlindungan, dan suara anak.
+
+                                                                                            Rahmah menjadi standar interaksi
+    Sahih al-Bukhari 6013                 ‫ — َمْن اَل َيْر َح ُم اَل ُيْر َح ُم‬siapa yang   guru, keluarga, dan pengelolaan
+                                         tidak menyayangi tidak akan disayangi.
+                                                                                            perilaku.
+
+
+
+
+2.1 Prinsip penerjemahan nilai
+      Tauhid tidak dijadikan ornamen. Ia menjadi kompas etis untuk tujuan, cara, dan batas tindakan lembaga.
+      Wahyu dihormati melalui ketepatan kutipan dan konteks; ayat tidak dipotong menjadi slogan pemasaran yang
+       mengubah makna.
+      Rahmah harus tampak dalam praktik: bahasa yang tidak merendahkan, disiplin yang mendidik, dan
+       lingkungan yang aman.
+      Ilmu tidak dibatasi pada hafalan. Anak diberi ruang untuk mengamati, bertanya, mencoba, bercerita, berkarya,
+       dan bersyukur.
+      Adab tidak dapat dipisahkan dari teladan orang dewasa. Kualitas relasi merupakan bagian dari mutu
+       pendidikan.
+
+
+
+                                                                                RA AL-MUNAWWAROH | MASTER PHILOSOPHY • 4
+<PARSED TEXT FOR PAGE: 5 / 16>
+RA AL-MUNAWWAROH | BRAND PHILOSOPHY & GOVERNANCE
+
+
+        Anak adalah pemilik martabat dan subjek pembelajaran, bukan alat promosi sekolah atau objek pencapaian
+         orang dewasa.
+
+
+3. Kerangka 7 cakrawala nilai × 7 lapisan penerapan
+        Pagar akidah dan metodologi
+        QS At-Talaq 65:12 menyebut penciptaan tujuh langit dan bumi yang sebanding, dalam konteks
+        kekuasaan dan ilmu Allah. Ayat tersebut tidak mengatakan bahwa ada tujuh tahapan kurikulum, tujuh
+        tingkat logo, atau tujuh lapis tata kelola sekolah. Kerangka 7 × 7 di sini murni perangkat refleksi
+        organisasi yang terinspirasi oleh angka tujuh; ia bukan tafsir ayat dan bukan deskripsi ilmiah kosmologi.
+
+
+Untuk menghormati permintaan “tujuh lapis langit dan tujuh lapis bumi”, kita menggunakan dua istilah kerja:
+“cakrawala nilai” untuk sisi orientasi/niat lembaga, dan “lapisan penerapan” untuk sisi nyata yang dialami anak
+dan keluarga. Tidak ada urutan yang diklaim setara dengan tingkatan langit atau bumi dalam akidah.
+
+                                                                                  7 lapisan penerapan (wujud di
+    No.                                    7 cakrawala nilai (arah)
+                                                                                  bumi)
+
+                                                                                  Arah lembaga: visi, misi, dan keputusan
+    1                                      Tauhid dan kesadaran kehambaan         berlandaskan nilai; tidak mengklaim
+                                                                                  otoritas hidayah.
+
+                                                                                  Keluarga: kemitraan, komunikasi jujur,
+    2                                      Wahyu dan adab terhadap ilmu           dan penghormatan terhadap peran
+                                                                                  orang tua.
+
+                                                                                  Pendidik: rekrutmen, keteladanan,
+    3                                      Niat, amanah, dan integritas           kompetensi, dan tanggung jawab
+                                                                                  profesional.
+
+                                                                                  Anak: keselamatan, martabat, suara,
+    4                                      Rahmah dan perlindungan                kebutuhan perkembangan, dan
+                                                                                  perlakuan tanpa kekerasan.
+
+                                                                                  Lingkungan: ruang aman, ramah,
+    5                                      Hikmah dan adab
+                                                                                  inklusif, teratur, dan kaya pengalaman.
+
+                                                                                  Kurikulum: bermain, bahasa, literasi,
+    6                                      Ilmu, rasa ingin tahu, dan syukur      numerasi, seni, sains, gerak, dan
+                                                                                  pembiasaan nilai.
+
+                                                                                  Tata kelola dan masyarakat:
+    7                                      Khidmah dan kemaslahatan               akuntabilitas, privasi, kemitraan,
+                                                                                  lingkungan, serta kontribusi sosial.
+
+
+
+
+3.1 Uji 7 × 7 dengan pertanyaan nyata
+        Tauhid: apakah keputusan sekolah memiliki orientasi moral yang jelas dan rendah hati?
+        Wahyu dan ilmu: apakah sumber agama dikutip akurat dan pengetahuan umum diajarkan secara jujur?
+        Amanah: apakah sekolah transparan mengenai biaya, program, data anak, dan mekanisme pengaduan?
+        Rahmah: apakah setiap anak merasa aman, dihargai, dan didengarkan?
+        Hikmah: apakah kegiatan sesuai tahap perkembangan dan tidak memaksa anak dewasa sebelum waktunya?
+        Ilmu: apakah anak mengalami pembelajaran aktif, bukan hanya mengulang atau mengejar tampilan prestasi?
+
+
+                                                                          RA AL-MUNAWWAROH | MASTER PHILOSOPHY • 5
+<PARSED TEXT FOR PAGE: 6 / 16>
+RA AL-MUNAWWAROH | BRAND PHILOSOPHY & GOVERNANCE
+
+
+     Khidmah: apakah sekolah membangun hubungan baik dengan keluarga dan masyarakat serta memperhatikan
+      lingkungan?
+
+
+4. Arsitektur semiotika logo
+Logo yang ada sudah memiliki bahasa visual yang dapat dikembangkan: bentuk lengkung/gerbang, tunas, buku
+terbuka, dan titik cahaya. Agar sistemnya kuat, setiap elemen harus mempunyai satu makna utama, beberapa
+asosiasi pendukung, serta batas makna yang tidak boleh dilampaui.
+
+    Elemen visual                        Makna utama yang disarankan             Batas interpretasi
+
+                                                                                 Jangan menyebutnya mihrab literal
+                                         Ruang aman, naungan, gerbang menuju
+                                                                                 atau denah masjid. Ia adalah abstraksi
+    Lengkung/arch hijau                  pengalaman belajar, dan struktur yang
+                                                                                 arsitektur yang terinspirasi tradisi
+                                         menaungi.
+                                                                                 visual Islam.
+
+                                         Potensi anak yang tumbuh, kehidupan,    Jangan menjanjikan semua anak
+    Tunas dua daun                       rasa ingin tahu, dan perkembangan       berkembang dengan kecepatan atau
+                                         bertahap.                               hasil yang sama.
+
+                                         Pembelajaran, literasi, pengetahuan,    Tidak perlu diklaim sebagai gambar
+    Buku terbuka
+                                         dan keterbukaan pada proses belajar.    mushaf Al-Qur’an secara literal.
+
+                                         Harapan, inspirasi, penemuan, dan       Bukan simbol Allah, Nabi, wahyu, atau
+    Bintang/cahaya emas
+                                         kejelasan arah.                         representasi cahaya ilahi.
+
+                                                                                 Warna tidak memiliki arti agama yang
+                                         Ketenangan, keteguhan, kehangatan,      tunggal dan universal; makna adalah
+    Hijau dan emas
+                                         penghargaan, dan kualitas.              keputusan identitas, bukan hukum
+                                                                                 teologis.
+
+                                         Lembaga sebagai ruang yang menaungi,    Jangan membebani logo dengan seluruh
+    Komposisi terpadu                    merawat, dan membuka kesempatan         isi kurikulum atau klaim mutu yang
+                                         belajar.                                belum dibuktikan.
+
+
+
+
+4.1 Cerita logo dalam satu alur
+
+     Dari naungan menuju cahaya
+     Gerbang menghadirkan rasa aman. Di dalamnya, tunas tumbuh. Buku terbuka menjadi ruang ilmu dan
+     pengalaman. Cahaya emas menyatakan harapan. Seluruhnya menyatu menjadi pesan: anak dirawat
+     dalam lingkungan yang baik agar dapat tumbuh, belajar, dan memberi manfaat.
+
+
+Bila narasi ini ingin dipakai pada website, profil sekolah, atau presentasi yayasan, sebutlah sebagai “filosofi desain
+yang diusulkan”. Jangan mengklaim bahwa setiap bentuk berasal langsung dari satu ayat tertentu.
+
+4.2 Penyempurnaan simbol secara desain
+     Uji keterbacaan simbol pada ukuran 16, 24, 32, 48, dan 96 piksel serta cetak kecil pada bordir.
+     Siapkan versi detail (logo penuh) dan versi sederhana (logo mark) untuk ukuran kecil; hilangkan detail yang
+      tidak bertahan saat diperkecil.
+     Pastikan jarak buku, tunas, dan lengkung tidak terlalu rapat sehingga bentuk tetap terbaca dalam satu warna.
+     Pastikan lengkung bukan sekadar ornamen: proporsi kiri-kanan dan puncak harus stabil di seluruh varian.
+
+
+
+
+                                                                       RA AL-MUNAWWAROH | MASTER PHILOSOPHY • 6
+<PARSED TEXT FOR PAGE: 7 / 16>
+RA AL-MUNAWWAROH | BRAND PHILOSOPHY & GOVERNANCE
+
+
+      Jaga wordmark “RA AL-MUNAWWAROH” sebagai ejaan master. Semua file turunan harus berasal dari satu
+       berkas vektor induk.
+      Jangan menambahkan kaligrafi Arab, basmalah, potongan ayat, atau hadis ke dalam logo tanpa keputusan
+       terpisah dan pemeriksaan ahli.
+
+
+5. Inti merek, janji, dan kepribadian
+    Komponen                                                   Rumusan yang disarankan
+
+                                                               Mendampingi tumbuhnya anak melalui lingkungan
+    Purpose / alasan keberadaan                                pendidikan yang beriman, beradab, penuh rahmah, dan kaya
+                                                               ilmu.
+
+                                                               Taman pendidikan anak usia dini Islami yang memadukan
+    Positioning                                                pembentukan nilai, perkembangan anak, dan wawasan
+                                                               universal.
+
+                                                               Setiap anak dihormati, dilindungi, didampingi, dan diberi
+    Brand promise
+                                                               kesempatan belajar sesuai tahap perkembangannya.
+
+                                                               Hangat, bercahaya, amanah, bijaksana, ingin tahu, bersahaja,
+    Personality
+                                                               dan berwawasan global.
+
+                                                               Integrasi nilai Islam dengan pengalaman belajar anak yang
+    Differentiation                                            bermutu; bukan sekadar dekorasi Islami atau klaim
+                                                               internasional.
+
+                                                               Kurikulum yang terdokumentasi, pendidik kompeten,
+    Proof points                                               kebijakan perlindungan anak, komunikasi keluarga, asesmen
+                                                               perkembangan, dan tata kelola yang terukur.
+
+
+
+
+5.1 Narasi inti Bahasa Indonesia
+
+     Brand manifesto
+     Di RA Al-Munawwaroh, setiap anak adalah amanah dan pribadi yang bermartabat. Kami berikhtiar
+     menghadirkan taman belajar yang aman dan penuh kasih, tempat iman menjadi kompas, adab menjadi
+     teladan, ilmu menjadi jendela, dan rasa ingin tahu mendapat ruang. Kami mendampingi anak
+     bertumbuh sesuai tahap perkembangannya, mengenal dirinya, menghargai sesama, mencintai
+     pengetahuan, serta belajar memberi manfaat bagi lingkungan.
+
+
+
+
+5.2 Pilihan tagline
+    Fungsi                              Rekomendasi                                 Kapan digunakan
+
+                                        Berakar pada Iman, Bertumbuh dalam          Profil lembaga, presentasi yayasan,
+    Kalimat filosofi utama
+                                        Ilmu, Berbuah dalam Akhlak.                 website Bahasa Indonesia.
+
+                                                                                    Seragam, merchandise, media sosial,
+    Tagline ringkas                     Iman • Ilmu • Akhlak
+                                                                                    ruang kelas.
+
+
+
+
+                                                                        RA AL-MUNAWWAROH | MASTER PHILOSOPHY • 7
+<PARSED TEXT FOR PAGE: 8 / 16>
+RA AL-MUNAWWAROH | BRAND PHILOSOPHY & GOVERNANCE
+
+
+
+ Fungsi                                Rekomendasi                               Kapan digunakan
+
+                                                                                 Materi berbahasa Inggris; perlu
+                                       Faith-rooted. Knowledge-led.
+ Tagline Inggris                                                                 pemeriksaan copywriting native
+                                       Compassionate by design.
+                                                                                 sebelum publikasi.
+
+                                                                                 Dapat dipertahankan sebagai deskriptor
+                                       Islamic & Universal Early Childhood
+ Deskriptor institusi                                                            saat ini, tetapi bukan slogan emosional
+                                       Education
+                                                                                 utama.
+
+
+
+
+6. Sistem visual: warna, tipografi, dan aksesibilitas
+ Warna                       Kode                             Peran                        Pedoman
+
+                                                                                           Wordmark, teks utama,
+ Emerald Green               #07594F                          Primer
+                                                                                           tombol, bidang identitas.
+
+                                                                                           Garis, bintang, detail,
+ Champagne Gold              #D4B16A                          Aksen                        ornamen; hindari teks kecil
+                                                                                           di atas ivory.
+
+                                                                                           Bidang pendukung, ilustrasi,
+ Sage Green                  #91B5A6                          Sekunder
+                                                                                           penanda lembut.
+
+                                                                                           Latar dokumen, stationery,
+ Ivory Cream                 #F7F3E9                          Latar
+                                                                                           dan komunikasi yang hangat.
+
+
+Uji kontras WCAG 2.2 atas pasangan warna dasar menghasilkan rasio perkiraan: Emerald–Ivory 7,43:1; Gold–Ivory
+1,84:1; Emerald–White 8,23:1; Gold–Emerald 4,04:1; Sage–Emerald 3,67:1. Karena itu, teks normal sebaiknya
+memakai Emerald di atas Ivory/putih. Gold di atas Ivory dan Sage di atas Emerald tidak digunakan untuk teks
+normal; keduanya lebih cocok sebagai aksen, bidang besar, atau teks besar setelah pengujian visual.
+
+
+  Peringatan warna
+  Warna emas yang indah pada layar bisa kehilangan keterbacaan saat dicetak atau dilihat pengguna
+  dengan gangguan penglihatan warna. Jangan memilih warna hanya karena psikologi warna populer;
+  validasi kontras, bahan, pencahayaan, dan proses produksi.
+
+
+
+
+6.1 Tipografi
+ Lapisan                               Arah tipografi                            Aturan
+
+                                       Serif elegan; misalnya pengembangan       Utamakan gambar vektor/outline final,
+ Wordmark/logo
+                                       Playfair Display atau lettering khusus.   jangan mengetik ulang secara manual.
+
+                                                                                 Untuk judul dan kutipan; bukan
+ Judul editorial                       Playfair Display atau serif sejenis.
+                                                                                 paragraf panjang.
+
+                                                                                 Utamakan ukuran baca, spasi baris, dan
+ UI dan body digital                   Inter atau Montserrat.
+                                                                                 bahasa yang jelas.
+
+                                       Aptos/Arial/Inter atau font sans-serif    Konsistensi, keterbacaan, kompatibilitas
+ Dokumen operasional
+                                       yang tersedia.                            lintas perangkat.
+
+
+
+                                                                         RA AL-MUNAWWAROH | MASTER PHILOSOPHY • 8
+<PARSED TEXT FOR PAGE: 9 / 16>
+RA AL-MUNAWWAROH | BRAND PHILOSOPHY & GOVERNANCE
+
+
+
+
+7. Arsitektur logo dan aturan penerapan
+    Varian                               Peran                                     Aturan pemakaian
+
+                                                                                   Website header, kop surat, papan nama,
+    Master horizontal                    Logo utama identitas institusi.
+                                                                                   presentasi.
+
+                                                                                   Sampul, poster, materi promosi;
+    Stacked/vertikal                     Ruang sempit atau komposisi potret.
+                                                                                   proporsi terkunci.
+
+    Logo mark                            Simbol tanpa wordmark.                    Foto profil, favicon, aplikasi, label kecil.
+
+                                                                                   Stempel, formulir, dokumen hitam-
+    Monokrom gelap                       Produksi satu warna.
+                                                                                   putih.
+
+                                                                                   Banner, aplikasi, materi digital
+    Reversed/putih                       Bidang gelap.
+                                                                                   berwarna gelap.
+
+                                                                                   Minimal satu unit X sekeliling logo; X
+    Clear space                          Ruang napas logo.                         ditetapkan berdasarkan modul pada
+                                                                                   master vector.
+
+                                                                                   Tetapkan setelah tes ukuran cetak,
+    Minimum size                         Menjaga keterbacaan.                      digital, dan bordir; tagline dihilangkan
+                                                                                   saat terlalu kecil.
+
+
+
+
+7.1 Larangan penggunaan
+      Jangan meregangkan, memiringkan, memutar, mengubah urutan elemen, atau mengganti proporsi.
+      Jangan mengubah warna resmi secara bebas atau menambahkan gradient, bevel, glow, drop shadow, dan
+       tekstur yang tidak disetujui.
+      Jangan meletakkan logo pada latar yang membuat kontras hilang atau di atas foto yang ramai tanpa bidang
+       pelindung.
+      Jangan mengetik ulang wordmark memakai font yang hanya “mirip”. Gunakan master vector.
+      Jangan memakai logo mark dengan detail kecil pada bordir atau favicon sebelum uji produksi.
+      Jangan memadukan logo dengan ayat atau hadis sebagai hiasan yang berpotensi terpotong, terinjak, atau
+       digunakan tidak sesuai adab.
+
+
+8. Dewan evaluasi virtual: 100 perspektif keahlian
+Angka 100 di sini berarti 100 lensa evaluasi yang disimulasikan, bukan klaim bahwa 100 orang nyata telah
+dilibatkan. Setiap kelompok berisi sepuluh peran untuk menilai filosofi, teks, simbol, sistem, dan implementasi dari
+sudut yang berbeda.
+
+
+
+
+                                                                           RA AL-MUNAWWAROH | MASTER PHILOSOPHY • 9
+<PARSED TEXT FOR PAGE: 10 / 16>
+RA AL-MUNAWWAROH | BRAND PHILOSOPHY & GOVERNANCE
+
+
+A. Qur’an, tafsir, dan prinsip keislaman
+  01. Ahli Ulumul Qur’an
+  02. Peneliti tafsir klasik
+  03. Peneliti tafsir kontemporer
+  04. Pakar asbabun nuzul dan konteks ayat
+  05. Pakar bahasa dan balaghah Qur’ani
+  06. Pakar maqashid al-syari‘ah
+  07. Pakar akidah dan batas representasi simbol
+  08. Pakar adab terhadap mushaf dan ayat
+  09. Penelaah ketepatan kutipan ayat
+  10. Pendidik nilai Islam usia dini
+
+B. Hadis dan etika kenabian
+  01. Ahli musthalah hadis
+  02. Pakar takhrij hadis
+  03. Peneliti sanad dan rijal
+  04. Pakar kritik matan
+  05. Peneliti syarah hadis
+  06. Pakar hadis adab dan akhlak
+  07. Peneliti rahmah dalam Sunnah
+  08. Pakar pedagogi profetik
+  09. Penelaah kualitas dan nomor hadis
+  10. Penerjemah hadis Arab-Indonesia
+
+C. Bahasa Arab dan linguistik
+  01. Ahli nahwu
+  02. Ahli sharaf
+  03. Leksikograf Arab
+  04. Pakar akar kata dan wazan
+  05. Pakar semantik Arab
+  06. Pakar fonetik dan pelafalan
+  07. Pakar transliterasi ilmiah
+  08. Pakar imla’ dan ortografi Arab
+  09. Pakar balaghah dan uslub
+  10. Pemeriksa kesesuaian frasa Arab
+
+
+
+
+                                                   RA AL-MUNAWWAROH | MASTER PHILOSOPHY • 10
+<PARSED TEXT FOR PAGE: 11 / 16>
+RA AL-MUNAWWAROH | BRAND PHILOSOPHY & GOVERNANCE
+
+
+D. Bahasa Indonesia dan budaya
+ 01. Editor Bahasa Indonesia baku
+ 02. Pakar EYD dan ejaan nama
+ 03. Pakar KBBI dan leksikologi
+ 04. Pakar semantik Bahasa Indonesia
+ 05. Pakar terjemahan Arab-Indonesia
+ 06. Pakar komunikasi publik
+ 07. Pakar komunikasi keluarga
+ 08. Pakar bilingual branding
+ 09. Pakar konteks budaya Indonesia
+ 10. Pemeriksa konsistensi istilah
+
+E. Perkembangan anak dan perlindungan
+ 01. Psikolog perkembangan anak
+ 02. Pakar keterikatan dan relasi aman
+ 03. Pakar perkembangan bahasa
+ 04. Pakar perkembangan sosial-emosional
+ 05. Pakar perkembangan motorik dan sensorik
+ 06. Pakar pendidikan inklusif
+ 07. Pakar perlindungan anak
+ 08. Pakar pencegahan kekerasan dan perundungan
+ 09. Pakar partisipasi dan suara anak
+ 10. Pakar kemitraan orang tua
+
+F. Pedagogi PAUD dan wawasan internasional
+ 01. Pakar kurikulum PAUD
+ 02. Pakar pembelajaran berbasis bermain
+ 03. Pakar literasi awal
+ 04. Pakar numerasi awal
+ 05. Pakar STEAM usia dini
+ 06. Pakar seni dan kreativitas
+ 07. Pakar pembelajaran luar ruang
+ 08. Pakar asesmen formatif perkembangan
+ 09. Pakar pendidikan multibahasa
+ 10. Pakar kewargaan global usia dini
+
+
+
+
+                                                   RA AL-MUNAWWAROH | MASTER PHILOSOPHY • 11
+<PARSED TEXT FOR PAGE: 12 / 16>
+RA AL-MUNAWWAROH | BRAND PHILOSOPHY & GOVERNANCE
+
+
+G. Strategi merek dan reputasi
+ 01. Chief brand strategist
+ 02. Brand architect
+ 03. Brand positioning specialist
+ 04. Brand naming specialist
+ 05. Brand differentiation strategist
+ 06. Institutional reputation strategist
+ 07. Parent and stakeholder insight researcher
+ 08. Competitive intelligence analyst
+ 09. Brand storytelling strategist
+ 10. Brand governance lead
+
+H. Desain, warna, dan semiotika
+ 01. Creative director
+ 02. Art director
+ 03. Visual identity designer
+ 04. Logo and symbol designer
+ 05. Color science specialist
+ 06. Color accessibility reviewer
+ 07. Typographer
+ 08. Composition and grid specialist
+ 09. Cultural semiotics researcher
+ 10. Print and production designer
+
+I. Digital product dan pengalaman pengguna
+ 01. UX researcher
+ 02. UI designer
+ 03. Interaction designer
+ 04. Design system architect
+ 05. Front-end design engineer
+ 06. Responsive design specialist
+ 07. Mobile-first specialist
+ 08. Digital accessibility specialist
+ 09. Content design specialist
+ 10. Privacy-by-design reviewer
+
+
+
+
+                                                   RA AL-MUNAWWAROH | MASTER PHILOSOPHY • 12
+<PARSED TEXT FOR PAGE: 13 / 16>
+RA AL-MUNAWWAROH | BRAND PHILOSOPHY & GOVERNANCE
+
+
+J. Hukum, tata kelola, dan mutu produksi
+  01. Konsultan kekayaan intelektual
+  02. Pemeriksa merek dagang
+  03. Pakar lisensi font dan aset
+  04. Brand documentation specialist
+  05. Quality assurance lead
+  06. Multichannel color management specialist
+  07. Signage and environmental branding specialist
+  08. Uniform and embroidery production specialist
+  09. Document and stationery systems specialist
+  10. Institutional risk and compliance reviewer
+
+8.1 Gerbang persetujuan lintas perspektif
+ Gerbang                                                        Pertanyaan wajib sebelum disahkan
+
+                                                                Apakah ayat/hadis benar, sesuai konteks, terverifikasi, dan
+ Kebenaran sumber
+                                                                tidak dipelintir?
+
+                                                                Apakah bentuk Arab, harakat, morfologi, transliterasi, dan
+ Ketepatan bahasa
+                                                                Bahasa Indonesia benar?
+
+                                                                Apakah keputusan menghormati fitrah, martabat,
+ Kepentingan anak
+                                                                keselamatan, inklusi, dan tahap perkembangan?
+
+                                                                Apakah makna logo mudah dijelaskan dan berbeda dari
+ Kejelasan merek
+                                                                simbol sekolah generik?
+
+                                                                Apakah logo, warna, teks, dan tampilan dapat dibaca pada
+ Aksesibilitas
+                                                                ukuran serta media berbeda?
+
+                                                                Apakah aset mudah digunakan oleh guru, admin, percetakan,
+ Kesiapan operasional
+                                                                dan pengembang sistem?
+
+                                                                Apakah nama, logo, font, foto, serta aset lain sudah diperiksa
+ Kepatuhan dan hak
+                                                                hak dan izin penggunaannya?
+
+
+
+
+9. Dari hulu ke hilir: arsitektur penerapan identitas
+ Lapisan                               Aset/aktivitas                                 Standar yang harus dijaga
+
+                                       Nama legal, nama merek, logo, filosofi,        Ejaan master, narasi konsisten,
+ Identitas inti
+                                       tagline.                                       persetujuan yayasan.
+
+                                       Palet, font, grid, ilustrasi, icon set,        Token warna dan font terdokumentasi;
+ Identitas visual
+                                       fotografi.                                     kontras diuji.
+
+                                       Papan nama, gerbang, ruang kelas,              Skala, bahan, keselamatan,
+ Ruang fisik
+                                       signage, seragam.                              keterbacaan, kualitas produksi.
+
+                                       Kop surat, formulir, rapor, sertifikat,        Template master, hierarki informasi,
+ Dokumen
+                                       panduan guru.                                  privasi anak.
+
+
+
+
+                                                                          RA AL-MUNAWWAROH | MASTER PHILOSOPHY • 13
+<PARSED TEXT FOR PAGE: 14 / 16>
+RA AL-MUNAWWAROH | BRAND PHILOSOPHY & GOVERNANCE
+
+
+
+ Lapisan                                  Aset/aktivitas                                Standar yang harus dijaga
+
+                                          Website, portal orang tua, sistem admin,      Design system, mobile, aksesibilitas,
+ Digital
+                                          aplikasi, media sosial.                       keamanan, dan konsistensi.
+
+                                          PPDB, orientasi, komunikasi orang tua,        Nada komunikasi ramah, jujur, jelas,
+ Pengalaman layanan
+                                          kegiatan sekolah.                             dan menghormati keluarga.
+
+                                          Pelatihan guru, perilaku, prosedur            Nilai merek tampak pada tindakan,
+ Budaya internal
+                                          pengaduan, evaluasi.                          bukan hanya materi promosi.
+
+                                          Survei orang tua, audit aset, observasi       Indikator berkala, pemilik proses,
+ Pengukuran
+                                          pengalaman, evaluasi mutu.                    tindak lanjut, dan catatan revisi.
+
+
+
+
+9.1 Standar tone of voice
+ Gunakan                                                         Hindari
+
+ Hangat, menghormati, jelas, tidak menghakimi.                   Bahasa menggurui, mempermalukan, menakut-nakuti.
+
+                                                                 Label seperti “nakal”, “bodoh”, “tertinggal” sebagai identitas
+ Menyebut anak dengan nama dan martabatnya.
+                                                                 anak.
+
+ Menjelaskan capaian sebagai proses perkembangan.                Janji hasil akademik yang tidak realistis.
+
+ Mengomunikasikan nilai Islam dengan ketepatan dan
+                                                                 Menggunakan ayat/hadis sebagai alat tekanan pemasaran.
+ kelembutan.
+
+ Bilingual dengan terjemahan yang setara makna.                  Campuran Inggris-Indonesia yang sekadar kosmetik.
+
+
+
+
+10. Roadmap pengesahan dan penyempurnaan
+ Tahap                                    Pekerjaan                                     Keluaran / bukti selesai
+
+                                          Cocokkan nama di akta, SK, kop resmi,         Satu ejaan legal dan satu nama merek
+ 0. Verifikasi dasar
+                                          repository, dan kebutuhan pemilik merek.      yang disetujui.
+
+                                          Inventarisasi folder, README, aplikasi,
+                                                                                        Peta sistem aktual, daftar fitur, gap, dan
+ 1. Audit repository                      role, model data, modul, branch, commit,
+                                                                                        kaitan tiap modul dengan brand.
+                                          keamanan, dan dokumentasi.
+
+                                          Pemeriksaan teks Arab, ayat, hadis, tafsir,
+                                                                                        Daftar landasan yang tervalidasi dan
+ 2. Validasi sumber                       dan narasi Bahasa Indonesia oleh
+                                                                                        aturan kutipan.
+                                          penelaah kompeten.
+
+                                          Bangun master vector, varian logo, grid,
+                                                                                        Paket SVG/PDF/PNG dengan satu sumber
+ 3. Finalisasi desain                     clear space, ukuran minimum, dan versi
+                                                                                        induk.
+                                          satu warna.
+
+                                          Kontras, bordir, signage, cetak, ukuran       Hasil uji, catatan perbaikan, dan
+ 4. Uji aksesibilitas & produksi
+                                          digital, dan simulasi penggunaan.             spesifikasi produksi.
+
+                                          Tetapkan owner, approver, versi, file
+ 5. Tata kelola                           master, aturan perubahan, dan inventaris      Brand governance manual dan change log.
+                                          aset.
+
+
+
+
+                                                                           RA AL-MUNAWWAROH | MASTER PHILOSOPHY • 14
+<PARSED TEXT FOR PAGE: 15 / 16>
+RA AL-MUNAWWAROH | BRAND PHILOSOPHY & GOVERNANCE
+
+
+
+    Tahap                                 Pekerjaan                                      Keluaran / bukti selesai
+
+                                                                                         Hasil pemeriksaan dan bukti proses
+                                          Pemeriksaan PDKI, kelas jasa, pemilik,
+    6. Pemeriksaan hukum                                                                 pendaftaran; bukan klaim otomatis
+                                          lisensi, dan pengajuan merek.
+                                                                                         terlindungi.
+
+
+
+
+10.1 Dokumen dan aset yang wajib tersedia
+      Logo master SVG dan PDF vector; PNG transparan untuk penggunaan cepat; file sumber yang dapat diedit.
+      Logo utama horizontal, vertikal, emblem, monokrom gelap, reversed putih, dan versi kecil.
+      Palet warna digital dan cetak: HEX, RGB, CMYK dengan profil cetak yang diuji; Pantone hanya jika diputuskan
+       bersama vendor.
+      Tipografi, lisensi font, fallback font, dan aturan pengubahan wordmark menjadi outline.
+      Design tokens untuk website dan aplikasi: warna, radius, spacing, tipe teks, icon, status, dan komponen.
+      Template dokumen, seragam, signage, presentasi, sosial media, dan materi PPDB.
+      Brand manual dengan versi, tanggal persetujuan, nama pemilik, dan riwayat revisi.
+
+
+11. Keputusan yang perlu disahkan yayasan
+    Keputusan                             Rekomendasi kajian                             Status
+
+                                          RA AL-MUNAWWAROH (dua W), sesuai
+    Nama merek Latin                                                                     Perlu cocokkan akta/dokumen resmi.
+                                          arahan pemilik.
+
+
+    Bentuk Arab
+                                          ‫ الُمَنَّوَر ة‬sebagai bentuk konseptual yang   Perlu proofread ahli bahasa Arab.
+                                          paling dekat.
+
+                                          Berakar pada Iman, Bertumbuh dalam
+    Narasi utama                                                                         Usulan untuk disetujui.
+                                          Ilmu, Berbuah dalam Akhlak.
+
+                                          Ruang aman + tunas + buku +
+    Makna logo                                                                           Usulan filosofi desain.
+                                          cahaya/harapan.
+
+                                                                                         Metafora tata kelola, bukan tafsir
+    Kerangka 7 × 7                        7 cakrawala nilai × 7 lapisan penerapan.
+                                                                                         kosmologi.
+
+    Palet                                 Emerald, Champagne Gold, Sage, Ivory.          Provisional; wajib uji kontras/produksi.
+
+                                          Belum ada audit direktori dan kode secara      Menunggu akses baca atau snapshot
+    Status repository
+                                          menyeluruh dalam kajian ini.                   repository.
+
+
+
+
+12. Penutup: identitas yang dibuktikan oleh perbuatan
+     Pernyataan filosofi final yang direkomendasikan
+     RA Al-Munawwaroh adalah taman pendidikan anak usia dini yang berikhtiar menghadirkan lingkungan
+     aman dan penuh rahmah. Berlandaskan nilai Islam, lembaga ini mendampingi anak menghargai
+     fitrahnya, menumbuhkan adab, mengeksplorasi ilmu, mengembangkan potensi, dan belajar memberi
+     manfaat bagi sesama serta alam.
+
+
+
+
+                                                                           RA AL-MUNAWWAROH | MASTER PHILOSOPHY • 15
+<PARSED TEXT FOR PAGE: 16 / 16>
+RA AL-MUNAWWAROH | BRAND PHILOSOPHY & GOVERNANCE
+
+
+Keberhasilan logo bukan ketika ia tampak megah pada papan gedung. Keberhasilannya terjadi ketika anak merasa
+aman di sekolah, guru memperlakukan anak dengan hormat, keluarga dipercaya sebagai mitra, ilmu disampaikan
+dengan jujur, dan tata kelola lembaga dapat dipertanggungjawabkan. Pada titik itulah kata Munawwaroh
+memperoleh makna yang hidup.
+
+
+Daftar rujukan dan batas penggunaan
+   Majma‘ al-Lughah al-‘Arabiyyah bi al-Qahirah, Al-Mu‘jam al-Wasith, entri ‫نور‬.
+    https://www.arabicacademy.gov.eg/ar/
+   Al-Qur’an, QS An-Nur 24:35; teks dan tafsir ringkas. https://quran.com/24/35
+   Al-Qur’an, QS At-Talaq 65:12; Tafsir al-Tabari. https://quran.com/id/65%3A12/tafsirs/ar-tafsir-al-tabari
+   Al-Qur’an, QS An-Nahl 16:78; Quranic Arabic Corpus. https://corpus.quran.com/translation.jsp?
+    chapter=016&verse=078
+   Al-Qur’an, QS Ar-Rum 30:30; Tafsir al-Tabari. https://quran.ksu.edu.sa/tafseer/tabary/sura30-aya30.html
+   Al-Qur’an, QS Al-Isra’ 17:70; Tafsir al-Tabari. https://quran.ksu.edu.sa/tafseer/tabary/sura17-aya70.html
+   Al-Qur’an, QS Al-‘Alaq 96:1–5. https://quran.com/id/al-alaq
+   Sahih Muslim 2658e, Kitab al-Qadar, fitrah. https://sunnah.com/muslim:2658e
+   Sahih al-Bukhari 6013, Kitab al-Adab, rahmah. https://sunnah.com/bukhari:6013
+   Repository proyek RA Al-Munawwaroh OS; audit penuh belum selesai. https://github.com/gunaracorp/ra-al-
+    munawaroh-os
+Catatan: terjemahan dan kutipan ayat/hadis pada dokumen ini disampaikan secara ringkas untuk kajian identitas.
+Untuk materi ajar, publikasi agama, atau penetapan kebijakan, lakukan pemeriksaan lebih lanjut oleh ahli yang
+kompeten. Dokumen ini tidak menggantikan konsultasi hukum merek atau pendapat keagamaan.
+
+
+
+
+                                                                  RA AL-MUNAWWAROH | MASTER PHILOSOPHY • 16
