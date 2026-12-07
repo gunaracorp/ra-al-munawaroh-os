@@ -55,3 +55,8 @@ Generated contact sheets and page-render PNGs are QA previews of the PDFs, not a
 - Verify the legal spelling and trademark owner against the foundation deed and official records before approving or filing.
 - No trademark registration, religious endorsement, or accessibility certification is claimed.
 - The existing application CSS and runtime have not been changed.
+
+
+## Consolidated local archive
+
+A ZIP containing the original PDFs/DOCX, logo PNG exports, app icon, DJKI preview, original brand-kit and release bundles, first-round concept images, original user-provided reference image, README, and SHA-256 manifest has been prepared locally as `RA_AL-MUNAWWAROH_COMPLETE_ARCHIVE_v0.3.zip`. It is validated as a readable ZIP archive, but it is **not uploaded to GitHub**; it is supplied as a download to transfer through a binary-capable Git workflow.
