@@ -1,23 +1,27 @@
 # Brand & Philosophy Release Inventory v0.2
 
-This inventory records the deliverables created during the RA Al-Munawwaroh logo and philosophy workstream. It distinguishes files actually committed to this Git branch from local binary outputs that are not yet present in the repository.
+This inventory covers the outputs from the first logo concept through the double-W revision and the 16-page philosophy document. It distinguishes content committed to this branch from binary design files that are still local.
 
 ## Included in this Git branch / PR
 
 | Artifact | Repository path | State |
 |---|---|---|
 | RAM-021 module README | `21-BRAND-COMMUNICATION-STORYTELLING/README.md` | Committed |
-| RAM-021 full philosophy and brand architecture | `21-BRAND-COMMUNICATION-STORYTELLING/RAM-021_BRAND_COMMUNICATION_STORYTELLING_OS.md` | Committed |
-| Brand standards | `21-BRAND-COMMUNICATION-STORYTELLING/BRAND-STANDARDS-v0.1.md` | Committed in this follow-up |
-| Editable primary logo | `21-BRAND-COMMUNICATION-STORYTELLING/assets/ra-al-munawwaroh-master.svg` | Committed |
-| Editable app icon | `21-BRAND-COMMUNICATION-STORYTELLING/assets/ra-al-munawwaroh-app-icon.svg` | Committed in this follow-up |
-| Monochrome emblem concept | `21-BRAND-COMMUNICATION-STORYTELLING/assets/ra-al-munawwaroh-monochrome.svg` | Committed in this follow-up |
-| Asset use notes | `21-BRAND-COMMUNICATION-STORYTELLING/assets/README.md` | Committed |
-| Release inventory | `21-BRAND-COMMUNICATION-STORYTELLING/RELEASE-INVENTORY-v0.2.md` | Committed in this follow-up |
+| RAM-021 brand philosophy and governance | `21-BRAND-COMMUNICATION-STORYTELLING/RAM-021_BRAND_COMMUNICATION_STORYTELLING_OS.md` | Committed |
+| Brand standards text | `21-BRAND-COMMUNICATION-STORYTELLING/BRAND-STANDARDS-v0.1.md` | Committed |
+| Exact searchable text extraction of the 16-page philosophy DOCX | `21-BRAND-COMMUNICATION-STORYTELLING/source-text/RA_AL-MUNAWWAROH_Master_Philosophy_Architecture_v0.2.txt` | Committed |
+| Exact searchable text extraction of the 2-page Brand Standards PDF | `21-BRAND-COMMUNICATION-STORYTELLING/source-text/RA_AL-MUNAWWAROH_brand_standards_v0.1.txt` | Committed |
+| Editable primary logo SVG | `21-BRAND-COMMUNICATION-STORYTELLING/assets/ra-al-munawwaroh-master.svg` | Committed |
+| Editable app icon SVG | `21-BRAND-COMMUNICATION-STORYTELLING/assets/ra-al-munawwaroh-app-icon.svg` | Committed |
+| Monochrome emblem SVG concept | `21-BRAND-COMMUNICATION-STORYTELLING/assets/ra-al-munawwaroh-monochrome.svg` | Committed |
+| Asset usage notes | `21-BRAND-COMMUNICATION-STORYTELLING/assets/README.md` | Committed |
+| Release inventory | `21-BRAND-COMMUNICATION-STORYTELLING/RELEASE-INVENTORY-v0.2.md` | Committed |
+
+The searchable text files are text extractions of the original PDF/DOCX. Page layout and some formatting are not preserved; use the original binary documents for exact print layout.
 
 ## Binary deliverables prepared locally but not committed
 
-The following generated binary outputs exist in the working session and are catalogued here so none are silently mistaken for repository contents:
+The following final files exist in the working session:
 
 - `RA_AL-MUNAWWAROH_master_logo_ivory.png`
 - `RA_AL-MUNAWWAROH_master_logo_transparent.png`
@@ -30,14 +34,24 @@ The following generated binary outputs exist in the working session and are cata
 - `RA_AL-MUNAWWAROH_brand_kit_v0.1.zip`
 - `RA_AL-MUNAWWAROH_GitHub_Release_v0.2.zip`
 
-The first-round generated visual explorations and the user-supplied reference image are also retained in the conversation's working files; they are design-history/reference material, not approved masters.
+The first-round generated visual explorations are also retained locally:
+- `a_clean_minimalist_vector_logo_on_a_creamy_off_wh.png`
+- `a_clean_professional_branding_presentation_board.png`
+- `a_clean_professional_brand_identity_board_logo.png`
+- `a_clean_professional_brand_identity_presentation.png`
+- `a_clean_vector_logo_on_a_cream_off_white_backgroun.png`
 
-**Important transfer limitation:** the GitHub connector used for this PR exposes Git blob creation for text/base64 strings, but no direct binary-file handoff from the session's local file storage. Large PDF, DOCX, PNG, JPG and ZIP files therefore cannot be truthfully marked as uploaded by this commit. The vector sources and editable written standards are included; the binary files remain to be transferred through a Git-capable local upload or another approved binary upload path.
+The original user-supplied visual reference is:
+- `b2fbd697-4fbb-4334-bee1-b01a3334e988.webp`
+
+Generated contact sheets and page-render PNGs are QA previews of the PDFs, not additional logo masters.
+
+**Important transfer limitation:** the GitHub connector available for this PR supports text commits and SVG source, but does not expose a direct binary-file upload from this session's local storage. Therefore the PNG, JPG, PDF, DOCX, ZIP, and reference image above are not committed. This file explicitly records that fact so no one mistakes the editable SVG/text sources for a complete binary transfer. Transfer those files through a normal Git client, GitHub web upload, or another approved binary-capable path before calling the archive complete.
 
 ## Naming and approval cautions
 
-- The source repository currently uses **RA AL-MUNAWAROH** (single W) in several institutional documents.
-- The requested logo in this workstream uses **RA AL-MUNAWWAROH** (double W).
+- Repository source documents use **RA AL-MUNAWAROH** (single W) in several places.
+- The requested visual wordmark uses **RA AL-MUNAWWAROH** (double W).
 - Verify the legal spelling and trademark owner against the foundation deed and official records before approving or filing.
-- No trademark registration, formal religious endorsement, or accessibility certification is claimed.
-- The existing application CSS has not been changed.
+- No trademark registration, religious endorsement, or accessibility certification is claimed.
+- The existing application CSS and runtime have not been changed.
