@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="620" viewBox="0 0 1600 620" role="img" aria-labelledby="title desc">
+  <title id="title">RA AL-MUNAWWAROH — proposed master logo</title>
+  <desc id="desc">An emerald arch shelters a growing two-leaf seedling above an open-book motif. A gold star represents hope and aspiration. The wordmark reads RA AL-MUNAWWAROH, with the descriptor Islamic and Universal Early Childhood Education.</desc>
+  <rect width="1600" height="620" fill="#F7F3E9"/>
+  <g transform="translate(35 45)">
+    <!-- Shelter / arch -->
+    <path d="M78 365 V190 C78 105 122 52 225 18 C328 52 372 105 372 190 V365"
+          fill="none" stroke="#07594F" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Hope / light -->
+    <path d="M225 95 L241 127 L273 143 L241 159 L225 191 L209 159 L177 143 L209 127 Z"
+          fill="#D4B16A"/>
+    <!-- Seedling leaves -->
+    <path d="M220 300 C168 290 143 248 147 208 C191 211 225 239 230 283 C254 233 294 209 337 211 C333 260 291 292 231 302 Z"
+          fill="#07594F"/>
+    <path d="M225 308 C225 275 224 251 216 226 M228 298 C255 268 281 247 316 232"
+          fill="none" stroke="#F7F3E9" stroke-width="7" stroke-linecap="round"/>
+    <path d="M225 302 C224 329 224 341 225 355" fill="none" stroke="#07594F" stroke-width="12" stroke-linecap="round"/>
+    <!-- Open book / learning -->
+    <path d="M45 390 C112 350 174 362 225 420 C276 362 338 350 405 390 L405 443 C330 407 273 418 225 470 C177 418 120 407 45 443 Z"
+          fill="#07594F"/>
+    <path d="M66 377 C127 350 182 375 225 420 C268 375 323 350 384 377"
+          fill="none" stroke="#D4B16A" stroke-width="20" stroke-linecap="round"/>
+    <path d="M225 420 V469" fill="none" stroke="#F7F3E9" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <path d="M500 110 V500" stroke="#D4B16A" stroke-width="3"/>
+  <g fill="#07594F">
+    <text x="555" y="175" font-family="Georgia, 'Times New Roman', serif" font-size="70" font-weight="bold" letter-spacing="3">RA</text>
+    <text x="550" y="300" font-family="Georgia, 'Times New Roman', serif" font-size="91" font-weight="bold" letter-spacing="1.5">AL-MUNAWWAROH</text>
+    <text x="560" y="374" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700" letter-spacing="2.4">ISLAMIC &amp; UNIVERSAL EARLY CHILDHOOD EDUCATION</text>
+  </g>
+  <path d="M560 408 H650 M1450 408 H1540" stroke="#D4B16A" stroke-width="5"/>
+  <text x="1050" y="470" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-style="italic" fill="#07594F">Grow with Faith • Learn for a Better Tomorrow</text>
+  <text x="800" y="580" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" letter-spacing="2" fill="#63786F">DRAFT VECTOR CONCEPT • VERIFY LEGAL SPELLING BEFORE APPROVAL</text>
+</svg>
