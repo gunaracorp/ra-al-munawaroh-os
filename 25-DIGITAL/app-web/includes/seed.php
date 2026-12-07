@@ -557,10 +557,431 @@ function seed_semua(PDO $pdo, string $mulai, int $kadensi): void
 
     // ---------- PENGATURAN ----------
     $qP = $pdo->prepare('INSERT INTO pengaturan (kunci, nilai) VALUES (?,?)');
-    $qP->execute(['versi', '1.4.0']);
+    $qP->execute(['versi', '1.5.0']);
     $qP->execute(['terpasang', hari_ini()]);
     $qP->execute(['roadmap_mulai', $mulai]);
     $qP->execute(['roadmap_kadensi', (string)$kadensi]);
 
+    // ---------- FASE 6 — KURIKULUM & KONTEN ----------
+    seed_konten_fase6($pdo);
+
     $pdo->commit();
+}
+
+/**
+ * Fase 6 — Roadmap #56–#66: seluruh konten kurikulum & konten belajar
+ * (peta tema, bank aktivitas, konten islami, sains, e-book, bank lagu).
+ * Hanya mengisi tabel yang masih kosong (idempoten) sehingga aman dipanggil
+ * dari install.php maupun migrasi pastikan_fase6().
+ */
+function seed_konten_fase6(PDO $pdo): void
+{
+    // ---------- PETA KURIKULUM TEMATIK (#56) — 40 minggu efektif ----------
+    if ((int)$pdo->query('SELECT COUNT(*) FROM peta_tema')->fetchColumn() === 0) {
+        $peta = [
+            [1, 1, 'Diriku', 'Diri Saya yang Unik', 'Sosial Emosional', 'Anak mengenalkan diri: nama, usia, dan hal yang disukai dengan percaya diri.', '🙋'],
+            [2, 1, 'Diriku', 'Anggota Tubuh & Indraku', 'Kognitif', 'Anak menyebut fungsi mata, telinga, hidung, dan tangan lewat permainan indra.', '👀'],
+            [3, 1, 'Diriku', 'Suka & Tidak Suka Saya', 'Sosial Emosional', 'Anak menyampaikan kesukaan dan perasaannya dengan kata-kata sederhana.', '🌈'],
+            [4, 1, 'Diriku', 'Perasaan Saya', 'Sosial Emosional', 'Anak mengenali emosi senang, sedih, dan marah serta cara tenang mengeluarkannya.', '😊'],
+            [5, 1, 'Keluargaku', 'Anggota Keluargaku', 'Sosial Emosional', 'Anak menyebut anggota keluarga dan menunjukkan sayang dengan pelukan hangat.', '👨‍👩‍👧'],
+            [6, 1, 'Keluargaku', 'Pekerjaan di Rumah', 'Kognitif', 'Anak mengenal pekerjaan ayah, ibu, dan membantu tugas ringan di rumah.', '🧹'],
+            [7, 1, 'Keluargaku', 'Rumahku Nyaman', 'Fisik Motorik', 'Anak merapikan mainan dan menjaga kebersihan ruangannya sendiri.', '🏠'],
+            [8, 1, 'Sekolahku', 'Teman & Guru Baru', 'Sosial Emosional', 'Anak menyapa teman dan guru dengan salam serta bergantian dengan sopan.', '🏫'],
+            [9, 1, 'Sekolahku', 'Kelas & Alat Belajarku', 'Kognitif', 'Anak mengenal sudut kelas dan merawat alat belajar bersama-sama.', '✏️'],
+            [10, 1, 'Kebiasaan Sehat', 'Makanan Sehat Cermat', 'Kognitif', 'Anak membedakan makanan sehat dan jarang, serta cuci tangan sebelum makan.', '🍎'],
+            [11, 1, 'Kebiasaan Sehat', 'Bersih Diri Mandiri', 'Fisik Motorik', 'Anak berlatih mandi, menyikat gigi, dan memakai pakaian dengan tertib.', '🧼'],
+            [12, 1, 'Kebiasaan Sehat', 'Tidur & Istirahat Cukup', 'Nilai Agama & Moral', 'Anak mempraktikkan adab tidur: wudhu, baca doa, dan tidur di jam yang sama.', '🛏️'],
+            [13, 1, 'Lingkunganku', 'Rumah & Jalan di Sekitarku', 'Kognitif', 'Anak mengenali rute rumah-sekolah dan aturan aman berjalan di jalan.', '🛣️'],
+            [14, 1, 'Lingkunganku', 'Tempat Ibadahku', 'Nilai Agama & Moral', 'Anak mengenal masjid sebagai rumah Allah dan adab di dalamnya.', '🕌'],
+            [15, 1, 'Lingkunganku', 'Pasar & Toko', 'Bahasa', 'Anak bermain peran jual-beli sambil mengenal uang kertas dan koin.', '🛒'],
+            [16, 1, 'Profesi', 'Guru & Dokter', 'Sosial Emosional', 'Anak menirukan peran guru dan dokter serta menghormati jasa mereka.', '👩‍⚕️'],
+            [17, 1, 'Profesi', 'Petani & Nelayan', 'Kognitif', 'Anak mengenal petani dan nelayan yang menyediakan makanan untuk kita.', '🌾'],
+            [18, 1, 'Kendaraan', 'Kendaraan Darat', 'Kognitif', 'Anak mengelompokkan kendaraan darat dan aturan naik kendaraan yang aman.', '🚗'],
+            [19, 1, 'Kendaraan', 'Kendaraan Air & Udara', 'Seni', 'Anak membuat kapal dan pesawat dari kertas serta menyebut fungsinya.', '✈️'],
+            [20, 1, 'Pameran Mini', 'Aku Bisa! Penutup Semester 1', 'Seni', 'Anak menampilkan satu karya terbaiknya dan menceritakannya di depan kelas.', '🎪'],
+            [21, 2, 'Alam Semesta', 'Siang & Malam', 'Kognitif', 'Anak membandingkan kegiatan siang dan malam serta urutan harinya.', '☀️'],
+            [22, 2, 'Alam Semesta', 'Bintang, Bulan & Matahari', 'Kognitif', 'Anak mengenal matahari siang dan bulan malam sebagai ciptaan Allah.', '🌙'],
+            [23, 2, 'Alam Semesta', 'Cuaca Ceria', 'Bahasa', 'Anak menyebut cuaca cerah, hujan, dan berangin serta kesiapan saat hujan.', '🌦️'],
+            [24, 2, 'Binatang', 'Binatang Peliharaan', 'Sosial Emosional', 'Anak mengenal binatang peliharaan dan cara merawatnya dengan lembut.', '🐈'],
+            [25, 2, 'Binatang', 'Binatang Ternak', 'Kognitif', 'Anak menyebut binatang ternak dan hasilnya: susu, telur, dan daging.', '🐄'],
+            [26, 2, 'Binatang', 'Binatang Liar & Laut', 'Seni', 'Anak menirukan gerak binatang dan menyusun galeri binatang kelasnya.', '🐠'],
+            [27, 2, 'Tanaman', 'Dari Bibit Menjadi Pohon', 'Kognitif', 'Anak mengamati kecambah dan menyebut kebutuhan tanaman: air, udara, cahaya.', '🌱'],
+            [28, 2, 'Tanaman', 'Sayuran & Buah Lokal', 'Bahasa', 'Anak menyebut sayur dan buah khas Tasikmalaya serta rasanya.', '🍆'],
+            [29, 2, 'Tanaman', 'Merawat Kebun Sekolah', 'Fisik Motorik', 'Anak menyiram dan membersihkan kebun sekolah dengan alat kecil aman.', '🪴'],
+            [30, 2, 'Air & Tanah', 'Air di Sekitarku', 'Kognitif', 'Anak mengenal wujud air dan hemat air di rumah serta sekolah.', '💧'],
+            [31, 2, 'Air & Tanah', 'Tanah, Batu & Pasir', 'Fisik Motorik', 'Anak menjelajah tekstur tanah, batu, dan pasir dengan tangan terbuka.', '🪨'],
+            [32, 2, 'Musik & Gerak', 'Alat Musik Sederhana', 'Seni', 'Anak membuat giring-giring dan membunyikan ritme cepat serta lambat.', '🪇'],
+            [33, 2, 'Musik & Gerak', 'Tari & Gerak Ceria', 'Seni', 'Anak menampilkan gerak lagu daerah dengan percaya diri.', '💃'],
+            [34, 2, 'Kisah Para Nabi', 'Teladan Para Nabi', 'Nilai Agama & Moral', 'Anak mendengar kisah nabi dan menyebut satu pelajaran baiknya.', '📖'],
+            [35, 2, 'Akhlak Baik', 'Berkata & Berbuat Baik', 'Nilai Agama & Moral', 'Anak mempraktikkan kata tolong, terima kasih, dan maaf dalam kegiatan.', '💬'],
+            [36, 2, 'Gotong Royong', 'Membantu Bersama', 'Sosial Emosional', 'Anak ikut kerja bakti mini kelas: menyapu, menyusun, dan membereskan.', '🤝'],
+            [37, 2, 'Negaraku', 'Indonesia Kebanggaanku', 'Seni', 'Anak menyanyikan lagu nasional sederhana dan mengenal bendera merah putih.', '🇮🇩'],
+            [38, 2, 'Budaya Sunda', 'Adat & Bahasa Sunda', 'Bahasa', 'Anak mengenal sapaan Sunda, makanan khas, dan mainan tradisional.', '🎭'],
+            [39, 2, 'Siap Naik Kelas', 'Semangat Menjadi Kakak Kelas', 'Sosial Emosional', 'Anak menceritakan kebanggaan dan persiapan menempuh kelas berikutnya.', '🎒'],
+            [40, 2, 'Syukur Penutup', 'Alhamdulillah Setahun Belajar', 'Nilai Agama & Moral', 'Anak menceritakan perkembangannya setahun dan berdoa syukur bersama.', '🤲'],
+        ];
+        $qPt = $pdo->prepare('INSERT INTO peta_tema (minggu, semester, tema, sub_tema, fokus, capaian, emoji) VALUES (?,?,?,?,?,?,?)');
+        foreach ($peta as $p) {
+            $qPt->execute($p);
+        }
+    }
+
+    // ---------- BANK 100+ AKTIVITAS (#57) — 108 aktivitas terkurasi ----------
+    if ((int)$pdo->query('SELECT COUNT(*) FROM aktivitas')->fetchColumn() === 0) {
+        // [judul, kategori, kelompok, tingkat, dimensi, alat, langkah, capaian, emoji, di_rumah]
+        $aktivitas = [
+            // --- Iman & Adab ---
+            ['Wudhu Berurutan Bersama', 'Iman & Adab', 'semua', 1, 'Nilai Agama & Moral', 'Air bersih, gayung kecil', 'Anak menirukan urutan wudhu sambil menyebut tiap langkah, lalu berdoa sebelum masuk kelas.', 'Anak hafal urutan wudhu dan tekun melakukannya.', '🚰', 1],
+            ['Kartu Kalimat Thayyibah', 'Iman & Adab', 'semua', 2, 'Nilai Agama & Moral', 'Kartu gambar kalimat thayyibah', 'Anak memilih kartu (alhamdulillah, subhanallah, masya Allah) dan menggunakannya saat pas kejadian hari itu.', 'Anak memakai kalimat thayyibah dalam situasi nyata.', '🎴', 1],
+            ['Adab Makan ala Warung Mini', 'Iman & Adab', 'A', 1, 'Nilai Agama & Moral', 'Piring mainan, makanan tiruan', 'Anak berdoa sebelum makan, makan dengan tangan kanan, tidak bicara dengan mulut penuh, dan berdoa selesai makan.', 'Anak mempraktikkan adab makan dari awal hingga akhir.', '🍽️', 1],
+            ['Menyapa Seperti Nabi', 'Iman & Adab', 'semua', 1, 'Nilai Agama & Moral', 'Tanpa alat', 'Anak berlatih salam, jabat tangan, dan menjawab salam dengan senyum membentuk lingkaran sapa.', 'Anak menyapa dengan salam dan senyum tanpa diminta.', '🤝', 0],
+            ['Kisah Nabi Minggu Ini', 'Iman & Adab', 'semua', 2, 'Nilai Agama & Moral', 'Buku kisah nabi bergambar', 'Guru membacakan satu kisah nabi, anak menceritakan kembali bagian favoritnya dengan bahasa sendiri.', 'Anak menyebut satu pelajaran baik dari kisah nabi.', '📖', 1],
+            ['Kejujuran Koin Emas', 'Iman & Adab', 'B', 2, 'Nilai Agama & Moral', 'Koin mainan, kotak amanah', 'Setiap anak menyimpan koin titipan satu hari; yang mengembalikan utuh mendapat stempel amanah.', 'Anak merawat titipan dan mengembalikannya utuh.', '🪙', 0],
+            ['Doa Sebelum Tidur di Rumah', 'Iman & Adab', 'semua', 1, 'Nilai Agama & Moral', 'Kartu doa tidur', 'Keluarga membantu anak membaca doa tidur dan mencentang kartu setiap malam selama sepekan.', 'Anak membiasakan doa tidur tanpa diingatkan.', '🌙', 1],
+            ['Berzikir Saat Berjalan', 'Iman & Adab', 'semua', 2, 'Nilai Agama & Moral', 'Tanpa alat', 'Saat antre atau berjalan di halaman, anak berzikir subhanallah sambil menghitung jari 33 kali.', 'Anak tenang dan hafal zikir harian.', '👣', 1],
+            ['Teman Shalat Mini', 'Iman & Adab', 'B', 2, 'Nilai Agama & Moral', 'Sajadah kecil', 'Anak berpasangan menirukan gerak shalat berurutan bergantian sebagai imam kecil dan makmum.', 'Anak menirukan gerak shalat dengan tertib.', '🕋', 0],
+            ['Peta Tempat Ibadah', 'Iman & Adab', 'B', 3, 'Nilai Agama & Moral', 'Gambar masjid dan tempat ibadah lain', 'Anak mengelompokkan gambar tempat ibadah dan menyebut nama serta adabnya dengan hormat.', 'Anak menghormati tempat ibadah dan adabnya.', '🗺️', 0],
+            ['Hadits Mini Cinta Bersih', 'Iman & Adab', 'B', 3, 'Nilai Agama & Moral', 'Kartu hadits pendek bergambar', 'Anak menghafal satu hadits pendek tentang cinta bersih dan mengaitkannya dengan cuci tangan sebelum makan.', 'Anak hafal satu hadits pendek dan praktiknya.', '💛', 0],
+            ['Pohon Amal Kelas', 'Iman & Adab', 'semua', 2, 'Nilai Agama & Moral', 'Pohon karton, daftar tempel', 'Setiap amal baik hari itu ditulis di daftar tempel; kelas melihat pohon amalnya makin rimbun tiap pekan.', 'Anak bangga beramal dan meneladan teman.', '🌳', 0],
+
+            // --- Bahasa ---
+            ['Tebak Nama Benda di Kantong', 'Bahasa', 'A', 1, 'Bahasa', 'Kantong rahasia, benda aman', 'Anak meraba benda dalam kantong lalu menebak namanya dan menyebut suara awalnya.', 'Anak mengenali suara awal nama benda.', '🎒', 1],
+            ['Cerita Berantai Kelas', 'Bahasa', 'B', 3, 'Bahasa', 'Tanpa alat', 'Guru membuka satu kalimat, tiap anak menambah satu kalimat sampai jadi cerita kelas utuh.', 'Anak menyusun kalimat runtut dan mendengarkan teman.', '🧵', 0],
+            ['Lomba Lari Kartu Huruf', 'Bahasa', 'A', 1, 'Bahasa', 'Kartu huruf besar', 'Guru menyebut huruf, anak berlari menjumpai kartu yang tepat lalu menyebut kata yang berawalan huruf itu.', 'Anak cepat mengenal bentuk huruf.', '🏃', 0],
+            ['Rangkai Suku Kata', 'Bahasa', 'A', 2, 'Bahasa', 'Kartu suku kata', 'Anak menyusun dua kartu suku kata menjadi kata sederhana: bu-ku, ma-ta, sa-pi.', 'Anak merangkai suku kata menjadi kata.', '🔤', 1],
+            ['Sirkus Cerita Gambar', 'Bahasa', 'semua', 2, 'Bahasa', 'Kartu gambar adegan', 'Anak memilih satu gambar dan bercerita tiga kalimat: siapa, di mana, sedang apa.', 'Anak bercerita tiga kalimat runtut.', '🖼️', 1],
+            ['Pojok Baca Pasangan', 'Bahasa', 'semua', 1, 'Bahasa', 'Buku gambar kelas', 'Anak berdua membaca gambar bergantian: satu menunjuk, satu menyebut, lalu bertukar peran.', 'Anak gemar membaca gambar bersama teman.', '📚', 0],
+            ['Tepuk Suku Kata', 'Bahasa', 'A', 1, 'Bahasa', 'Tanpa alat', 'Guru menyebut kata, anak menepuk jumlah suku katanya: ma-ta (dua tepuk), pi-sang (dua).', 'Anak memecah kata menjadi suku kata.', '👏', 1],
+            ['Surat untuk Ibu Guru', 'Bahasa', 'B', 3, 'Bahasa', 'Kertas, crayon', 'Anak menulis surat gambar untuk guru lalu mempresentasikan isinya satu kalimat.', 'Anak menggambarkan ide dan menyampaikannya.', '💌', 0],
+            ['Lomba Kata Ekspresi', 'Bahasa', 'semua', 2, 'Bahasa', 'Tanpa alat', 'Guru menyebut kata emosi, anak mengucapkannya dengan ekspresi dan nada yang cocok.', 'Anak mengenali nada bicara dan emosi.', '🎭', 1],
+            ['Berburu Kartu Kata', 'Bahasa', 'B', 2, 'Bahasa', 'Kartu kata pendek', 'Anak berburu kartu kata dan menempelkannya pada benda yang benar di kelas.', 'Anak mengaitkan tulisan dengan benda nyata.', '🔍', 0],
+            ['Wayang Jari Keluarga', 'Bahasa', 'A', 1, 'Bahasa', 'Panggung kardus, spidol wajah', 'Anak menampilkan wayang jari keluarganya dan mengenalkan tiap anggota dalam kalimat sederhana.', 'Anak berbicara di depan kelas dengan tenang.', '🖐️', 1],
+            ['Tebak Bunyi di Sekitar', 'Bahasa', 'A', 1, 'Bahasa', 'Bunyi sekitar kelas', 'Anak menutup mata, mendengarkan bunyi sekitar (kipas, burung, kendaraan) lalu menamakannya.', 'Anak peka mendengar dan menyebut bunyi.', '👂', 1],
+
+            // --- Numerasi ---
+            ['Tangga Angka Lompat', 'Numerasi', 'A', 1, 'Kognitif', 'Tangga angka karton di lantai', 'Anak melompat di tangga angka sambil membilang naik 1-10, turun 10-1 bergantian.', 'Anak membilang maju dan mundur dengan gerak.', '🔢', 0],
+            ['Warung Buah Koin Kertas', 'Numerasi', 'B', 2, 'Kognitif', 'Buah tiruan, koin kertas', 'Anak berbelanja buah dengan koin, menghitung sisa koin dan jumlah buah yang dibawa pulang.', 'Anak menghitung jumlah dan sisa dengan benda.', '🛒', 0],
+            ['Pola Batik Karton', 'Numerasi', 'B', 2, 'Kognitif', 'Kartu pola batik Tasikmalaya', 'Anak melanjutkan pola warna batik sederhana ABAB lalu membuat pola versinya sendiri.', 'Anak menyusun dan melanjutkan pola.', '🧵', 1],
+            ['Kotak Berat dan Ringan', 'Numerasi', 'A', 1, 'Kognitif', 'Dua kotak isi berbeda', 'Anak mengangkat dua kotak dan membandingkan mana yang lebih berat lalu mengurutkan tiga kotak.', 'Anak membandingkan berat dan mengurutkan.', '⚖️', 1],
+            ['Taman Bentuk Geometri', 'Numerasi', 'A', 1, 'Kognitif', 'Bentuk geometri kayu', 'Anak menyusun rumah dan pohon dari lingkaran, segitiga, dan persegi sambil menyebut namanya.', 'Anak menyusun gambar dari bentuk geometri.', '🔺', 1],
+            ['Urutan Tinggi Pendek', 'Numerasi', 'A', 1, 'Kognitif', 'Tanpa alat', 'Anak berpasangan membandingkan tinggi badan lalu berdiri berurut dari yang terpendek.', 'Anak mengurutkan tinggi dan memakai kata tinggi-pendek.', '📏', 0],
+            ['Jam Kegiatanku', 'Numerasi', 'B', 3, 'Kognitif', 'Jam kertas berjarum', 'Anak menggeser jarum jam ke waktu kegiatan: jam 8 pagi belajar, jam 10 makan buah.', 'Anak mengaitkan waktu dengan kegiatan harian.', '🕐', 0],
+            ['Sepuluh Kartu Anak Ayam', 'Numerasi', 'A', 1, 'Kognitif', 'Kartu anak ayam', 'Anak mengurutkan 10 kartu anak ayam sambil menyanyikan berhitung mundur dari sepuluh.', 'Anak berhitung mundur 10-1 dengan senang.', '🐣', 1],
+            ['Kancing Berpasangan Angka', 'Numerasi', 'A', 2, 'Kognitif', 'Kancing warna, kartu angka', 'Anak memasangkan kancing sebanyak angka pada kartu: kartu 3 diisi 3 kancing merah.', 'Anak mengaitkan bilangan dengan banyaknya benda.', '🔘', 1],
+            ['Sandal Karton Ukuran', 'Numerasi', 'A', 2, 'Kognitif', 'Sandal karton beragam ukuran', 'Anak mengurutkan sandal karton dari terkecil ke terbesar dan menyebut urutannya.', 'Anak mengurutkan ukuran panjang.', '🩴', 1],
+            ['Berburu Angka di Kelas', 'Numerasi', 'semua', 2, 'Kognitif', 'Stiker angka tersembunyi', 'Anak mencari angka yang disembunyikan guru lalu menunjuk benda sebanyak angka yang ia temukan.', 'Anak mengaitkan angka dengan banyaknya benda.', '🕵️', 0],
+            ['Bagi Kue Rata', 'Numerasi', 'B', 3, 'Kognitif', 'Kue plastisin, pisau plastik', 'Anak membagi kue plastisin dua dan tiga bagian sebesar mungkin untuk tiap teman.', 'Anak memahami pembagian yang adil sederhana.', '🎂', 0],
+
+            // --- Sains ---
+            ['Sikat Gigi Cangkang Telur', 'Sains', 'semua', 2, 'Kognitif', 'Cangkang telur, sikat gigi, pasta gigi', 'Cangkang telur direndam teh semalam; anak menyikat dan melihat bedanya dengan yang tidak disikat.', 'Anak memahami pentingnya menyikat gigi.', '🥚', 1],
+            ['Kecambah di Botol Bening', 'Sains', 'B', 2, 'Kognitif', 'Botol bening, kapas, kacang hijau', 'Anak menempel kacang pada kapas basah di botol bening dan mengamati tunas tiap hari seminggu.', 'Anak mengamati pertumbuhan dari biji.', '🫘', 1],
+            ['Selamatkan Mainan dari Es', 'Sains', 'A', 1, 'Kognitif', 'Es beku berisi mainan kecil', 'Mainan dibekukan dalam es; anak memikirkan cara melelehkan paling cepat tanpa memukul.', 'Anak mencoba ide mencairkan es dengan aman.', '🧊', 1],
+            ['Panggung Bayangan Senter', 'Sains', 'A', 1, 'Kognitif', 'Senter, boneka karton', 'Di ruang redup, anak membuat bayangan hewan dan mengubah ukurannya dengan jarak senter.', 'Anak memahami cahaya membuat bayangan.', '🔦', 1],
+            ['Tenggelam atau Mengapung', 'Sains', 'A', 1, 'Kognitif', 'Bak air kecil, benda aman', 'Anak menebak benda tenggelam atau mengapung lalu menguji dan menempel hasilnya di papan.', 'Anak menguji dugaan dan mencatat hasil.', '🛁', 1],
+            ['Magnet Pemburu Klip', 'Sains', 'B', 2, 'Kognitif', 'Magnet kecil, klip, benda campur', 'Anak menyusupkan magnet melalui kertas untuk mengangkat klip dan mencari benda yang tertarik.', 'Anak menemukan benda yang ditarik magnet.', '🧲', 1],
+            ['Hujan dalam Gelas', 'Sains', 'B', 2, 'Kognitif', 'Gelas bening, busa sabun, air pewarna', 'Busa sabun di atas air; tetes pewarna jatuh menembus busa seperti hujan — dipandu pendamping.', 'Anak melihat peristiwa hujan versi mini.', '🌧️', 1],
+            ['Pelangi dalam Gelas', 'Sains', 'B', 3, 'Kognitif', 'Gelas bening, sirup beda warna', 'Pendamping menuang sirup paling manis paling bawah; anak menyebut warna dan urutannya.', 'Anak mengamati lapisan warna tersusun.', '🌈', 1],
+            ['Balon Berdansa Listrik', 'Sains', 'A', 1, 'Kognitif', 'Balon, kain wol', 'Anak menggosok balon ke kain lalu menempelkannya di dinding atau membuat rambut kertas berdiri.', 'Anak melihat listrik statis sederhana.', '🎈', 1],
+            ['Telepon Gelas Tali', 'Sains', 'B', 3, 'Kognitif', 'Dua gelas, tali benang panjang', 'Tali diikat ke dua gelas; ditarik lurus, anak berbisik dan temannya mendengar getarannya.', 'Anak menemukan suara berjalan lewat tali.', '📞', 1],
+            ['Susu Warna Berputar', 'Sains', 'B', 2, 'Kognitif', 'Susu, piring, pewarna makanan, sabun cair', 'Tetes pewarna di susu; sentuh sabun cair di tengah dan warna berputar indah — dipandu pendamping.', 'Anak menyaksikan warna bergerak oleh sabun.', '🥛', 1],
+            ['Perahu Kertas Jagoan', 'Sains', 'A', 2, 'Kognitif', 'Kertas, bak air, kelereng', 'Anak membuat perahu kertas lalu menguji berapa kelereng yang masih membuatnya mengapung.', 'Anak menguji daya muat perahu sederhana.', '⛵', 1],
+
+            // --- Seni ---
+            ['Lukisan Jari Keluargaku', 'Seni', 'A', 1, 'Seni', 'Cat jari, kertas besar', 'Anak mencetak jari menjadi lingkaran besar lalu menambahkan wajah ceria tiap anggota keluarga.', 'Anak mengekspresikan keluarga lewat cat jari.', '🖌️', 1],
+            ['Origami Kupu-kupu', 'Seni', 'B', 2, 'Seni', 'Kertas origami warna', 'Anak melipat kertas jadi kupu-kupu dan menghias sayapnya dengan pola bebas.', 'Anak melipat dengan teliti dan menghias karya.', '🦋', 1],
+            ['Mozaik Warna Karton', 'Seni', 'B', 3, 'Seni', 'Kacang/kancing warna, lem aman, karton', 'Anak menempel bahan warna membentuk gambar rumah atau bunga di karton.', 'Anak menyusun gambar dari bahan nyata.', '🧱', 0],
+            ['Giring-Giring Buatan Sendiri', 'Seni', 'semua', 1, 'Seni', 'Dua gelas plastik, biji kering, selotip', 'Anak membuat giring-giring dari dua gelas dan biji kering lalu membunyikan ritme cepat dan lambat.', 'Anak membuat dan memainkan alat musik sederhana.', '🪇', 1],
+            ['Tari Sunda Mini', 'Seni', 'B', 2, 'Seni', 'Musik degung ringan', 'Anak menirukan gerak tangan tari Sunda sederhana sambil menyapa "sampurasun".', 'Anak menampilkan gerak tari daerah dengan bangga.', '💃', 0],
+            ['Kolase Koran Bekas', 'Seni', 'semua', 2, 'Seni', 'Koran bekas sobekan, lem, karton', 'Anak menyobek dan menempel koran membentuk huruf awal namanya.', 'Anak membentuk huruf dari kolase.', '📰', 1],
+            ['Cetakan Daun Cantik', 'Seni', 'A', 1, 'Seni', 'Daun berbeda bentuk, cat, kertas', 'Anak mencetak daun dengan cat dan membaca bentuk urat daun yang muncul.', 'Anak mengenal bentuk daun lewat cetakan.', '🍃', 1],
+            ['Bendera Mini Merah Putih', 'Seni', 'B', 2, 'Seni', 'Kertas merah putih, tali, stik es krim', 'Anak membuat bendera mini untuk menghias kelas menjelang hari kemerdekaan.', 'Anak membuat karya bertema nasional.', '🇮🇩', 1],
+            ['Boneka Kaos Kaki', 'Seni', 'B', 3, 'Seni', 'Kaos kaki, kancing, isoli', 'Anak membuat boneka kaos kaki sederhana dan memberinya nama serta watak.', 'Anak mencipta karya tiga dimensi sederhana.', '🧦', 1],
+            ['Mural Bersama Teman', 'Seni', 'semua', 2, 'Seni', 'Kertas gulung besar, crayon', 'Kelas menggambar satu tema besar bersama: setiap anak satu bagian, hasilnya satu mural.', 'Anak berkolaborasi dalam karya besar.', '🖍️', 0],
+            ['Topeng Binatang Karton', 'Seni', 'A', 1, 'Seni', 'Karton, tali, spidol', 'Anak membuat topeng binatang lalu menirukan suara dan geraknya.', 'Anak berkarya dan berperan sebagai binatang.', '🦊', 1],
+            ['Menara Kardus Kelas', 'Seni', 'semua', 3, 'Seni', 'Kardus bekas kecil', 'Anak menyusun kardus menjadi kota mini kelas dan menamai tiap menara.', 'Anak merancang bangunan dari bahan bekas.', '🏰', 0],
+
+            // --- Motorik Halus ---
+            ['Meronce Manik-Manik', 'Motorik Halus', 'A', 2, 'Fisik Motorik', 'Manik besar, tali', 'Anak meronce manik mengikuti pola warna guru lalu merancang polanya sendiri.', 'Anak meronce sesuai pola dengan mantap.', '📿', 1],
+            ['Jemuran Kain Mini', 'Motorik Halus', 'A', 1, 'Fisik Motorik', 'Jepit kayu, kain kecil, tali', 'Anak menjepit kain ke tali jemuran mini sesuai warna yang disebut.', 'Anak menjepit dengan jempol dan telunjuk kuat.', '🧺', 1],
+            ['Kelereng Sendok Estafet', 'Motorik Halus', 'B', 2, 'Fisik Motorik', 'Sendok, kelereng, mangkuk', 'Anak memindahkan kelereng dengan sendok dari mangkuk ke mangkuk tanpa jatuh.', 'Anak mengendalikan tangan dengan presisi.', '🥄', 1],
+            ['Gunting Jalur Bergelombang', 'Motorik Halus', 'B', 2, 'Fisik Motorik', 'Gunting aman, kertas bergaris', 'Anak menggunting mengikuti jalur lurus lalu bergelombang dengan aman.', 'Anak menggunting mengikuti garis.', '✂️', 1],
+            ['Jahit Kartu Huruf', 'Motorik Halus', 'A', 1, 'Fisik Motorik', 'Karton berlubang, benang warna', 'Anak menjahit karton berlubang dengan benang membentuk huruf awal namanya.', 'Anak melatih koordinasi mata dan tangan.', '🧶', 1],
+            ['Stiker Jejak Bintang', 'Motorik Halus', 'A', 1, 'Fisik Motorik', 'Stiker bintang, papan titik', 'Anak menempel stiker mengikuti jejak titik membentuk bulan dan bintang.', 'Anak menempel kecil dengan teliti.', '⭐', 1],
+            ['Tutup Botol Pasangan', 'Motorik Halus', 'A', 2, 'Fisik Motorik', 'Botol beragam ukuran', 'Anak membuka dan menutup botol sesuai ukuran tutupnya secara bergantian.', 'Anak memutar tutup dengan jari semakin cekatan.', '🧴', 1],
+            ['Lukisan Titik Cotton Bud', 'Motorik Halus', 'A', 1, 'Fisik Motorik', 'Cotton bud, cat, kertas', 'Anak mewarnai gambar dengan titik-titik cotton bud membentuk bunga.', 'Anak menitik cat dengan sabar.', '🌸', 1],
+            ['Adonan Huruf Rapi', 'Motorik Halus', 'B', 2, 'Fisik Motorik', 'Plastisin', 'Anak memilin adonan membentuk huruf hijaiyah atau alfabet sesuai huruf minggu ini.', 'Anak membentuk huruf dengan otot jari.', '🌀', 1],
+            ['Kancing Baju Latihan', 'Motorik Halus', 'B', 3, 'Fisik Motorik', 'Papan latihan kancing baju', 'Anak melatih membuka dan mengancing papan latihan baju berpasangan.', 'Anak mengancing baju sendiri dengan mandiri.', '👕', 1],
+            ['Menara Balok Tipis', 'Motorik Halus', 'A', 2, 'Fisik Motorik', 'Balok kecil', 'Anak menyusun menara balok kecil setinggi mungkin tanpa roboh, dihitung bersama.', 'Anak menyeimbangkan tangan saat menyusun.', '🧱', 1],
+            ['Mengikis Sabun Aman', 'Motorik Halus', 'B', 3, 'Fisik Motorik', 'Sabun padat, pengikis kayu aman', 'Dipandu penuh, anak mengikis sabun dengan pengikis kayu aman mengikuti garis.', 'Anak mengendalikan alat dengan arahan pendamping.', '🧼', 0],
+
+            // --- Motorik Kasar ---
+            ['Lompat Lingkaran Warna', 'Motorik Kasar', 'A', 1, 'Fisik Motorik', 'Lingkaran lantai warna', 'Anak melompat lingkaran sesuai warna yang disebut guru tanpa menyentuh garis.', 'Anak melompat dengan keseimbangan bagus.', '🟢', 0],
+            ['Jalan di Atas Tali', 'Motorik Kasar', 'semua', 1, 'Fisik Motorik', 'Tali di lantai', 'Anak berjalan di atas tali lurus lalu zig-zag dengan tangan di samping menjaga keseimbangan.', 'Anak berjalan di jalur sempit dengan mantap.', '➰', 0],
+            ['Lempar Bola ke Keranjang', 'Motorik Kasar', 'B', 2, 'Fisik Motorik', 'Bola kecil, keranjang', 'Anak melempar bola ke keranjang dari jarak bertahap dan mencatat rekor kelasnya.', 'Anak melempar dengan target yang makin akurat.', '🏀', 0],
+            ['Estafet Sendok Bola Pingpong', 'Motorik Kasar', 'B', 2, 'Fisik Motorik', 'Sendok, bola pingpong', 'Anak berestafet membawa bola di sendok tanpa jatuh, jalan dan lari bergantian.', 'Anak bergerak cepat dengan kendali baik.', '🥢', 0],
+            ['Senam Ceria Lagu Anak', 'Motorik Kasar', 'semua', 1, 'Fisik Motorik', 'Lagu senam anak', 'Anak mengikuti senam lagu populer anak sambil menirukan gerak guru dengan semangat.', 'Anak mengikuti rangkaian senam penuh semangat.', '🤸', 1],
+            ['Merangkak Gua Karton', 'Motorik Kasar', 'A', 1, 'Fisik Motorik', 'Gua dari karton atau kursi', 'Anak merangkak menembus gua karton dan keluar dari sisi lain tanpa menyenggol dindingnya.', 'Anak merangkak dengan koordinasi bagus.', '🕳️', 0],
+            ['Sentuh Bagian Tubuh', 'Motorik Kasar', 'A', 1, 'Fisik Motorik', 'Tanpa alat', 'Guru menyebut bagian tubuh, anak menyentuhnya cepat sambil berdiri di satu kaki kadang-kadang.', 'Anak cepat merespons dan menjaga keseimbangan.', '🖐️', 1],
+            ['Tendang Gerbang Botol', 'Motorik Kasar', 'B', 2, 'Fisik Motorik', 'Bola, botol susun', 'Anak menendang bola menyasar gerbang botol dari jarak dekat lalu makin jauh.', 'Anak menendang dengan arah yang terarah.', '⚽', 0],
+            ['Balon Tak Jatuh', 'Motorik Kasar', 'semua', 1, 'Fisik Motorik', 'Balon', 'Anak menepuk balon agar tak jatuh ke lantai, dihitung berapa kali tepukan bertahan.', 'Anak bergerak dinamis menjaga balon tetap naik.', '🎈', 1],
+            ['Ikan-Ikan Berenang', 'Motorik Kasar', 'semua', 1, 'Fisik Motorik', 'Tanpa alat', 'Anak berbaris menirukan ikan berenang mengikuti kepala baris, belok kanan-kiri mengikuti aba-aba.', 'Anak berbaris dan mengikuti arah dengan tertib.', '🐟', 0],
+            ['Tarik Sarung Bantal', 'Motorik Kasar', 'B', 3, 'Fisik Motorik', 'Sarung bantal ringan', 'Anak berdua menarik sarung bantal ringan dengan tenaga seimbang, yang kalah beri pujian.', 'Anak bermain tanding dengan tenaga terkendali.', '🪢', 0],
+            ['Yoga Pohon dan Perahu', 'Motorik Kasar', 'semua', 2, 'Fisik Motorik', 'Matras', 'Anak menirukan pose yoga sederhana: pohon (berdiri satu kaki) dan perahu (duduk lempeng).', 'Anak menahan pose sederhana dengan tenang.', '🧘', 1],
+
+            // --- Alam & Lingkungan ---
+            ['Biji Jagung di Gelas', 'Alam & Lingkungan', 'B', 2, 'Kognitif', 'Gelas, tanah, biji jagung', 'Anak menanam biji jagung di gelas bertuliskan namanya dan menyiram tiap hari sekolah.', 'Anak merawat tanaman dan mencatat pertumbuhannya.', '🌽', 0],
+            ['Berburu Bentuk Daun', 'Alam & Lingkungan', 'semua', 1, 'Kognitif', 'Halaman sekolah, kantong kecil', 'Anak mengumpulkan tiga daun berbeda bentuk dan menyebut perbedaannya di kelas.', 'Anak mengamati variasi bentuk daun.', '🍂', 0],
+            ['Wisata Halaman: Siapa yang Tinggal di Sana', 'Alam & Lingkungan', 'semua', 1, 'Kognitif', 'Kaca pembesar', 'Anak menjelajah halaman dengan kaca pembesar mencari semut, kupu-kupu, dan cacing tanpa menyentuh.', 'Anak mengamati makhluk hidup dengan hormat.', '🐞', 0],
+            ['Hemat Air Ahli Kecil', 'Alam & Lingkungan', 'semua', 1, 'Sosial Emosional', 'Keran air', 'Anak berlatih menutup keran saat selesai dan menyiram tanaman secukupnya saja.', 'Anak membiasakan hemat air di sekolah.', '💧', 1],
+            ['Memilah Sampah Kelas', 'Alam & Lingkungan', 'B', 2, 'Kognitif', 'Tong basah dan kering mini', 'Anak membuang sampah ke tong yang tepat dan mencatat banyaknya sampah basah hari ini.', 'Anak memilah sampah basah dan kering.', '🗑️', 0],
+            ['Jejak Kaki di Alam', 'Alam & Lingkungan', 'A', 1, 'Fisik Motorik', 'Halaman, pasir, rumput', 'Anak berjalan di rumput, pasir, dan tanah sambil menyebut rasanya: lembut, kasar, sejuk.', 'Anak mengenal tekstur alam dengan tubuhnya.', '🦶', 0],
+            ['Mencari Teduh Matahari', 'Alam & Lingkungan', 'A', 1, 'Kognitif', 'Halaman pagi', 'Anak mencari tempat teduh dan menyebut kenapa teduh: matahari tidak langsung menyinari.', 'Anak memahami bayangan benda besar.', '🌤️', 0],
+            ['Papan Cuaca Kelas', 'Alam & Lingkungan', 'semua', 1, 'Kognitif', 'Papan cuaca kartu', 'Tiap pagi anak bergantian menandai cuaca hari itu di papan kelas sambil menjelaskan alasannya.', 'Anak membaca cuaca dan melaporkannya.', '🌦️', 0],
+            ['Jurnal Bintang Malam', 'Alam & Lingkungan', 'B', 2, 'Kognitif', 'Langit malam, pendamping keluarga', 'Keluarga menemani anak melihat bintang dan menggambar bentuk yang mereka lihat untuk dibawa ke kelas.', 'Anak mengamati langit malam bersama keluarga.', '🌌', 1],
+            ['Dari Kebun ke Meja Makan', 'Alam & Lingkungan', 'B', 2, 'Kognitif', 'Sayur segar', 'Anak mengenal sayur segar dari kebun, mencium aromanya, lalu mencicipi hidangan bersama.', 'Anak menghargai proses makanan dari kebun.', '🥗', 0],
+            ['Kandang Semut Sementara', 'Alam & Lingkungan', 'B', 3, 'Kognitif', 'Gelas bening, tanah, daun', 'Anak membuat tempat semut sementara, mengamati jalannya sebentar, lalu melepaskannya kembali.', 'Anak mengamati semut lalu melepaskannya dengan hormat.', '🐜', 0],
+            ['Panen Kebun Kita Bersama', 'Alam & Lingkungan', 'semua', 2, 'Sosial Emosional', 'Kebun sekolah', 'Anak ikut memanen hasil kebun sekolah, membersihkannya, dan berbagi rata dengan kelas.', 'Anak menikmati hasil kerja bersama dan berbagi.', '🧺', 0],
+
+            // --- Sosial & Emosi ---
+            ['Kotak Perasaan Kartu', 'Sosial & Emosi', 'semua', 1, 'Sosial Emosional', 'Kartu wajah emosi', 'Anak memilih kartu emosi pagi itu dan bercerita singkat kenapa ia merasa begitu.', 'Anak menyebut perasaannya dengan kata yang tepat.', '🎭', 1],
+            ['Tukar Mainan Satu Jam', 'Sosial & Emosi', 'semua', 1, 'Sosial Emosional', 'Mainan milik anak', 'Anak menukar mainan dengan teman selama satu jam lalu mengembalikan utuh dengan ucapan terima kasih.', 'Anak merawat milik teman dan berbagi dengan senang.', '🔄', 0],
+            ['Panggilan Sayang', 'Sosial & Emosi', 'A', 1, 'Sosial Emosional', 'Tanpa alat', 'Anak berlatih memanggil teman dengan panggilan sayang dan teman menjawab dengan senyum.', 'Anak menghargai teman lewat panggilan yang baik.', '🤗', 0],
+            ['Estafet Sabar Antre', 'Sosial & Emosi', 'semua', 1, 'Sosial Emosional', 'Stempel, papan antrean', 'Permainan antre: anak mengantre menerima stempel, menunggu dengan tenang tanpa menyerobot.', 'Anak menunggu giliran dengan sabar.', '🧘‍♂️', 0],
+            ['Kartu Tolong dan Terima Kasih', 'Sosial & Emosi', 'A', 1, 'Sosial Emosional', 'Kartu ungkapan', 'Anak memakai kartu "tolong" dan "terima kasih" saat meminta dan menerima bantuan hari itu.', 'Anak berbahasa sopan saat berinteraksi.', '🙏', 1],
+            ['Membantu Guru Kecil', 'Sosial & Emosi', 'B', 2, 'Sosial Emosional', 'Tanpa alat', 'Anak bergilir menjadi "guru kecil": membagikan alat, mengingatkan teman, dan membuka doa.', 'Anak bertanggung jawab dengan bangga.', '🧑‍🏫', 0],
+            ['Puzzle Berdua', 'Sosial & Emosi', 'semua', 2, 'Sosial Emosional', 'Puzzle besar', 'Anak berdua menyusun puzzle dengan berbagi giliran tanpa bertengkar.', 'Anak bekerja sama menyelesaikan tugas bersama.', '🧩', 1],
+            ['Tepuk Semangat Teman', 'Sosial & Emosi', 'semua', 1, 'Sosial Emosional', 'Tanpa alat', 'Setiap anak memberi pujian satu teman: "Kamu hebat karena…" lalu kelas menepuk semangat.', 'Anak memuji teman dengan kata yang jujur.', '👏', 0],
+            ['Maaf dan Terima Maaf', 'Sosial & Emosi', 'semua', 2, 'Sosial Emosional', 'Tanpa alat', 'Permainan jembatan: anak yang bersenggolan meminta maaf dan melanjutkan bermain damai.', 'Anak meminta dan menerima maaf dengan mudah.', '🤲', 0],
+            ['Ngobrol Pagi: Baru dari Rumah', 'Sosial & Emosi', 'semua', 1, 'Bahasa', 'Tanpa alat', 'Lingkar pagi: anak menceritakan satu hal di rumahnya semalam, teman mendengarkan dengan tenang.', 'Anak bercerita dan mendengarkan dengan hormat.', '🌅', 0],
+            ['Kartu Janji Sayang Bumi', 'Sosial & Emosi', 'B', 3, 'Sosial Emosional', 'Kartu janji, crayon', 'Anak berjanji satu aksi sayang bumi dan menggambar janjinya di kartu janji kecil.', 'Anak menunjukkan kepedulian pada lingkungan.', '🌍', 1],
+            ['Petugas Harian Kelas', 'Sosial & Emosi', 'B', 2, 'Sosial Emosional', 'Papan tugas kelas', 'Anak bergantian menjadi penjaga papan, pembuka pintu, dan penata buku sesuai jadwal kelas.', 'Anak menjalankan tugas kelas dengan disiplin.', '📋', 0],
+        ];
+
+        // Kurasi pakar PAUD: 2/3 konten awal dinyatakan DIKURASI, sisanya
+        // MENUNGGU untuk memamerkan alur persetujuan dua mata di Zona Kepala.
+        $qAc = $pdo->prepare('INSERT INTO aktivitas (id, judul, kategori, kelompok, tingkat, dimensi, alat, langkah, capaian, emoji, di_rumah, kurasi, kurasi_oleh, kurasi_catatan, kurasi_tanggal) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+        $nKurasiAwal = 0;
+        foreach ($aktivitas as $a) {
+            $status = (++$nKurasiAwal % 3 === 0) ? 'MENUNGGU' : 'DIKURASI';
+            $qAc->execute([
+                uid(), $a[0], $a[1], $a[2], $a[3], $a[4], $a[5], $a[6], $a[7], $a[8], $a[9],
+                $status,
+                $status === 'DIKURASI' ? 'Tim Kurasi PAUD' : '',
+                $status === 'DIKURASI' ? 'Sesuai perkembangan usia dan aman untuk anak.' : '',
+                $status === 'DIKURASI' ? hari_ini() : '',
+            ]);
+        }
+    }
+
+    // ---------- KONTEN IMAN & ADAB (#58) — 6 kisah nabi + 12 adab harian ----------
+    if ((int)$pdo->query('SELECT COUNT(*) FROM konten_islami')->fetchColumn() === 0) {
+        $islami = [
+            // --- KISAH PARA NABI (6) ---
+            ['KISAH', 'Nabi Adam: Manusia Pertama', '🌤️', 'Nabi Adam adalah manusia pertama yang dibuat Allah dari tanah. Allah mengajari Adam nama-nama benda yang belum pernah ada. Para malaikat takjub, tapi iblis sombong dan tidak mau menuruti perintah Allah. Ananda, ilmu membuat kita lebih dekat dengan Allah — jadilah anak yang suka belajar seperti Nabi Adam.', 'Rajin belajar dan tidak sombong membuat Allah sayang.', 1],
+            ['KISAH', 'Nabi Nuh dan Kapal Besar', '🚢', 'Nabi Nuh berdakwah bertahun-tahun, tetapi hanya sedikit yang percaya. Allah menyuruhnya membuat kapal besar. Anak-anak kecil di kampung Nuh ikut membawa papan kayu! Saat banjir datang, kapal itu menyelamatkan Nuh, keluarganya, dan binatang-binatang. Banjir berhenti, semua bersyukur di atas kapal.', 'Mendengarkan nasihat baik menyelamatkan kita.', 2],
+            ['KISAH', 'Nabi Ibrahim dan Langit Berbintang', '⭐', 'Nabi Ibrahim mencari Tuhan yang sebenarnya. Malam hari, ia melihat bintang yang terang banyak sekali. Tetapi bintang bisa hilang saat pagi. Bulan pun bisa hilang. Akhirnya ia memahami: hanya Allah yang selalu ada! Nabi Ibrahim menjadi orang yang paling mencintai Allah.', 'Hanya Allah yang kita sembah, tidak ada lainnya.', 2],
+            ['KISAH', 'Nabi Yusuf dan Jaket Cantik', '👕', 'Nabi Yusuf punya jaket cantik pemberian ayah. Kakak-kakaknya iri hati lalu membuangnya ke sumur. Tetapi Yusuf tidak marah dan tetap berbuat baik. Bertahun-tahun kemudian, Yusuf menjadi pejabat besar di Mesir dan memaafkan kakak-kakaknya dengan lapang dada.', 'Memaafkan membuat hati kita ringan dan bahagia.', 2],
+            ['KISAH', 'Nabi Musa dan Air Laut Terbelah', '🌊', 'Nabi Musa dan kaumnya dikejar oleh Raja yang sombong. Di depan mereka laut biru lebar, di belakang musuh datang! Anak-anak khawatir, tapi Musa tenang berdoa. Allah membelah laut menjadi dua, kaumnya berjalan di jalur kering. Ketika musuh mengejar, laut kembali menutup. Allah menyelamatkan orang-orang beriman.', 'Bertawakal kepada Allah saat kesulitan.', 3],
+            ['KISAH', 'Nabi Yunus di Perut Ikan', '🐋', 'Nabi Yunus berlayar di kapal, lalu jatuh ke laut dan ditelan ikan raksasa. Di dalam perut ikan yang gelap, ia tidak putus asa. Ia berzikir: "Tidak ada Tuhan selain Engkau, Mahasuci Engkau, sesungguhnya aku berada dalam keadaan zalim diri sendiri." Allah mendengar dan menyelamatkannya.', 'Berzikir dan tidak putus asa — Allah selalu mendengar.', 3],
+
+            // --- ADAB HARIAN (12) ---
+            ['ADAB', 'Adab Makan dan Minum', '🍽️', 'Sebelum makan, baca doa: "Bismillah". Makan dengan tangan kanan, dari bagian terdekat. Makan secukupnya, jangan boros. Setelah selesai, ucapkan "Alhamdulillah". Kalau makan bersama, tunggu semua teman siap dan tidak mencuri gerak.', 'Bismillah sebelum, alhamdulillah setelah, tangan kanan, secukupnya.', 1],
+            ['ADAB', 'Adab Tidur', '🌙', 'Sebelum tidur, wudhu dulu, lalu tidur di miring kanan dengan tangan di bawah pipi. Baca doa tidur: "Bismillahika wajjahtu wajhi...". Jangan tidur dalam keadaan marah. Bangun tidur baca doa bangun dan bersihkan tempat tidur.', 'Tidur di miring kanan, doa sebelum dan sesudah tidur.', 1],
+            ['ADAB', 'Adab Masuk Kamar Mandi', '🚪', 'Masuk kamar mandi dengan kaki kiri sambil baca "Bismillah, Allahumma inni a\'udzu bika minal khubutsi wal khabaits". Jangan menghadap kiblat saat buang air. Keluar dengan kaki kanan dan baca doa keluar. Setelahnya cuci tangan bersih.', 'Masuk kaki kiri, keluar kaki kanan, jaga kiblat, cuci tangan.', 2],
+            ['ADAB', 'Adab Bersin dan Menguap', '🤧', 'Saat bersin, tutup mulut dengan tangan dan ucapkan "Alhamdulillah". Teman menjawab "Yarhamukallah". Saat menguap, tahan sebisa mungkin dan tutup mulut — menguap lebar itu dari setan dan membuat kita terlihat malas.', 'Bersin: alhamdulillah. Menguap: tahan dan tutup mulut.', 1],
+            ['ADAB', 'Adab Berbicara', '💬', 'Bicara yang benar dan baik. Jangan berbicara kasar, menyindir, atau berteriak. Gunakan kata: tolong, terima kasih, maaf. Berbicara dengan suara jelas saat dibutuhkan dan diam dengan baik saat orang lain berbicara.', 'Kata baik dan suara sopan membuat disukai teman.', 1],
+            ['ADAB', 'Adab Kepada Orang Tua', '👨‍👩‍👧', 'Berbicara lembut kepada Ayah dan Ibu, tidak membentak. Panggil dengan sebutan yang manis: "Ayah", "Ibu". Dukung dengan senyum dan tawarkan bantuan. Doakan orang tua: "Rabbir hamhuma kama rabbayani shaghira".', 'Bicara lembut, bantu dengan senyum, doakan orang tua.', 1],
+            ['ADAB', 'Adab Kepada Guru', '👩‍🏫', 'Guru mengajari kita banyak hal — lebih berhak dihormati. Sambut guru dengan salam, berdiri saat masuk, duduk dengan tertib. Dengarkan saat guru bicara, tanya dengan sopan, dan jangan berbicara mengalahkan guru.', 'Salam, duduk tertib, dengarkan, tanya dengan sopan.', 1],
+            ['ADAB', 'Adab Bersalam dan Berjabat', '🤝', 'Saat bertemu teman, ucapkan salam lebih dulu: "Assalamu\'alaikum". Tawarkan jabat tangan hangat. Teman menjawab "Wa\'alaikumussalam". Yang datang memberi salam, yang duduk menjawab — dua-duanya mendapat pahala.', 'Memberi salam lebih dulu dan menjawabnya dengan senyum.', 1],
+            ['ADAB', 'Adab Masuk dan Keluar Rumah', '🏠', 'Sebelum masuk rumah, lihat dulu dan ucapkan salam — bisa untuk anggota keluarga meski tidak terlihat. Masuk dengan kaki kanan dan baca doa masuk. Saat keluar rumah, baca doa keluar dan pamit kepada orang tua.', 'Salam, kaki kanan, baca doa, pamit kepada orang tua.', 2],
+            ['ADAB', 'Adab Berpamitan', '👋', 'Kalau mau keluar atau berpindah tempat, pamit dulu: "Ibu, Aisyah mau ke toilet ya". Jangan pergi tanpa pamit agar tidak membuat orang khawatir. Setelah kembali, kabari bahwa sudah pulang.', 'Pamit dulu sebelum pergi agar orang tidak khawatir.', 1],
+            ['ADAB', 'Adab Meminta Izin Masuk', '🚦', 'Sebelum masuk kamar orang lain, ketuk pintu tiga kali lembut sambil membaca doa masuk. Kalau tidak dijawab, tunggu sebentar, jangan langsung masuk. Anak sholeh tidak melihat isi kamar orang tanpa izin.', 'Ketuk pintu lembut, tunggu izin, tidak mengintip.', 2],
+            ['ADAB', 'Adab Kepada Teman yang Sakit', '🩹', 'Kalau ada teman yang sakit atau jatuh, kita menyapanya: "Apa kamu baik-baik saja?". Ajak orang dewasa menolong. Kalau teman tinggal di rumah karena sakit, kita berdoa untuknya dan bisa mengirim pesan semangat.', 'Menanyakan kabar, memanggil orang dewasa, berdoa untuk teman.', 2],
+        ];
+        $qIs = $pdo->prepare('INSERT INTO konten_islami (id, jenis, judul, emoji, isi, hikmah, tingkat, kurasi, kurasi_oleh, kurasi_catatan, kurasi_tanggal) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
+        foreach ($islami as $i => $k) {
+            $status = ($i % 4 === 3) ? 'MENUNGGU' : 'DIKURASI';
+            $qIs->execute([
+                uid(), $k[0], $k[1], $k[2], $k[3], $k[4], $k[5], $status,
+                $status === 'DIKURASI' ? 'Tim Kurasi PAUD' : '',
+                $status === 'DIKURASI' ? 'Bahasa ramah anak dan sesuai usia.' : '',
+                $status === 'DIKURASI' ? hari_ini() : '',
+            ]);
+        }
+    }
+
+    // ---------- SAINS MINI AMAN (#59) — 12 eksperimen ----------
+    if ((int)$pdo->query('SELECT COUNT(*) FROM sains_mini')->fetchColumn() === 0) {
+        $sains = [
+            ['Pelangi dalam Gelas', '🌈', 'Gelas bening, sirup tiga rasa beda warna', '1) Pendamping menuang sirup paling manis paling bawah. 2) Sirup kedua dituang perlahan lewat sendok. 3) Sirup terakhir paling atas. 4) Anak menyebut urutan warna dari bawah ke atas.', 'Warna-warni tersusun rapi seperti pelangi dalam gelas!', 'Sedia di atas lap kain; tidak diminum — hanya untuk melihat.', 'Kognitif', 2],
+            ['Hujan dalam Gelas', '🌧️', 'Gelas bening, air, busa sabun cair, pewarna makanan', '1) Busa sabun diletakkan di atas air dalam gelas. 2) Tetesi busa dengan pewarna biru. 3) Anak memperhatikan tetes turun menembus busa. 4) Sebutkan: awan penuh air lalu turun hujan!', 'Tetesan biru jatuh dari busa — hujan versi meja makan.', 'Dipandu pendamping; pewarna tidak diminum.', 'Kognitif', 2],
+            ['Tenggelam atau Mengapung', '🛁', 'Bak air kecil, sendok, batu kecil, buah jeruk, kunci, kertas', '1) Anak menebak tiap benda tenggelam atau mengapung. 2) Uji satu per satu sambil berteriak senang. 3) Pisahkan hasil ke dua wadah. 4) Temukan: jeruk mengapung, kunci tenggelam!', 'Dugaan bisa benar atau salah — mencoba adalah cara belajar.', 'Keringkan tangan setelah selesai; air tidak diminum.', 'Kognitif', 1],
+            ['Magnet Pemburu Klip', '🧲', 'Magnet, klip kertas, sendok plastik, kancing, kertas', '1) Klip disebar di meja. 2) Magnet diselipkan di bawah kertas — klip berjalan tanpa disentuh! 3) Uji benda lain: sendok plastik, kancing. 4) Catat mana yang tertarik.', 'Baja tertarik magnet, plastik tidak — magnet punya kekuatan rahasia.', 'Magnet jangan dekat HP atau kartu.', 'Kognitif', 2],
+            ['Balon Berdansa Listrik', '🎈', 'Balon, kain wol/rambut, kertas rambut kecil', '1) Balon ditiup dan diketok. 2) Gosok balon ke kain atau rambut sepuluh kali. 3) Tempelkan balon ke dinding — ia bertahan! 4) Dekatkan ke potong kertas: rambut kertas ikut berdiri.', 'Gosokan kecil membuat balon menarik benda ringan — listrik statis.', 'Balon jangan ditelan; buang setelah permainan.', 'Kognitif', 1],
+            ['Panggung Bayangan Senter', '🔦', 'Senter, ruangan redup, tangan dan boneka karton', '1) Ruangan diredupkan. 2) Anak membuat bayangan burung dengan tangan. 3) Boneka karton diarahkan ke senter — bayangan besar muncul di dinding. 4) Dekatkan/menjauhkan: bayangan berubah ukuran.', 'Cahaya tertutup benda membuat bayangan; jarak mengubah ukurannya.', 'Jangan arahkan senter ke mata.', 'Kognitif', 1],
+            ['Perahu Kertas Jagoan', '⛵', 'Kertas, bak air, kelereng kecil', '1) Anak melipat perahu kertas. 2) Letakkan di air — mengapung! 3) Masukkan kelereng satu per satu. 4) Hitung berapa kelereng sebelum perahu terbenam, catat rekor.', 'Perahu bisa muat beban — sampai batas tertentu ia tenggelam.', 'Air tumpah di lap; kertas basah dibuang ke tong.', 'Kognitif', 2],
+            ['Es yang Bersembunyi', '🧊', 'Mainan kecil dibekukan dalam es, air hangat dalam mangkuk, sendok', '1) Mainan diselamatkan dari balok es! 2) Anak mencoba: menyentuh es, merendam di air hangat, meniup. 3) Bandingkan cara mana paling cepat. 4) Yang paling cepat menang.', 'Es mencair jadi air saat hangat — panas mengalahkan dingin.', 'Air hangat hanya hangat (bukan panas); dipandu pendamping.', 'Kognitif', 1],
+            ['Kecambah di Botol Bening', '🫘', 'Botol bening, kapas, kacang hijau, air', '1) Kapas dibasahi di dasar botol. 2) Kacang hijau ditempel di kapas. 3) Setiap pagi anak mengamati dan menyiram sedikit. 4) Seminggu: tunas muncul — gambarkan perkembangannya!', 'Biji kecil bisa tumbuh jadi tanaman dengan air dan cahaya.', 'Botol tidak diminum; cuci tangan setelah bermain tanah/air.', 'Kognitif', 2],
+            ['Sikat Gigi Cangkang Telur', '🦷', 'Cangkang telur bersih, teh basah, gelas teh, sikat gigi, pasta gigi', '1) Cangkang telur direndam teh semalam sampai berubah warna. 2) Satu cangkang disikat dengan pasta gigi, satu tidak. 3) Bandingkan warnanya. 4) Gigi kita juga bisa berlubang kalau tidak disikat!', 'Sikat gigi menjauhkan warna dan kotoran — sama seperti di gigi kita.', 'Cangkang dan teh tidak dimakan; hanya untuk eksperimen.', 'Kognitif', 2],
+            ['Telepon Gelas Tali', '📞', 'Dua gelas kertas, tali benang panjang, pensil', '1) Tali menembus dasar dua gelas, diikat pensil kecil. 2) Tali ditarik lurus dan kencang. 3) Satu anak berbisik di gelasnya, temannya menyimak di gelas satunya. 4) Suara berjalan lewat tali!', 'Suara adalah getaran — getaran berjalan lewat tali ke telinga teman.', 'Tali ditarik tidak terlalu kuat agar tidak melukai.', 'Kognitif', 3],
+            ['Susu Warna Berputar', '🥛', 'Susu cair di piring, pewarna makanan, sabun cair, cotton bud', '1) Susu dituang di piring. 2) Teteskan pewarna dua-tiga warna. 3) Cotton bud dicelup sabun cair lalu disentuhkan ke tengah. 4) Warna berputar membentuk bunga ajaib!', 'Sabun menggerakkan lemak susu — warna ikut berputar indah.', 'Susu eksperimen tidak diminum; cuci tangan setelahnya.', 'Kognitif', 2],
+        ];
+        $qSa = $pdo->prepare('INSERT INTO sains_mini (id, judul, emoji, alat, langkah, keajaiban, aman, dimensi, tingkat, kurasi, kurasi_oleh, kurasi_catatan, kurasi_tanggal) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
+        foreach ($sains as $i => $s) {
+            $status = ($i % 4 === 2) ? 'MENUNGGU' : 'DIKURASI';
+            $qSa->execute([
+                uid(), $s[0], $s[1], $s[2], $s[3], $s[4], $s[5], $s[6], $s[7], $status,
+                $status === 'DIKURASI' ? 'Tim Kurasi PAUD' : '',
+                $status === 'DIKURASI' ? 'Aman untuk anak usia dini dengan pendamping.' : '',
+                $status === 'DIKURASI' ? hari_ini() : '',
+            ]);
+        }
+    }
+
+    // ---------- E-BOOK CERITA INTERAKTIF (#60) — 12 buku ----------
+    if ((int)$pdo->query('SELECT COUNT(*) FROM ebook_cerita')->fetchColumn() === 0) {
+        $ebook = [
+            ['Kancil Cerdik di Bak Air', 'Tolong-menolong', '🦌', [
+                ['🌳', 'Di pinggir kebun, Kancil merasa haus sekali. Air bak air jauh di dasar bak, tangannya tidak sampai.'],
+                ['🐘', 'Gajah besar lewat sambil tersenyum. "Aku bisa membantumu, Kancil!"'],
+                ['🦌', '"Aku punya ide," kata Kancil. Ia melompat ke punggung Gajah dan menggenggam belalainya.'],
+                ['💧', 'Gajah menyelam pelan-pelan. Air naik — Kancil langsung minum sekencang-kencangnya.'],
+                ['🍊', 'Gajah pun haus. Kancil memetik buah jeruk manis dan memberikannya kepada Gajah.'],
+                ['🤝', 'Mereka tersenyum bersama. Tolong-menolong membuat hari keduanya ceria!'],
+            ], 'Tolong-menolong berbalas — kebaikan selalu kembali.', 1],
+            ['Semut Suli Rajin Bekerja', 'Kerja keras', '🐜', [
+                ['🌤️', 'Pagi-pagi Semut Suli sudah berjalan membawa beras besar di punggungnya.'],
+                ['🦗', 'Belalang Badai rebah saja di rumput. "Kenapa sibuk sekali? Rebah saja!"'],
+                ['🐜', 'Suli tersenyum, "Musim hujan akan datang. Perbekalan harus siap dari sekarang."'],
+                ['🌧️', 'Musim hujan datang. Badai tak punya makanan, perutnya bunyi keroncongan.'],
+                ['🍚', 'Suli mengajak Badai masuk sarangnya. Persediaan beras dibagi rata bersama.'],
+                ['🧹', 'Musim cerah kembali. Badai ikut bekerja — kerja keras membuat hidup enak!'],
+            ], 'Kerja keras dari sekarang, hidup tenang nanti — dan berbagi dengan yang kurang.', 1],
+            ['Titipan Tujuh Kurma', 'Amanah & jujur', '🌴', [
+                ['🧕', 'Ibu nenek mempercayai Farhan menjaga tujuh kurma manis untuk dibawa pulang.'],
+                ['😋', 'Di jalan, perut Farhan bunyi. Kurmanya begitu manis dan menggoda sekali.'],
+                ['🤔', '"Satu saja mungkin tidak apa-apa…" batinnya. Tetapi Farhan ingat: titipan adalah amanah.'],
+                ['🏠', 'Farhan menahan diri dan membawa tujuh kurma utuh sampai di rumah nenek.'],
+                ['🧓', 'Nenek tersenyum lebar, "Amanah memang Farhan anak yang bisa dipercaya!"'],
+                ['🌴', 'Nenek memberi dua kurma sebagai hadiah kejujuran. Lebih manis dari sebelumnya!'],
+            ], 'Menjaga titipan membuat kita dipercaya — kejujuran selalu manis.', 2],
+            ['Bintang Kecil Takut Gelap', 'Berani & doa', '⭐', [
+                ['🌙', 'Malam di kampung gelap. Salsabila merasa takut lalu menyelimut badannya.'],
+                ['😨', 'Bunyi langit-langit membuatnya mengecil. Ingin menangis, tapi ia ingat sesuatu.'],
+                ['🤲', 'Ibu pernah mengajarkan doa tidur. Salsabila membacanya sambil berwudhu.'],
+                ['⭐', 'Mata terbuka sedikit — dari jendela terlihat bintang banyak mengedip manis.'],
+                ['👩', 'Ibu datang, "Tidak perlu takut, Allah menjaga kita. Ibu ada di sebelahmu."'],
+                ['😴', 'Salsabila tersenyum dan tertidur pulas. Doa membuat gelap terasa nyaman.'],
+            ], 'Doa membuat hati tenang — tidak perlu takut gelap, Allah menjaga kita.', 1],
+            ['Ikan Emas yang Jujur', 'Kejujuran', '🐟', [
+                ['🎣', 'Danau tenang di pagi hari. Sami memancing bersama Ayahnya dengan antusias.'],
+                ['🐠', 'Pancingnya getar! Sami menarik — seekor ikan emas kecil tergantung di ujungnya.'],
+                ['🥇', 'Teman-teman ikut bersorak, "Sami dapat ikan!" Tetapi ikan itu sangat kecil, belum pantas diambil.'],
+                ['💧', 'Sami melepaskan ikan emas itu kembali ke danau dengan hati ringan.'],
+                ['🎣', 'Ternyata pancing kedua menyambar ikan besar yang layak dibawa pulang!'],
+                ['👨‍👧', 'Ayah mengangguk bangga, "Yang jujur dan sabar, rejinya Allah gantikan lebih baik."'],
+            ], 'Jujur dan sabar — Allah gantikan dengan yang lebih baik.', 2],
+            ['Pohon Mangga Baik Hati', 'Berbagi', '🥭', [
+                ['🌳', 'Di belakang sekolah tumbuh pohon mangga tua yang daunnya rindang sekali.'],
+                ['🐦', 'Burung membuat sarang, anak-anak bermain di bawahnya, semut berlindung di akarnya.'],
+                ['☀️', 'Musim buah datang. Mangga matang menggantung kuning memanggil semua tamu.'],
+                ['🧺', 'Anak-anak memetik bersama dan membagi rata: untuk teman, guru, dan burung juga!'],
+                ['🙏', 'Pohon mangga senang. Memberi tidak membuatnya kurang — ia justru makin dicintai.'],
+                ['🥭', 'Tahun berikutnya, buahnya makin banyak. Berbagi membuat segalanya bertambah.'],
+            ], 'Berbagi membuat kita makin dicintai dan makin banyak kebaikan.', 1],
+            ['Anak Kambing dan Jembatan', 'Sabar & saling mengalah', '🐐', [
+                ['🌉', 'Jembatan kayu sempit di atas sungai. Dari timur datang Kambing Putih.'],
+                ['🎋', 'Dari barat datang Kambing Hitam membawa jerami untuk makan malamnya.'],
+                ['😤', '"Aku duluan!" kata keduanya bersamaan. Jembatan bergoyang kencang — bahaya!'],
+                ['💡', 'Kambing Putih berpikir: kalau saling dorong, keduanya jatuh ke sungai.'],
+                ['🌿', '"Silakan dahulu, Kak," kata Kambing Putih sopan. Kambing Hitam pun tersipu.'],
+                ['🌅', 'Keduanya menyeberang dengan tenang. Saling mengalah membuat jalan mudah.'],
+            ], 'Saling mengalah bukan berarti kalah — itu tanda hati yang besar.', 2],
+            ['Hujan Pertama di Kebun Pak Tani', 'Syukur', '🌧️', [
+                ['☀️', 'Lama sekali tidak hujan. Tanah retak, daun sayur di kebun Pak Tani menguning.'],
+                ['🥬', 'Sayur-sayur letih sekali. Pak Tani, Aya, dan anak-anak berdoa bersama minta hujan.'],
+                ['☁️', 'Suatu sore, langit gelap. Guruh pelan terdengar — semua menoleh ke langit.'],
+                ['🌧️', 'Tetes pertama jatuh! Anak-anak teriak girang, "Hujan! Alhamdulillah, hujan!"'],
+                ['🌱', 'Seminggu kemudian kebun hijau segar. Sayur tumbuh, tanah terasa lembut.'],
+                ['🤲', 'Pak Tani tersenyum, "Allah Maha Pendengar — doa kita dijawab. Mari bersyukur!"'],
+            ], 'Hujan adalah rahmat Allah — bersyukur dan hemat memakainya.', 1],
+            ['Mainan Kembali ke Rumahnya', 'Tanggung jawab', '🧸', [
+                ['🧸', 'Sore di rumah Alifa. Boneka, mobil, dan balok berserakan di lantai ruangan.'],
+                ['😵', 'Ibu hampir tersandung balok. "Astaghfirullah," Alifa lari menyongsong Ibu.'],
+                ['🧺', 'Alifa menyediakan keranjang mainan. "Aku yang merapikan, Ibu. Mainan pulang ke rumahnya."'],
+                ['🚗', 'Satu per satu mobil masuk garisnya, boneka duduk manis di raknya, balok disusun rapi.'],
+                ['✨', 'Lantai jadi bersih. Ibu memeluk Alifa, "Masya Allah, anak Ibu bisa diandalkan!"'],
+                ['🌙', 'Malam itu Alifa tidur nyenyak. Rumah rapi, hati pun lega dan senang.'],
+            ], 'Merapikan mainan adalah amanah kecil yang membuat hati Ibu bahagia.', 1],
+            ['Kicau Cilik Kembali Terbang', 'Kasih sayang', '🐤', [
+                ['🌪️', 'Angin kencang semalaman. Pagi harinya, seekor anak burung tergeletak di bawah pohon kamper.'],
+                ['😢', 'Kicau Cilik gemetar. Kucing kampung berjalan mendekat pelan-pelan… bahaya!'],
+                ['🧕', "Euis lari cepat, mengusir kucing dengan hormat, lalu mengangkat Kicau Cilik lembut dengan dua tangan."],
+                ['🪺', 'Euis dan Ayah meletakkannya kembali ke sarang di ranting rendah. Ibu burung terbang mendekat.'],
+                ['👀', 'Dari jendela, Euis mengamati. Ibu burung menyuapi Kicau Cilik — keduanya sehat kembali!'],
+                ['🕊️', 'Beberapa hari kemudian, Kicau Cilik berlatih terbang. Kasih sayang menyelamatkan nyawa kecil.'],
+            ], 'Menolong hewan kecil adalah tanda hati yang lembut dan disayang Allah.', 2],
+            ['Hari Naik Kelas', 'Semangat & doa', '🎒', [
+                ['📅', 'Bulan Juni tiba. Ruang kelas berhias kertas warna — hari naik kelas RA Al-Munawwaroh!'],
+                ['🎤', 'Setiap anak maju satu per satu. Guru menyebut capaian baiknya di depan kelas.'],
+                ['👧', 'Giliran Adzka. Kakinya gemetar sedikit, tapi ia mengambil napas panjang dan tersenyum.'],
+                ['🌟', '"Terima kasih Ibu Guru, terima kasih teman-teman," katanya. Kelas bertepuk tangan paling meriah!'],
+                ['🎓', 'Guru menyerahkan piagam. Adzka mencium pipi Ibu Guru dan membaca doa penutup bersama.'],
+                ['🚀', 'Besok aku jadi kakak kelas, batin Adzka. Semangat baru, doa baru, cerita baru!'],
+            ], 'Berkembang setahun penuh — syukuri, doakan, dan lanjutkan dengan semangat.', 2],
+            ['Doa Si Kecil di Masjid', 'Adab masjid', '🕌', [
+                ['🕌', 'Jumat pagi, Rafi mengikuti Ayah berjalan ke masjid kampung dengan langkah ringan.'],
+                ['🚪', 'Di pintu, Rafi masuk dengan kaki kanan sambil berdoa pelan yang Ibu ajarkan.'],
+                ['🤫', 'Sebelum shalat, Rafi bermain-main sedikit. Ayah menepuk pelan, "Masjid tempat tenang, Nak."'],
+                ['🧎', 'Rafi duduk rapi di samping Ayah. Ia menirukan takbir dan gerak shalat sebisanya.'],
+                ['🤲', 'Selesai shalat, Rafi mengangkat dua tangan, "Ya Allah, jadikan aku anak yang baik ya."'],
+                ['💛', 'Ayah menggandeng Rafi pulang. Hati kecilnya penuh — masjid terasa seperti rumah kedua.'],
+            ], 'Masjid tempat tenang dan istimewa — jaga adabnya sejak kecil.', 2],
+        ];
+
+        $qEb = $pdo->prepare('INSERT INTO ebook_cerita (id, judul, tema, emoji, halaman, makna, tingkat, kurasi, kurasi_oleh, kurasi_catatan, kurasi_tanggal) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
+        foreach ($ebook as $i => $b) {
+            $status = ($i % 4 === 1) ? 'MENUNGGU' : 'DIKURASI';
+            $qEb->execute([
+                uid(), $b[0], $b[1], $b[2],
+                json_encode($b[3], JSON_UNESCAPED_UNICODE),
+                $b[4], $b[5], $status,
+                $status === 'DIKURASI' ? 'Tim Kurasi PAUD' : '',
+                $status === 'DIKURASI' ? 'Cerita bernilai, bahasa lembut, sesuai usia.' : '',
+                $status === 'DIKURASI' ? hari_ini() : '',
+            ]);
+        }
+    }
+
+    // ---------- MUSIK & SENI DIGITAL (#63) — bank lagu + gerakan ----------
+    // Galeri karya anak tetap memakai tabel `karya` (Fase 2).
+    if ((int)$pdo->query('SELECT COUNT(*) FROM bank_lagu')->fetchColumn() === 0) {
+        // [judul, tema, emoji, bait (baris dipisah \n), gerakan]
+        $lagu = [
+            ['Salam Pagi Ceria', 'Salam & adab', '👋', "Pagi ceria di sekolahku\nAku datang dengan senyumku\nAssalamu'alaikum kubawa\nTemanku jawab selamat pagi ya", "1) Lambaikan tangan kanan-kiri sambil berjalan melingkar.\n2) Sentuh pipi saat bait senyum.\n3) Jabat tangan teman saat bait salam.\n4) Tepuk tangan dua kali di akhir lagu."],
+            ['Aku Anak Sholeh', 'Iman & doa', '🕌', "Aku anak sholeh sholehah\nSayang ayah sayang ibu\nBaca doa pagi dan petang\nAllah jaga selalu aku", "1) Tunjuk diri sendiri saat bait pertama.\n2) Bentuk hati dengan dua tangan saat \"sayang\".\n3) Gerakan tangan seperti membaca doa.\n4) Angkat dua tangan ke atas saat bait akhir."],
+            ['Cuci Tangan Ceria', 'Kesehatan', '🧼', "Sebelum makan cuci tangan\nSabun digosok balik-balikan\nJari sela tidak lupakan\nKuman-kuman kamu tidak ada teman", "1) Gosok telapak tangan samping ke samping.\n2) Jalin jari saat bait sela.\n3) Sorak-sorai saat bait akhir.\n4) Semua selesai dengan kibasan \"bersih!\"."],
+            ['Tanam Sayur di Kebun', 'Alam & kebun', '🌱', "Tanam tanam tanam sayur\nSiram siram jangan lupa\nNanti tumbuh daun daunnya\nPanen panen alhamdulillah", "1) Gerakan mencangkul dan menanam saat bait tanam.\n2) Gerakan menuang air dari gayung kecil.\n3) Dua tangan naik perlahan seperti daun tumbuh.\n4) Gerakan memetik dan angkat dua jempol saat panen."],
+            ['Hujan Turun, Syukur Kita', 'Alam & syukur', '🌧️', "Hujan turun pakai payung\nTanah basah tanahnya subur\nIkan senang di sungainya\nPetani tersenyum bersyukurnya", "1) Buka-tutup payung dengan dua tangan.\n2) Getarkan jari turun seperti tetes hujan.\n3) Gerakan ikan berenang dengan tangan.\n4) Bentuk senyum lebar dan tepuk tangan."],
+            ['Berhitung Bintang Tujuh', 'Numerasi', '⭐', "Satu dua tiga bintangku\nEmpat lima makin bertambah\nEnam tujuh penuh di langit\nHitung hitung sambil menyanyi", "1) Tunjukkan jari sesuai angka tiap baris.\n2) Titik-titik langit dengan jari.\n3) Lompat kecil di angka tujuh.\n4) Tepuk tujuh kali bersama di akhir."],
+            ['Nama-Nama Sahabatku', 'Sosial', '🤝', "Aku punya sahabat manis\nNamanya Aisyah dan Maryam\nBermain bersama tidak bertengkar\nBagi-bagi kue dua-duanya senang", "1) Bentuk lingkaran sambil berpegangan tangan.\n2) Sebutkan nama teman bergantian saat bait kedua.\n3) Ayunkan tangan ke kanan-kiri saat bait ketiga.\n4) Beri tepuk semangat ke teman di samping."],
+            ['Sampai Jumpa Besok', 'Penutup', '👋', "Matahari mulai capeknya\nAku pamit pulang dulu\nAlhamdulillah hari ini\nSampai jumpa besok dengan senyummu", "1) Gerakan matahari turun dengan dua tangan melengkung.\n2) Lambaikan tangan pamit.\n3) Tapuk dada dua kali saat syukur.\n4) Lambai tangan besar sambil melenggang keluar barisan."],
+        ];
+
+        $qLg = $pdo->prepare('INSERT INTO bank_lagu (id, judul, tema, emoji, bait, gerakan, kurasi, kurasi_oleh, kurasi_catatan, kurasi_tanggal) VALUES (?,?,?,?,?,?,?,?,?,?)');
+        foreach ($lagu as $i => $l) {
+            $status = ($i % 4 === 2) ? 'MENUNGGU' : 'DIKURASI';
+            $qLg->execute([
+                uid(), $l[0], $l[1], $l[2], $l[3], $l[4], $status,
+                $status === 'DIKURASI' ? 'Tim Kurasi PAUD' : '',
+                $status === 'DIKURASI' ? 'Lagu asli, nada ramah anak, gerak aman.' : '',
+                $status === 'DIKURASI' ? hari_ini() : '',
+            ]);
+        }
+    }
+
+    // Proyek Alam & Kebun (#62): tabel `kebun` berisi jejak per anak —
+    // diisi saat anak memulai tanamnya sendiri, bukan dari seed.
+    // Capaian Otomatis dari Bermain (#65): tabel `capaian_bermain` juga
+    // terisi dari aktivitas anak, bukan dari seed.
 }

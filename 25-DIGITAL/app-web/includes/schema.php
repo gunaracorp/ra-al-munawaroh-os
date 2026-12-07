@@ -265,6 +265,146 @@ function skema_tabel(): array
             {$w('dibuat_pada')}
         )
         ; CREATE INDEX idx_risiko_status ON risiko (status, skor)",
+
+        // Fase 6 — Roadmap #56 "Peta Kurikulum Tematik": peta tema mingguan
+        // satu tahun ajaran (40 minggu efektif), tiap minggu terhubung
+        // fokus dimensi STPPA dan capaian pembelajaran.
+        'peta_tema' => "CREATE TABLE peta_tema (
+            minggu INTEGER PRIMARY KEY,
+            semester INTEGER NOT NULL,
+            tema VARCHAR(100) NOT NULL,
+            sub_tema VARCHAR(150) NOT NULL,
+            fokus VARCHAR(80) NOT NULL,
+            capaian TEXT NOT NULL,
+            emoji VARCHAR(16) DEFAULT '🌱'
+        )",
+
+        // Fase 6 — Roadmap #57 "Bank 100+ Aktivitas": permainan terkurasi
+        // per usia (kelompok A/B), dimensi STPPA, dan tingkat diferensiasi
+        // (1 pemula, 2 biasa, 3 menantang). di_rumah=1 artinya dapat
+        // dilakukan di rumah sehingga tampil di Zona Anak & Keluarga.
+        'aktivitas' => "CREATE TABLE aktivitas (
+            id VARCHAR(32) PRIMARY KEY,
+            judul VARCHAR(150) NOT NULL,
+            kategori VARCHAR(30) NOT NULL,
+            kelompok VARCHAR(10) DEFAULT 'semua',
+            tingkat INTEGER DEFAULT 2,
+            dimensi VARCHAR(60) NOT NULL,
+            alat TEXT DEFAULT '',
+            langkah TEXT NOT NULL,
+            capaian TEXT DEFAULT '',
+            emoji VARCHAR(16) DEFAULT '🧩',
+            di_rumah INTEGER DEFAULT 0,
+            kurasi VARCHAR(12) DEFAULT 'MENUNGGU',
+            kurasi_oleh VARCHAR(100) DEFAULT '',
+            kurasi_catatan TEXT DEFAULT '',
+            kurasi_tanggal DATE DEFAULT '',
+            {$w('dibuat_pada')}
+        )
+        ; CREATE INDEX idx_aktivitas_kurasi ON aktivitas (kurasi, kategori)",
+
+        // Fase 6 — Roadmap #58 "Konten Iman & Adab": kisah para nabi (KISAH)
+        // dan adab harian (ADAB) dengan bahasa lembut untuk anak.
+        'konten_islami' => "CREATE TABLE konten_islami (
+            id VARCHAR(32) PRIMARY KEY,
+            jenis VARCHAR(10) NOT NULL,
+            judul VARCHAR(150) NOT NULL,
+            emoji VARCHAR(16) DEFAULT '🕋',
+            isi TEXT NOT NULL,
+            hikmah TEXT DEFAULT '',
+            tingkat INTEGER DEFAULT 1,
+            kurasi VARCHAR(12) DEFAULT 'MENUNGGU',
+            kurasi_oleh VARCHAR(100) DEFAULT '',
+            kurasi_catatan TEXT DEFAULT '',
+            kurasi_tanggal DATE DEFAULT '',
+            {$w('dibuat_pada')}
+        )",
+
+        // Fase 6 — Roadmap #59 "Sains Mini Aman": 12 eksperimen sederhana
+        // yang aman dan menakjubkan, selalu bersama pendamping dewasa.
+        'sains_mini' => "CREATE TABLE sains_mini (
+            id VARCHAR(32) PRIMARY KEY,
+            judul VARCHAR(150) NOT NULL,
+            emoji VARCHAR(16) DEFAULT '🔬',
+            alat TEXT NOT NULL,
+            langkah TEXT NOT NULL,
+            keajaiban TEXT NOT NULL,
+            aman TEXT DEFAULT '',
+            dimensi VARCHAR(60) NOT NULL,
+            tingkat INTEGER DEFAULT 2,
+            kurasi VARCHAR(12) DEFAULT 'MENUNGGU',
+            kurasi_oleh VARCHAR(100) DEFAULT '',
+            kurasi_catatan TEXT DEFAULT '',
+            kurasi_tanggal DATE DEFAULT '',
+            {$w('dibuat_pada')}
+        )",
+
+        // Fase 6 — Roadmap #60 "E-book Cerita Interaktif": 12 buku digital;
+        // kolom halaman menyimpan JSON [{e: emoji, t: teks}, ...] dan
+        // dibacakan lewat Web Speech API di perangkat (tanpa berkas audio).
+        'ebook_cerita' => "CREATE TABLE ebook_cerita (
+            id VARCHAR(32) PRIMARY KEY,
+            judul VARCHAR(150) NOT NULL,
+            tema VARCHAR(50) DEFAULT '',
+            emoji VARCHAR(16) DEFAULT '📘',
+            halaman TEXT NOT NULL,
+            makna TEXT DEFAULT '',
+            tingkat INTEGER DEFAULT 1,
+            kurasi VARCHAR(12) DEFAULT 'MENUNGGU',
+            kurasi_oleh VARCHAR(100) DEFAULT '',
+            kurasi_catatan TEXT DEFAULT '',
+            kurasi_tanggal DATE DEFAULT '',
+            {$w('dibuat_pada')}
+        )",
+
+        // Fase 6 — Roadmap #63 "Musik & Seni Digital": bank lagu anak dengan
+        // petunjuk gerakan; galeri karya tetap memakai tabel `karya`.
+        'bank_lagu' => "CREATE TABLE bank_lagu (
+            id VARCHAR(32) PRIMARY KEY,
+            judul VARCHAR(150) NOT NULL,
+            tema VARCHAR(50) DEFAULT '',
+            emoji VARCHAR(16) DEFAULT '🎵',
+            bait TEXT NOT NULL,
+            gerakan TEXT NOT NULL,
+            kurasi VARCHAR(12) DEFAULT 'MENUNGGU',
+            kurasi_oleh VARCHAR(100) DEFAULT '',
+            kurasi_catatan TEXT DEFAULT '',
+            kurasi_tanggal DATE DEFAULT '',
+            {$w('dibuat_pada')}
+        )",
+
+        // Fase 6 — Roadmap #65 "Capaian Otomatis dari Bermain": jejak bermain
+        // anak tercatat sendiri saat menyelesaikan aktivitas/e-book/sains/kebun.
+        // ref menyimpan id konten untuk pembatasan bintang sekali per hari.
+        'capaian_bermain' => "CREATE TABLE capaian_bermain (
+            id VARCHAR(32) PRIMARY KEY,
+            siswa_id VARCHAR(32) NOT NULL,
+            tanggal DATE NOT NULL,
+            sumber VARCHAR(12) NOT NULL,
+            ref VARCHAR(32) DEFAULT '',
+            judul VARCHAR(150) NOT NULL,
+            dimensi VARCHAR(60) DEFAULT '',
+            catatan TEXT DEFAULT '',
+            bintang INTEGER DEFAULT 0,
+            {$w('dibuat_pada')}
+        )
+        ; CREATE INDEX idx_cb_siswa ON capaian_bermain (siswa_id, tanggal)",
+
+        // Fase 6 — Roadmap #62 "Proyek Alam & Kebun": kebun ceria per anak —
+        // tanam, siram harian, panen, dan doa syukur. tahap: 0 bibit,
+        // 1 tunas, 2 tumbuh, 3 siap panen, 4 sudah panen.
+        'kebun' => "CREATE TABLE kebun (
+            siswa_id VARCHAR(32) PRIMARY KEY,
+            tanaman VARCHAR(30) DEFAULT '',
+            emoji VARCHAR(16) DEFAULT '🌱',
+            tahap INTEGER DEFAULT 0,
+            siram INTEGER DEFAULT 0,
+            siram_hariini DATE DEFAULT '',
+            panen INTEGER DEFAULT 0,
+            syukur INTEGER DEFAULT 0,
+            tanam_tanggal DATE DEFAULT '',
+            {$w('dibuat_pada')}
+        )",
     ];
 }
 
@@ -335,6 +475,47 @@ function pastikan_fase5(): void
             // indeks duplikat/tidak didukung — bukan masalah
         }
     }
+}
+
+/**
+ * Fase 6 — migrasi tambahan yang aman untuk instalasi lama (v1.4.0).
+ * Aditif & idempoten: delapan tabel kurikulum & konten dibuat bila belum
+ * ada, lalu konten statis (peta 40 minggu, bank aktivitas, e-book, lagu,
+ * sains, konten islami) diisi bila masih kosong. Data lama tak tersentuh.
+ * Dipanggil dari api.php & index.php — sekali per proses.
+ */
+function pastikan_fase6(): void
+{
+    static $sudah = false;
+    if ($sudah) return;
+    $sudah = true;
+
+    $pdo = db();
+
+    if (!tabel_ada('siswa')) {
+        return; // belum terpasang sama sekali — install.php yang mengurus
+    }
+
+    // Satu tabel penanda: bila `peta_tema` ada dan berisi, seluruh Fase 6
+    // (tabel + konten) sudah terpasang — biaya nol per proses berikutnya.
+    if (tabel_ada('peta_tema')) {
+        $n = (int)$pdo->query('SELECT COUNT(*) FROM peta_tema')->fetchColumn();
+        if ($n > 0) return;
+    }
+
+    // Definisi CREATE TABLE Fase 6 diambil langsung dari skema resmi,
+    // konten statis diisi hanya untuk tabel yang masih kosong.
+    require_once __DIR__ . '/seed.php'; // agar seed_konten_fase6() tersedia
+    foreach (['peta_tema', 'aktivitas', 'konten_islami', 'sains_mini', 'ebook_cerita', 'bank_lagu', 'capaian_bermain', 'kebun'] as $nama) {
+        if (tabel_ada($nama)) continue;
+        // satu entri bisa berisi beberapa perintah (tabel + indeks) — pisah aman
+        foreach (array_filter(array_map('trim', explode(';', skema_tabel()[$nama]))) as $perintah) {
+            if ($perintah !== '') {
+                $pdo->exec($perintah);
+            }
+        }
+    }
+    seed_konten_fase6($pdo);
 }
 
 /**

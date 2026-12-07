@@ -1,6 +1,6 @@
 ════════════════════════════════════════════════════════════════
   RA AL-MUNAWWAROH OS — PANDUAN INSTALASI di CPANEL (SHARES HOSTING)
-  Khusus pemula · dibuat 28 November 2026 · v1.4.0 (Fase 5: Kendali Kepala Sekolah)
+  Khusus pemula · dibuat 28 November 2026 · v1.5.0 (Fase 6: Kurikulum & Konten)
 ════════════════════════════════════════════════════════════════
 
 SELAMAT DATANG, BAPAK/IBU!
@@ -165,9 +165,11 @@ UNTUK KEPALA SEKOLAH (Zona Kepala):
 • Upgrade tampilan/konten: cukup edit via File Manager.
   Label teks ada di index.php (bagian bercitra HTML),
   identitas sekolah ada di config.php.
-• Baru v1.4.0: bagi pemakai versi lama — cukup timpa file
+• Baru v1.5.0: bagi pemakai versi lama — cukup timpa file
   dengan versi baru; penyesuaian basis data (tabel pesan +
-  kode keluarga + tabel ppdb & risiko) berlangsung OTOMATIS
+  kode keluarga + tabel ppdb & risiko + 8 tabel kurikulum &
+  konten: peta tema, bank aktivitas, konten islami, sains,
+  e-book, lagu, capaian bermain, kebun) berlangsung OTOMATIS
   saat situs dibuka. Data lama tidak terhapus.
 • Roadmap 99 otomatis menandai jadwal setiap 2 hari —
   buka Zona Kepala > Roadmap 99 untuk melihat langkah berikutnya.

@@ -300,6 +300,119 @@ function usia_tahun(string $tanggalLahir, ?string $acuan = null): int
 }
 
 // =====================================================
+//        FASE 6 — KURIKULUM & KONTEN (Roadmap #56–#66)
+// =====================================================
+
+/** Kategori baku Bank Aktivitas (Roadmap #57). */
+const KATEGORI_AKTIVITAS = [
+    'Iman & Adab', 'Bahasa', 'Numerasi', 'Sains', 'Seni',
+    'Motorik Halus', 'Motorik Kasar', 'Alam & Lingkungan', 'Sosial & Emosi',
+];
+
+/**
+ * Label tingkat diferensiasi (Roadmap #66 "Diferensiasi Tahap").
+ * 1 pemula, 2 sesuai usia, 3 menantang.
+ * @return array{kode:int,label:string,emoji:string,warna:string}
+ */
+function label_tingkat(int $tingkat): array
+{
+    return match ($tingkat) {
+        3 => ['kode' => 3, 'label' => 'Menantang',  'emoji' => '🚀', 'warna' => '#fb923c'],
+        1 => ['kode' => 1, 'label' => 'Pemula',     'emoji' => '🌱', 'warna' => '#34d399'],
+        default => ['kode' => 2, 'label' => 'Sesuai Usia', 'emoji' => '⭐', 'warna' => '#60a5fa'],
+    };
+}
+
+/** Status kurasi konten yang sah beserta label ramahnya (Roadmap #64). */
+const STATUS_KURASI = [
+    'MENUNGGU' => 'Menunggu kurasi pakar',
+    'DIKURASI' => 'Sudah dikurasi pakar PAUD',
+    'DITOLAK'  => 'Perlu diperbaiki',
+];
+
+/** Tahap kebun ceria (Roadmap #62): 0 bibit → 4 sudah panen. */
+const TAHAP_KEBUN = [
+    0 => ['label' => 'Bibit Ditanam',  'emoji' => '🌰', 'pesan' => 'Ayo siram tiap hari, ya!'],
+    1 => ['label' => 'Tunas Muncul',   'emoji' => '🌱', 'pesan' => 'Tunas kecil makin tinggi!'],
+    2 => ['label' => 'Tumbuh Rimbun',  'emoji' => '🪴', 'pesan' => 'Tetap dirawat dengan sayang!'],
+    3 => ['label' => 'Siap Panen',     'emoji' => '🥬', 'pesan' => 'Hampir siap panen, semangat!'],
+    4 => ['label' => 'Sudah Dipanen',  'emoji' => '🧺', 'pesan' => 'Alhamdulillah, hasil kebun!'],
+];
+
+/** Pilihan tanaman kebun yang aman & seru untuk anak. */
+const TANAMAN_KEBUN = [
+    'Bayam', 'Kangkung', 'Timun', 'Tomat Ceri', 'Cabai Kecil', 'Bunga Matahari',
+];
+
+/**
+ * Capaian otomatis dari bermain (Roadmap #65): catat jejak ke
+ * `capaian_bermain` + beri bintang sekali per konten per hari.
+ * Idempoten: pengulangan konten sama di hari yang sama tidak
+ * menambah bintang, hanya mengembalikan status tanpa duplikasi.
+ *
+ * @param int $bintang jumlah bintang (1-5)
+ * @return array{bintang:int,level:array,level_naik:bool,sertifikat:?array,baru:bool}
+ */
+function catat_capaian(
+    PDO $pdo,
+    string $siswaId,
+    string $sumber,
+    string $ref,
+    string $judul,
+    string $dimensi,
+    int $bintang = 1,
+    string $catatan = ''
+): array {
+    // ref boleh kosong (aktivitas bebas); bila ada, satu konten satu bintang per hari
+    if ($ref !== '') {
+        $q = $pdo->prepare('SELECT id FROM capaian_bermain WHERE siswa_id = ? AND tanggal = ? AND sumber = ? AND ref = ?');
+        $q->execute([$siswaId, hari_ini(), $sumber, $ref]);
+        if ($q->fetch()) {
+            return ['bintang' => 0, 'level' => [], 'level_naik' => false, 'sertifikat' => null, 'baru' => false];
+        }
+    } else {
+        // tanpa ref: maksimal 6 capaian bebas per hari (pelindung sederhana)
+        $q = $pdo->prepare('SELECT COUNT(*) FROM capaian_bermain WHERE siswa_id = ? AND tanggal = ? AND sumber = ? AND ref = \'\'');
+        $q->execute([$siswaId, hari_ini(), $sumber]);
+        if ((int)$q->fetchColumn() >= 6) {
+            return ['bintang' => 0, 'level' => [], 'level_naik' => false, 'sertifikat' => null, 'baru' => false];
+        }
+    }
+
+    $pdo->prepare('INSERT INTO capaian_bermain (id, siswa_id, tanggal, sumber, ref, judul, dimensi, catatan, bintang) VALUES (?,?,?,?,?,?,?,?,?)')
+        ->execute([uid(), $siswaId, hari_ini(), $sumber, $ref, mb_substr($judul, 0, 150), mb_substr($dimensi, 0, 60), mb_substr($catatan, 0, 200), max(0, min(5, $bintang))]);
+
+    $hasil = tambah_bintang_siswa($pdo, $siswaId, max(0, min(5, $bintang)));
+    $hasil['baru'] = true;
+    return $hasil;
+}
+
+/** Jejak capaian bermain seorang siswa (14 hari terakhir, terbaru dulu). */
+function jejak_capaian(PDO $pdo, string $siswaId, int $batas = 30): array
+{
+    $q = $pdo->prepare('SELECT tanggal, sumber, judul, dimensi, bintang FROM capaian_bermain WHERE siswa_id = ? ORDER BY dibuat_pada DESC LIMIT ' . (int)$batas);
+    $q->execute([$siswaId]);
+    return $q->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/** Minggu berjalan pada peta kurikulum: minggu ke-1 dimulai Senin pertama Juli. */
+function minggu_kurikulum_aktif(?string $iso = null): int
+{
+    $t = $iso ? DateTimeImmutable::createFromFormat('Y-m-d', $iso) : zona_wib();
+    if (!$t) return 1;
+    $y = (int)$t->format('Y');
+    $m = (int)$t->format('n');
+    // awal tahun ajaran: 1 Juli tahun berjalan (semester 1) atau sebelumnya
+    $mulai = $m >= 7
+        ? new DateTimeImmutable(sprintf('%d-07-01', $y), new DateTimeZone('Asia/Jakarta'))
+        : new DateTimeImmutable(sprintf('%d-07-01', $y - 1), new DateTimeZone('Asia/Jakarta'));
+    $mulai = $mulai->modify('monday this week');
+    $selisih = (int)$mulai->diff($t->setTime(0, 0))->format('%r%a');
+    $minggu = intdiv($selisih, 7) + 1;
+    return max(1, min(40, $minggu));
+}
+
+// =====================================================
 //          FASE 3 — ZONA GURU PRODUKTIF
 // =====================================================
 

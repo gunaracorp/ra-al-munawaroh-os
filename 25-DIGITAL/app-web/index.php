@@ -23,10 +23,11 @@ $cobaMuat = false;
 try {
     if (tabel_ada('pengaturan')) {
         $cobaMuat = true;
-        // Fase 4 — migrasi aditif untuk instalasi lama (tabel pesan + kode keluarga).
+        // Fase 4-6 — migrasi aditif untuk instalasi lama.
         try {
             pastikan_fase4();
             pastikan_fase5();
+            pastikan_fase6();
         } catch (Throwable $e) {
             // dibiarkan diam — halaman tetap tampil
         }

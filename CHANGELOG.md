@@ -4,6 +4,106 @@ Format: versi aplikasi web di `25-DIGITAL/app-web/`.
 Roadmap 99 langkah tetap menjadi sumber kebenaran penjadwalan penyempurnaan
 (1 langkah setiap 2 hari, dimulai 28 November 2026).
 
+## [1.5.0] — 8 Desember 2026 (Fase 6: Kurikulum & Konten, Roadmap #56–#66)
+
+### Ditambahkan
+- **Peta Kurikulum Tematik** (Roadmap #56): tabel `peta_tema` — 40 minggu efektif
+  satu tahun ajaran (20 minggu per semester: Diriku, Keluargaku, Sekolahku,
+  Kebiasaan Sehat, Lingkunganku, Profesi, Kendaraan, Alam Semesta, Binatang,
+  Tanaman, Musik & Gerak, Kisah Para Nabi, Budaya Sunda, dst.), tiap minggu
+  terhubung fokus dimensi STPPA + capaian pembelajaran + emoji. Minggu berjalan
+  dihitung otomatis dari Senin pertama Juli (`minggu_kurikulum_aktif()`).
+- **Bank 100+ Aktivitas** (Roadmap #57): tabel `aktivitas` — **108 aktivitas
+  terkurasi** pada 9 kategori (Iman & Adab, Bahasa, Numerasi, Sains, Seni,
+  Motorik Halus, Motorik Kasar, Alam & Lingkungan, Sosial & Emosi), berkelompok
+  usia (A/B/semua), berdimensi STPPA, 60 di antaranya ber-tanda "di rumah"
+  sehingga tampil di Zona Anak & Zona Keluarga.
+- **Konten Iman & Adab** (Roadmap #58): tabel `konten_islami` — 6 kisah para
+  nabi (Adam, Nuh, Ibrahim, Yusuf, Musa, Yunus) + 12 adab harian (makan, tidur,
+  kamar mandi, bersin, bicara, orang tua, guru, salam, rumah, pamit, izin masuk,
+  teman sakit) dengan hikmah dan bahasa lembut.
+- **Sains Mini Aman** (Roadmap #59): tabel `sains_mini` — 12 eksperimen sederhana
+  (pelangi dalam gelas, hujan dalam gelas, tenggelam/mengapung, magnet, listrik
+  statis, bayangan senter, perahu kertas, es, kecambah botol, sikat gigi cangkang
+  telur, telepon gelas, susu warna) selalu dengan kolom peringatan keamanan.
+- **E-book Cerita Interaktif** (Roadmap #60): tabel `ebook_cerita` — 12 buku
+  digital 6 halaman ([emoji, teks] JSON) berlatar kampung Sunda: Kancil Cerdik,
+  Semut Suli, Titipan Tujuh Kurma, Bintang Kecil Takut Gelap, Ikan Emas, Pohon
+  Mangga, Anak Kambing, Hujan Pertama, Mainan Kembali, Kicau Cilik, Hari Naik
+  Kelas, Doa Si Kecil di Masjid. Pembaca halaman demi halaman + tombol **🔊
+  Bacakan** (Web Speech API id-ID) + makna di halaman penutup.
+- **Permainan Numerasi Konkret** (Roadmap #61): terwujud lewat kategori Numerasi
+  (12 aktivitas konkret pola/bentuk/ukuran) di bank aktivitas + lagu "Berhitung
+  Bintang Tujuh" di bank lagu.
+- **Proyek Alam & Kebun** (Roadmap #62): tabel `kebun` per anak — pilih bibit
+  (Bayam, Kangkung, Timun, Tomat Ceri, Cabai Kecil, Bunga Matahari), 5 tahap
+  tumbuh (bibit → tunas → rimbun → siap panen → dipanen), siram 1× per hari
+  (tahap naik tiap 2 siraman), panen +3⭐, doa syukur +2⭐, siklus tanam ulang.
+- **Musik & Seni Digital** (Roadmap #63): tabel `bank_lagu` — 8 lagu asli ramah
+  anak (Salam Pagi Ceria, Aku Anak Sholeh, Cuci Tangan Ceria, Tanam Sayur,
+  Hujan Turun, Berhitung Bintang Tujuh, Nama-Nama Sahabatku, Sampai Jumpa)
+  dengan lirik per baris + instruksi gerakan per baris.
+- **Kurasi Pakar PAUD** (Roadmap #64): kolom kurasi (`kurasi`, `kurasi_oleh`,
+  `kurasi_catatan`, `kurasi_tanggal`) di kelima tabel konten + tab ✅ Kurasi di
+  Zona Kepala — antrean lintas jenis, keputusan **DIKURASI** (terbit untuk anak)
+  atau **DITOLAK** (kembali perlu perbaikan ber-catatan). Alur dua mata RAM-014:
+  tambahan guru masuk antrean; tambahan kepala langsung terkurasi. Konten belum
+  dikurasi **tidak pernah tampil** di sisi anak (dijamin di tiap endpoint).
+- **Capaian Otomatis dari Bermain** (Roadmap #65): tabel `capaian_bermain` —
+  jejak bermain anak (EBOOK/KISAH/ADAB/SAINS/LAGU/AKTIVITAS/KEBUN) tercatat
+  sendiri saat konten selesai, +1 bintang sekali per konten per hari (idempoten
+  via `catat_capaian()`; capaian bebas dibatasi 6/hari). Jejak tampil di Zona
+  Keluarga (Aktivitas Rumah) dan dihitung di Laporan Bulanan.
+- **Diferensiasi Tahap** (Roadmap #66): kolom `tingkat` (1 Pemula 🌱, 2 Sesuai
+  Usia ⭐, 3 Menantang 🚀) di seluruh konten + label pil warna di Zona Anak,
+  Guru, Keluarga; aktivitas "di rumah" difilter otomatis sesuai kelompok usia anak.
+- **Tab 🗺 Kurikulum di Zona Guru**: KPI minggu aktif & bank aktivitas, kartu
+  tema minggu berjalan, modal **peta setahun 40 minggu** (2 semester, minggu
+  berjalan disorot), daftar bank aktivitas dengan filter kategori & status, dan
+  form **Tambah Aktivitas** (10 kolom tervalidasi) yang masuk antrean kurasi.
+- **Tab 🏡 Aktivitas Rumah di Zona Keluarga**: jejak capaian bermain Ananda +
+  daftar aktivitas "di rumah" sesuai kelompok usia, dengan modal langkah
+  kegiatan, alat & bahan, capaian yang diharapkan, dan tips pengasuhan.
+- **Tab ✅ Kurasi di Zona Kepala**: KPI antrean, filter per jenis (5 jenis),
+  keputusan ber-catatan; beranda kepala menambah KPI 🧬 Menunggu Kurasi &
+  🧩 Aktivitas Terkurasi + kartu peringatan antrean kurasi.
+- **Zona Anak baru 5 tab**: 📖 Baca (e-book + koleksi materi sekolah), 🕌 Iman
+  (kisah & adab), 🔬 Sains, 🎵 Lagu, 🌱 Kebun — beranda anak menambah kartu
+  E-book & Kebun Ceria.
+- **Laporan Bulanan** kini menyertakan bagian kurikulum: aktivitas terkurasi,
+  konten menunggu kurasi, capaian bermain bulan itu, minggu peta tematik — dan
+  narasi otomatis menambahkan kalimat kurikulum.
+- 7 endpoint API baru: `data_kurikulum`, `simpan_aktivitas` (guru/kepala),
+  `kurasi_konten` (kepala), `data_konten_anak`, `selesai_konten`, `aksi_kebun`
+  (anak), `aktivitas_rumah` (keluarga). Total endpoint: 49 (label `case` unik).
+- Helper baru: `KATEGORI_AKTIVITAS`, `label_tingkat()`, `STATUS_KURASI`,
+  `TAHAP_KEBUN`, `TANAMAN_KEBUN`, `catat_capaian()`, `jejak_capaian()`,
+  `minggu_kurikulum_aktif()`; payload `data_guru` menambah blok `kurikulum`,
+  `data_kepala` menambah KPI kurasi + `tema_minggu`.
+
+### Pemeliharaan
+- **Migrasi otomatis** `pastikan_fase6()`: instalasi lama v1.2.0–v1.4.0 naik
+  kelas tanpa sentuhan manual — 8 tabel Fase 6 dibuat bila belum ada (perintah
+  CREATE TABLE + CREATE INDEX dipisah aman untuk PDO MySQL), konten statis
+  (peta 40 minggu, 108 aktivitas, 18 konten islami, 12 sains, 12 e-book, 8
+  lagu) diisi bila tabel masih kosong. Aditif & idempoten, data lama aman.
+  Berjalan dari `index.php` dan `api.php` sekali per proses PHP.
+- `install.php`: versi 1.5.0, 27 tabel; README & panduan instalasi disinkron.
+- Perbaikan penomoran rujukan roadmap pada komentar Fase 6: Peta Kurikulum
+  kini tepat #56 (semula #54), mengikuti penomoran `langkah_99()` yang sama
+  dengan konvensi CHANGELOG (#41 PPDB, #51 Guru, #52 Laporan, #53 Risiko).
+
+### Diuji
+- Instalasi baru SQLite: 27 tabel, seed konten Fase 6 lengkap (40/108/18/12/
+  12/8), semua konten MENUNGGU tidak pernah muncul di endpoint anak.
+- Alur lengkap: anak selesai e-book (+1⭐, ulangan hari sama idempoten), tanam
+  → siram (+1⭐) → siram ulang hari sama ditolak, guru mengajukan aktivitas
+  (MENUNGGU), kepala mengurasi (DIKURASI), aktivitas muncul di Zona Anak &
+  Zona Keluarga, keluarga membaca aktivitas rumah, laporan bulanan memuat
+  bagian kurikulum.
+- Simulasi upgrade: tabel Fase 6 dihapus dari basis data lama → dibuka lagi →
+  seluruh tabel & konten pulih otomatis lewat migrasi.
+
 ## [1.4.0] — 28 November 2026 (Fase 5: Kendali Kepala Sekolah)
 
 ### Ditambahkan

@@ -14,13 +14,14 @@ require __DIR__ . '/includes/schema.php';
 
 cek_asal();
 
-// Fase 4 & 5 — pastikan skema terbaru hadir (migrasi aditif; aman untuk
+// Fase 4, 5 & 6 — pastikan skema terbaru hadir (migrasi aditif; aman untuk
 // instalasi lama). Dibungkus diam agar endpoint lain tetap memberi pesan
 // error koneksi yang jelas.
 try {
     if (tabel_ada('pengaturan')) {
         pastikan_fase4();
         pastikan_fase5();
+        pastikan_fase6();
     }
 } catch (Throwable $e) {
     // dibiarkan: keluhan muncul alami di endpoint yang memakai db()
@@ -481,6 +482,19 @@ case 'data_guru': {
         // tabel pesan belum tersedia — abaikan
     }
 
+    // Fase 6 — tema minggu berjalan dari Peta Kurikulum Tematik (Roadmap #56)
+    // + ringkasan bank aktivitas. Dijaga try-catch demi instalasi pra-migrasi.
+    $kurikulum = ['minggu_aktif' => minggu_kurikulum_aktif($hari), 'tema_minggu' => null, 'aktivitas_total' => 0, 'aktivitas_kurasi' => 0];
+    try {
+        $qTm = $pdo->prepare('SELECT minggu, semester, tema, sub_tema, fokus, capaian, emoji FROM peta_tema WHERE minggu = ?');
+        $qTm->execute([$kurikulum['minggu_aktif']]);
+        $kurikulum['tema_minggu'] = $qTm->fetch(PDO::FETCH_ASSOC) ?: null;
+        $kurikulum['aktivitas_total'] = (int)$pdo->query('SELECT COUNT(*) FROM aktivitas')->fetchColumn();
+        $kurikulum['aktivitas_kurasi'] = (int)$pdo->query("SELECT COUNT(*) FROM aktivitas WHERE kurasi = 'DIKURASI'")->fetchColumn();
+    } catch (Throwable $e) {
+        // tabel Fase 6 belum termigrasi — blok tetap tampil bernilai netral
+    }
+
     sukses([
         'guru' => ['nama' => $g['nama'], 'posisi' => $g['posisi'], 'peran' => $g['peran'], 'emoji' => $g['emoji']],
         'hari_ini' => $hari,
@@ -499,6 +513,8 @@ case 'data_guru': {
         'pesan_belum' => $pesanBelum,
         'tahun_ajaran' => tahun_ajaran_aktif(),
         'senin_ini' => senin_minggu($hari),
+        'kurikulum' => $kurikulum,
+        'kategori_aktivitas' => KATEGORI_AKTIVITAS,
     ]);
 }
 
@@ -1209,6 +1225,25 @@ case 'data_kepala': {
         // tabel Fase 5 belum termigrasi — KPI tetap tampil
     }
 
+    // Fase 6 — KPI kurikulum & konten: antrean kurasi pakar PAUD (Roadmap #64)
+    // + peta tema minggu berjalan. Dijaga try-catch demi instalasi pra-migrasi.
+    $kurasiMenunggu = 0;
+    $aktivitasKurasi = 0;
+    $temaMinggu = null;
+    try {
+        $kurasiMenunggu = (int)$pdo->query("SELECT COUNT(*) FROM aktivitas WHERE kurasi = 'MENUNGGU'")->fetchColumn()
+            + (int)$pdo->query("SELECT COUNT(*) FROM konten_islami WHERE kurasi = 'MENUNGGU'")->fetchColumn()
+            + (int)$pdo->query("SELECT COUNT(*) FROM sains_mini WHERE kurasi = 'MENUNGGU'")->fetchColumn()
+            + (int)$pdo->query("SELECT COUNT(*) FROM ebook_cerita WHERE kurasi = 'MENUNGGU'")->fetchColumn()
+            + (int)$pdo->query("SELECT COUNT(*) FROM bank_lagu WHERE kurasi = 'MENUNGGU'")->fetchColumn();
+        $aktivitasKurasi = (int)$pdo->query("SELECT COUNT(*) FROM aktivitas WHERE kurasi = 'DIKURASI'")->fetchColumn();
+        $qTm = $pdo->prepare('SELECT minggu, semester, tema, sub_tema, fokus, capaian, emoji FROM peta_tema WHERE minggu = ?');
+        $qTm->execute([minggu_kurikulum_aktif($hari)]);
+        $temaMinggu = $qTm->fetch(PDO::FETCH_ASSOC) ?: null;
+    } catch (Throwable $e) {
+        // tabel Fase 6 belum termigrasi — KPI tetap tampil
+    }
+
     // Fase 4 — Manajemen Guru (Roadmap #51): rekap aktivitas staf 30 hari terakhir.
     $batas30 = tambah_hari($hari, -30);
     $staf = $pdo->query('SELECT id, nama, peran, posisi, emoji, aktif FROM guru')->fetchAll(PDO::FETCH_ASSOC);
@@ -1246,7 +1281,9 @@ case 'data_kepala': {
             'keluarga_kode' => $keluargaKode,
             'ppdb_total' => $ppdbTotal, 'ppdb_menunggu' => $ppdbMenunggu, 'ppdb_diterima' => $ppdbDiterima,
             'risiko_aktif' => $risikoAktif, 'risiko_kritis' => $risikoKritis, 'risiko_lewat' => $risikoLewat,
+            'kurasi_menunggu' => $kurasiMenunggu, 'aktivitas_kurasi' => $aktivitasKurasi,
         ],
+        'tema_minggu' => $temaMinggu,
         'staf' => $staf,
         'karya_menunggu_daftar' => $karyaMenungguDaftar,
         'tren' => $tren,
@@ -1627,6 +1664,24 @@ case 'laporan_bulanan': {
         // tabel risiko belum termigrasi
     }
 
+    // ---- Fase 6: kurikulum & konten (Roadmap #56-#66) ----
+    // aktivitas terkurasi, konten menunggu kurasi, capaian bermain anak bulan itu
+    $kurikulum = ['aktivitas_kurasi' => 0, 'kurasi_menunggu' => 0, 'capaian_bermain' => 0, 'minggu_aktif' => minggu_kurikulum_aktif($hari)];
+    try {
+        $kurikulum['aktivitas_kurasi'] = (int)$pdo->query("SELECT COUNT(*) FROM aktivitas WHERE kurasi = 'DIKURASI'")->fetchColumn();
+        $kurikulum['kurasi_menunggu']
+            = (int)$pdo->query("SELECT COUNT(*) FROM aktivitas WHERE kurasi = 'MENUNGGU'")->fetchColumn()
+            + (int)$pdo->query("SELECT COUNT(*) FROM konten_islami WHERE kurasi = 'MENUNGGU'")->fetchColumn()
+            + (int)$pdo->query("SELECT COUNT(*) FROM sains_mini WHERE kurasi = 'MENUNGGU'")->fetchColumn()
+            + (int)$pdo->query("SELECT COUNT(*) FROM ebook_cerita WHERE kurasi = 'MENUNGGU'")->fetchColumn()
+            + (int)$pdo->query("SELECT COUNT(*) FROM bank_lagu WHERE kurasi = 'MENUNGGU'")->fetchColumn();
+        $q = $pdo->prepare('SELECT COUNT(*) FROM capaian_bermain WHERE tanggal BETWEEN ? AND ?');
+        $q->execute([$mulai, $selesai]);
+        $kurikulum['capaian_bermain'] = (int)$q->fetchColumn();
+    } catch (Throwable $e) {
+        // tabel Fase 6 belum termigrasi — bagian tetap bernilai netral
+    }
+
     // ---- narasi otomatis ----
     $ketHadir = $persenHadir >= 90 ? 'sangat baik' : ($persenHadir >= 80 ? 'baik dan stabil' : ($persenHadir >= 70 ? 'cukup, perlu ditingkatkan' : 'perlu perhatian khusus'));
     $labelBulan = NAMA_BULAN[$m] . ' ' . $y;
@@ -1635,6 +1690,9 @@ case 'laporan_bulanan': {
         . ($totalObs > 0 ? 'mayoritas capaian berada pada tingkat ' . ($capaian['BSH'] + $capaian['BSB'] >= ($capaian['BB'] + $capaian['MB']) ? 'BSH/BSB (sesuai & melebihi harapan)' : 'MB/BB (perlu penguatan)') . '. ' : 'belum ada data capaian bulan ini. ')
         . ($pesanBulan > 0 ? "Komitmen kemitraan keluarga tampak dari {$pesanBulan} pesan dua arah. " : '')
         . ($ppdbBulan > 0 ? "PPDB online menerima {$ppdbBulan} pendaftaran" . ($ppdbTerima > 0 ? " ({$ppdbTerima} diterima)" : '') . '. ' : '')
+        . "Kurikulum berjalan pada minggu ke-{$kurikulum['minggu_aktif']} peta tematik dengan {$kurikulum['aktivitas_kurasi']} aktivitas terkurasi"
+        . ($kurikulum['capaian_bermain'] > 0 ? " dan {$kurikulum['capaian_bermain']} capaian bermain anak tercatat" : '')
+        . ($kurikulum['kurasi_menunggu'] > 0 ? "; {$kurikulum['kurasi_menunggu']} konten menunggu kurasi pakar PAUD." : '. ')
         . ($risikoKritis > 0 ? "Papan risiko mencatat {$risikoKritis} risiko kritis yang menuntut tindak lanjut segera." : 'Tidak ada risiko kritis terbuka pada papan risiko.');
 
     sukses([
@@ -1659,9 +1717,336 @@ case 'laporan_bulanan': {
         'guru_aktif' => $guruAktif,
         'risiko_aktif' => $risikoAktif,
         'risiko_kritis' => $risikoKritis,
+        'kurikulum' => $kurikulum,
         'narasi' => $narasi,
         'penyusun' => $g['nama'],
         'tanggal' => $hari,
+    ]);
+}
+
+// =====================================================
+//   FASE 6 — KURIKULUM & KONTEN (Roadmap #56–#66)
+// =====================================================
+
+case 'data_kurikulum': {
+    // Peta kurikulum tematik + bank aktivitas untuk Zona Guru & Zona Kepala.
+    $g = butuh_staf('guru', 'kepala');
+    $pdo = db();
+
+    $peta = $pdo->query('SELECT minggu, semester, tema, sub_tema, fokus, capaian, emoji FROM peta_tema ORDER BY minggu')->fetchAll(PDO::FETCH_ASSOC);
+
+    $aktivitas = $pdo->query("SELECT id, judul, kategori, kelompok, tingkat, dimensi, alat, langkah, capaian, emoji, di_rumah, kurasi, kurasi_oleh, kurasi_catatan, kurasi_tanggal
+        FROM aktivitas ORDER BY CASE kurasi WHEN 'MENUNGGU' THEN 0 ELSE 1 END, kategori, judul")->fetchAll(PDO::FETCH_ASSOC);
+
+    // sebaran per kategori + status kurasi
+    $perKategori = [];
+    foreach ($aktivitas as $a) {
+        $perKategori[$a['kategori']] = ($perKategori[$a['kategori']] ?? 0) + 1;
+    }
+
+    // antrean kurasi lintas tabel (Roadmap #64)
+    $menunggu = [];
+    $mapMenunggu = [
+        'aktivitas'    => ['tabel' => 'aktivitas',    'label' => 'Aktivitas',        'sql' => "SELECT id, judul, emoji, tingkat, kurasi_oleh AS dibuat FROM aktivitas WHERE kurasi = 'MENUNGGU'"],
+        'islami'       => ['tabel' => 'konten_islami','label' => 'Iman & Adab',      'sql' => "SELECT id, judul, emoji, tingkat, '' AS dibuat FROM konten_islami WHERE kurasi = 'MENUNGGU'"],
+        'sains'        => ['tabel' => 'sains_mini',   'label' => 'Sains Mini',       'sql' => "SELECT id, judul, emoji, tingkat, '' AS dibuat FROM sains_mini WHERE kurasi = 'MENUNGGU'"],
+        'ebook'        => ['tabel' => 'ebook_cerita', 'label' => 'E-book Cerita',    'sql' => "SELECT id, judul, emoji, tingkat, '' AS dibuat FROM ebook_cerita WHERE kurasi = 'MENUNGGU'"],
+        'lagu'         => ['tabel' => 'bank_lagu',    'label' => 'Lagu & Gerak',     'sql' => "SELECT id, judul, emoji, 0 AS tingkat, '' AS dibuat FROM bank_lagu WHERE kurasi = 'MENUNGGU'"],
+    ];
+    foreach ($mapMenunggu as $jenis => $m) {
+        try {
+            $rows = $pdo->query($m['sql'])->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            $rows = []; // tabel belum termigrasi
+        }
+        foreach ($rows as $r) {
+            $r['jenis'] = $jenis;
+            $r['label'] = $m['label'];
+            $menunggu[] = $r;
+        }
+    }
+
+    $mingguAktif = minggu_kurikulum_aktif(hari_ini());
+    sukses([
+        'minggu_aktif' => $mingguAktif,
+        'semester_aktif' => semester_berjalan(),
+        'peta' => $peta,
+        'aktivitas' => array_map(static fn(array $a): array => $a + ['di_rumah' => (int)$a['di_rumah'], 'tingkat' => (int)$a['tingkat']], $aktivitas),
+        'per_kategori' => $perKategori,
+        'kategori' => KATEGORI_AKTIVITAS,
+        'dimensi' => DIMENSI_STPPA,
+        'menunggu' => $menunggu,
+        'stat' => ['aktivitas' => count($aktivitas), 'di_rumah' => count(array_filter($aktivitas, static fn($a) => (int)$a['di_rumah'] === 1)), 'menunggu' => count($menunggu)],
+    ]);
+}
+
+case 'simpan_aktivitas': {
+    // Guru (atau kepala) menambah aktivitas baru ke bank (Roadmap #57).
+    // Alur dua mata: tambahan guru masuk antrean kurasi; tambahan kepala
+    // langsung DIKURASI karena kepala adalah gerbang mutu terakhir.
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $pdo = db();
+
+    $judul = mb_substr(trim((string)($b['judul'] ?? '')), 0, 150);
+    $kategori = trim((string)($b['kategori'] ?? ''));
+    $kelompok = strtoupper(trim((string)($b['kelompok'] ?? 'semua')));
+    $tingkat = max(1, min(3, (int)($b['tingkat'] ?? 2)));
+    $dimensi = trim((string)($b['dimensi'] ?? ''));
+    $alat = mb_substr(trim((string)($b['alat'] ?? '')), 0, 300);
+    $langkah = mb_substr(trim((string)($b['langkah'] ?? '')), 0, 1200);
+    $capaian = mb_substr(trim((string)($b['capaian'] ?? '')), 0, 300);
+    $emoji = mb_substr(trim((string)($b['emoji'] ?? '🧩')), 0, 16);
+    $diRumah = !empty($b['di_rumah']) ? 1 : 0;
+
+    if ($judul === '' || $langkah === '') gagal('Judul dan langkah kegiatan wajib diisi.');
+    if (!in_array($kategori, KATEGORI_AKTIVITAS, true)) gagal('Kategori aktivitas tidak dikenal.');
+    if (!in_array($kelompok, ['A', 'B', 'SEMUA'], true)) gagal('Kelompok hanya boleh A, B, atau SEMUA.');
+    if (!in_array($dimensi, DIMENSI_STPPA, true)) gagal('Dimensi STPPA tidak dikenal.');
+
+    $kurasi = $g['peran'] === 'kepala' ? 'DIKURASI' : 'MENUNGGU';
+    $pdo->prepare('INSERT INTO aktivitas (id, judul, kategori, kelompok, tingkat, dimensi, alat, langkah, capaian, emoji, di_rumah, kurasi, kurasi_oleh, kurasi_catatan, kurasi_tanggal) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        ->execute([
+            uid(), $judul, $kategori, $kelompok, $tingkat, $dimensi, $alat, $langkah, $capaian, $emoji, $diRumah,
+            $kurasi,
+            $kurasi === 'DIKURASI' ? $g['nama'] : '',
+            $kurasi === 'DIKURASI' ? 'Disusun langsung oleh kepala sekolah.' : '',
+            $kurasi === 'DIKURASI' ? hari_ini() : '',
+        ]);
+    sukses(['kurasi' => $kurasi]);
+}
+
+case 'kurasi_konten': {
+    // Keputusan kurasi pakar PAUD oleh kepala sekolah (Roadmap #64):
+    // DIKURASI (terbit untuk anak) atau DITOLAK (kembali perlu perbaikan).
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $pdo = db();
+
+    $jenis = (string)($b['jenis'] ?? '');
+    $id = (string)($b['id'] ?? '');
+    $keputusan = strtoupper(trim((string)($b['keputusan'] ?? '')));
+    $catatan = mb_substr(trim((string)($b['catatan'] ?? '')), 0, 300);
+
+    $tabelSah = [
+        'aktivitas' => 'aktivitas',
+        'islami'    => 'konten_islami',
+        'sains'     => 'sains_mini',
+        'ebook'     => 'ebook_cerita',
+        'lagu'      => 'bank_lagu',
+    ];
+    if (!isset($tabelSah[$jenis])) gagal('Jenis konten tidak dikenal.');
+    if (!in_array($keputusan, ['DIKURASI', 'DITOLAK'], true)) gagal('Keputusan hanya DIKURASI atau DITOLAK.');
+
+    $tabel = $tabelSah[$jenis];
+    $q = $pdo->prepare("SELECT id, judul FROM {$tabel} WHERE id = ?");
+    $q->execute([$id]);
+    $row = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$row) gagal('Konten tidak ditemukan.');
+
+    $pdo->prepare("UPDATE {$tabel} SET kurasi = ?, kurasi_oleh = ?, kurasi_catatan = ?, kurasi_tanggal = ? WHERE id = ?")
+        ->execute([$keputusan, $g['nama'], $catatan !== '' ? $catatan : ($keputusan === 'DIKURASI' ? 'Aman dan sesuai perkembangan usia.' : 'Mohon disunting lalu ajukan ulang.'), hari_ini(), $id]);
+    sukses(['judul' => $row['judul'], 'keputusan' => $keputusan]);
+}
+
+case 'data_konten_anak': {
+    // Seluruh konten belajar terkurasi untuk Zona Anak (Roadmap #58–#63):
+    // kisah & adab, e-book, sains mini, bank lagu, dan status kebun pribadi.
+    // Konten MENUNGGU/DITOLAK tidak pernah tampil di sisi anak.
+    $a = butuh_anak();
+    $pdo = db();
+
+    $kisah = $pdo->query("SELECT id, judul, emoji, isi, hikmah, tingkat FROM konten_islami WHERE jenis = 'KISAH' AND kurasi = 'DIKURASI' ORDER BY tingkat, judul")->fetchAll(PDO::FETCH_ASSOC);
+    $adab = $pdo->query("SELECT id, judul, emoji, isi, hikmah, tingkat FROM konten_islami WHERE jenis = 'ADAB' AND kurasi = 'DIKURASI' ORDER BY tingkat, judul")->fetchAll(PDO::FETCH_ASSOC);
+
+    $ebook = $pdo->query("SELECT id, judul, tema, emoji, halaman, makna, tingkat FROM ebook_cerita WHERE kurasi = 'DIKURASI' ORDER BY tingkat, judul")->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($ebook as &$b) {
+        $b['halaman'] = json_decode((string)$b['halaman'], true) ?: [];
+        $b['tingkat'] = (int)$b['tingkat'];
+    }
+    unset($b);
+
+    $sains = $pdo->query("SELECT id, judul, emoji, alat, langkah, keajaiban, aman, dimensi, tingkat FROM sains_mini WHERE kurasi = 'DIKURASI' ORDER BY tingkat, judul")->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($sains as &$s) $s['tingkat'] = (int)$s['tingkat'];
+    unset($s);
+
+    $lagu = $pdo->query("SELECT id, judul, tema, emoji, bait, gerakan FROM bank_lagu WHERE kurasi = 'DIKURASI' ORDER BY judul")->fetchAll(PDO::FETCH_ASSOC);
+
+    // aktivitas "di rumah" yang juga bisa dilakukan anak dengan keluarga
+    // (kelompok difilter sesuai kelompok usia anak — diferensiasi #66)
+    $q = $pdo->prepare("SELECT id, judul, kategori, kelompok, tingkat, dimensi, alat, langkah, capaian, emoji FROM aktivitas WHERE kurasi = 'DIKURASI' AND di_rumah = 1 AND (LOWER(kelompok) = 'semua' OR UPPER(kelompok) = UPPER(?)) ORDER BY kategori, judul");
+    $q->execute([strtoupper((string)$a['kelompok'])]);
+    $aktivitas = $q->fetchAll(PDO::FETCH_ASSOC);
+
+    // kebun pribadi anak (Roadmap #62)
+    $q = $pdo->prepare('SELECT tanaman, emoji, tahap, siram, siram_hariini, panen, syukur, tanam_tanggal FROM kebun WHERE siswa_id = ?');
+    $q->execute([$a['id']]);
+    $kebun = $q->fetch(PDO::FETCH_ASSOC) ?: null;
+    if ($kebun) {
+        $kebun['tahap'] = (int)$kebun['tahap'];
+        $kebun['siram'] = (int)$kebun['siram'];
+        $kebun['panen'] = (int)$kebun['panen'];
+        $kebun['syukur'] = (int)$kebun['syukur'];
+    }
+
+    // capaian bermain hari ini (untuk penghitung ramah anak)
+    $q = $pdo->prepare('SELECT COUNT(*) FROM capaian_bermain WHERE siswa_id = ? AND tanggal = ?');
+    $q->execute([$a['id'], hari_ini()]);
+    $capaianHariIni = (int)$q->fetchColumn();
+
+    // jejak capaian terbaru
+    $jejak = jejak_capaian($pdo, $a['id'], 10);
+
+    sukses([
+        'kisah' => array_map(static fn(array $r): array => $r + ['tingkat' => (int)$r['tingkat']], $kisah),
+        'adab' => array_map(static fn(array $r): array => $r + ['tingkat' => (int)$r['tingkat']], $adab),
+        'ebook' => $ebook,
+        'sains' => $sains,
+        'lagu' => $lagu,
+        'aktivitas' => array_map(static fn(array $r): array => $r + ['tingkat' => (int)$r['tingkat']], $aktivitas),
+        'kebun' => $kebun,
+        'tanaman' => TANAMAN_KEBUN,
+        'tahap_kebun' => TAHAP_KEBUN,
+        'capaian_hari_ini' => $capaianHariIni,
+        'jejak' => $jejak,
+    ]);
+}
+
+case 'selesai_konten': {
+    // Capaian otomatis dari bermain (Roadmap #65): anak menyelesaikan
+    // e-book/kisah/sains/lagu/aktivitas → jejak tercatat + bintang,
+    // sekali per konten per hari (idempoten lewat catat_capaian()).
+    $a = butuh_anak();
+    $b = body_json();
+    $pdo = db();
+
+    $jenis = strtoupper(trim((string)($b['jenis'] ?? '')));
+    $ref = (string)($b['ref'] ?? '');
+    $judul = mb_substr(trim((string)($b['judul'] ?? '')), 0, 150);
+    $dimensi = trim((string)($b['dimensi'] ?? ''));
+
+    $sumberSah = ['EBOOK', 'KISAH', 'ADAB', 'SAINS', 'LAGU', 'AKTIVITAS', 'KEBUN'];
+    if (!in_array($jenis, $sumberSah, true)) gagal('Jenis capaian tidak dikenal.');
+    if ($judul === '') gagal('Judul capaian wajib ada.');
+    if ($ref !== '') {
+        $ref = mb_substr($ref, 0, 32);
+        // bintang hanya untuk konten yang memang terkurasi
+        $tabelRef = ['EBOOK' => 'ebook_cerita', 'KISAH' => 'konten_islami', 'ADAB' => 'konten_islami', 'SAINS' => 'sains_mini', 'LAGU' => 'bank_lagu', 'AKTIVITAS' => 'aktivitas'];
+        $t = $tabelRef[$jenis] ?? '';
+        if ($t !== '') {
+            $q = $pdo->prepare("SELECT kurasi FROM {$t} WHERE id = ?");
+            $q->execute([$ref]);
+            $k = $q->fetchColumn();
+            if ($k === false) gagal('Konten tidak ditemukan.');
+            if ($k !== 'DIKURASI') gagal('Konten ini belum dikurasi. Tunggu sebentar, ya!');
+        }
+    }
+    if ($dimensi !== '' && !in_array($dimensi, DIMENSI_STPPA, true)) $dimensi = '';
+
+    // jenis ADAB tanpa ref → dihitung sebagai capaian bebas
+    sukses(catat_capaian($pdo, $a['id'], $jenis, $ref, $judul, $dimensi, 1));
+}
+
+case 'aksi_kebun': {
+    // Proyek Alam & Kebun (Roadmap #62): tanam → siram harian → panen →
+    // doa syukur → mulai siklus baru. Tahap naik setiap 2 hari menyiram.
+    $a = butuh_anak();
+    $b = body_json();
+    $pdo = db();
+
+    $aksi = trim((string)($b['aksi'] ?? ''));
+    $tanaman = mb_substr(trim((string)($b['tanaman'] ?? '')), 0, 30);
+
+    $q = $pdo->prepare('SELECT tanaman, emoji, tahap, siram, siram_hariini, panen, syukur, tanam_tanggal FROM kebun WHERE siswa_id = ?');
+    $q->execute([$a['id']]);
+    $kebun = $q->fetch(PDO::FETCH_ASSOC);
+
+    $emojiTanaman = static function (string $nama): string {
+        return match ($nama) {
+            'Bayam' => '🌿', 'Kangkung' => '🍃', 'Timun' => '🥒', 'Tomat Ceri' => '🍅',
+            'Cabai Kecil' => '🌶️', 'Bunga Matahari' => '🌻', default => '🌱',
+        };
+    };
+
+    if ($aksi === 'tanam') {
+        if (!in_array($tanaman, TANAMAN_KEBUN, true)) gagal('Pilih tanaman dari daftar, ya!');
+        if ($kebun && (int)$kebun['tahap'] < 4) gagal('Kebun Ananda sedang tumbuh. Rawat dulu sampai panen, ya!');
+        // siram_hariini dikosongkan agar hari penanaman anak tetap bisa menyiram
+        if ($kebun) {
+            $pdo->prepare('UPDATE kebun SET tanaman = ?, emoji = ?, tahap = 0, siram = 0, siram_hariini = \'\', panen = 0, syukur = 0, tanam_tanggal = ? WHERE siswa_id = ?')
+                ->execute([$tanaman, $emojiTanaman($tanaman), hari_ini(), $a['id']]);
+        } else {
+            $pdo->prepare('INSERT INTO kebun (siswa_id, tanaman, emoji, tahap, siram, siram_hariini, panen, syukur, tanam_tanggal) VALUES (?,?,?,?,?,?,?,?,?)')
+                ->execute([$a['id'], $tanaman, $emojiTanaman($tanaman), 0, 0, '', 0, 0, hari_ini()]);
+        }
+        sukses(['pesan' => 'Bibit ' . $tanaman . ' ditanam! Siram setiap hari, ya!', 'tahap' => 0, 'baru' => true]);
+    }
+
+    if (!$kebun) gagal('Ananda belum menanam. Tanam bibit pertama di Kebun Ceria!');
+
+    $tahap = (int)$kebun['tahap'];
+
+    if ($aksi === 'siram') {
+        if ($tahap >= 4) gagal('Kebun sudah dipanen. Tanam bibit baru, ya!');
+        if ($kebun['siram_hariini'] === hari_ini()) gagal('Kebun sudah disiram hari ini. Besok lagi, ya — tanaman juga bisa kebasahan!');
+        $siram = (int)$kebun['siram'] + 1;
+        $tahapBaru = min(3, intdiv($siram, 2)); // tiap 2 siram, tahap naik
+        $pdo->prepare('UPDATE kebun SET siram = ?, tahap = ?, siram_hariini = ? WHERE siswa_id = ?')
+            ->execute([$siram, $tahapBaru, hari_ini(), $a['id']]);
+        $hasil = catat_capaian($pdo, $a['id'], 'KEBUN', 'siram-' . hari_ini(), 'Menyiram ' . $kebun['tanaman'], 'Fisik Motorik', 1);
+        $naik = $tahapBaru > $tahap;
+        if ($naik) {
+            $hasil = tambah_bintang_siswa($pdo, $a['id'], 2);
+        }
+        sukses([
+            'pesan' => $naik ? 'Masya Allah! Tanaman Ananda naik tahap: ' . TAHAP_KEBUN[$tahapBaru]['label'] : 'Terima kasih sudah menyiram!',
+            'tahap' => $tahapBaru, 'tahap_naik' => $naik,
+            'bintang' => $hasil['bintang'] ?? null, 'level_naik' => $hasil['level_naik'] ?? false,
+        ]);
+    }
+
+    if ($aksi === 'panen') {
+        if ($tahap !== 3) gagal('Belum waktunya panen. Tanaman masih bertumbuh!');
+        $pdo->prepare('UPDATE kebun SET tahap = 4, panen = 1 WHERE siswa_id = ?')->execute([$a['id']]);
+        $hasil = catat_capaian($pdo, $a['id'], 'KEBUN', 'panen-' . hari_ini(), 'Panen ' . $kebun['tanaman'], 'Kognitif', 3);
+        sukses([
+            'pesan' => 'Alhamdulillah, panen ' . $kebun['tanaman'] . ' sukses! Jangan lupa doa syukur.',
+            'tahap' => 4, 'bintang' => $hasil['bintang'] ?? null, 'level_naik' => $hasil['level_naik'] ?? false,
+        ]);
+    }
+
+    if ($aksi === 'syukur') {
+        if ((int)$kebun['panen'] !== 1) gagal('Panen dulu sebelum berdoa syukur, ya!');
+        if ((int)$kebun['syukur'] === 1) gagal('Ananda sudah berdoa syukur untuk kebun ini.');
+        $pdo->prepare('UPDATE kebun SET syukur = 1 WHERE siswa_id = ?')->execute([$a['id']]);
+        $hasil = catat_capaian($pdo, $a['id'], 'KEBUN', 'syukur-' . hari_ini(), 'Doa syukur hasil kebun', 'Nilai Agama & Moral', 2);
+        sukses([
+            'pesan' => 'Syukur membuat hasil kebun bermanfaat. Masya Allah, Ananda hebat!',
+            'bintang' => $hasil['bintang'] ?? null, 'level_naik' => $hasil['level_naik'] ?? false,
+        ]);
+    }
+
+    gagal('Aksi kebun tidak dikenal.');
+}
+
+case 'aktivitas_rumah': {
+    // Aktivitas "di rumah" untuk Zona Keluarga (Roadmap #57 + #66):
+    // terkurasi, cocok untuk kelompok usia anak, berlabel tingkat
+    // diferensiasi, plus jejak capaian bermain Ananda (Roadmap #65).
+    $a = butuh_keluarga();
+    $pdo = db();
+
+    $kelompok = strtoupper((string)$a['kelompok']);
+    $q = $pdo->prepare("SELECT id, judul, kategori, kelompok, tingkat, dimensi, alat, langkah, capaian, emoji
+        FROM aktivitas WHERE kurasi = 'DIKURASI' AND di_rumah = 1 AND (LOWER(kelompok) = 'semua' OR UPPER(kelompok) = ?)
+        ORDER BY kategori, tingkat, judul");
+    $q->execute([$kelompok]);
+    $daftar = $q->fetchAll(PDO::FETCH_ASSOC);
+
+    sukses([
+        'aktivitas' => array_map(static fn(array $r): array => $r + ['tingkat' => (int)$r['tingkat'], 'cocok' => $r['kelompok'] === 'SEMUA' ? 'semua kelompok' : 'kelompok ' . $r['kelompok']], $daftar),
+        'jejak' => jejak_capaian($pdo, $a['id'], 12),
+        'sumber_label' => ['EBOOK' => '📖 E-book', 'KISAH' => '🕋 Kisah Nabi', 'ADAB' => '🤲 Adab', 'SAINS' => '🔬 Sains', 'LAGU' => '🎵 Lagu', 'AKTIVITAS' => '🧩 Aktivitas', 'KEBUN' => '🌱 Kebun', 'GAME' => '🎮 Bermain', 'DOA' => '🤲 Doa'],
     ]);
 }
 

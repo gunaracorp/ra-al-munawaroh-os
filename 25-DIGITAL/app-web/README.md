@@ -1,6 +1,6 @@
-<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.4.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
+<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.5.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
 
-# Aplikasi Web RA AL-MUNAWWAROH OS — v1.4.0
+# Aplikasi Web RA AL-MUNAWWAROH OS — v1.5.0
 
 Aplikasi PHP + MySQL murni (tanpa composer, tanpa build step) yang menjalankan
 situs publik dan supra-sistem internal RA AL-MUNAWWAROH:
@@ -10,7 +10,7 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
 > Domain resmi: **almunawwaroh.web.id** · Nama resmi lembaga: **RA ALMUNAWWAROH**
 > Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya, Jawa Barat.
 
-## Ringkasan fitur (v1.4.0 — Fase 1 + 2 + 3 + 4 + 5 Roadmap 99)
+## Ringkasan fitur (v1.5.0 — Fase 1 + 2 + 3 + 4 + 5 + 6 Roadmap 99)
 
 ### Zona Anak (ramah anak, tanpa sandi — pilih nama + avatar)
 - 🎮 4 permainan: Berhitung Ceria, Hijaiyah Match, Memori Cerdas, **Kuis Cerdas**
@@ -18,7 +18,18 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
 - ⭐ Sistem bintang persisten + **6 gelar level** (Sahabat Baru → Legenda Munawwaroh).
 - 🎓 **Sertifikat digital otomatis** saat gelar naik — bisa dicetak / disimpan PDF.
 - 🤲 Misi doa harian (6 doa, centang = +1 bintang).
-- 📚 Pojok cerita & lagu bernilai.
+- 📖 **E-book Cerita Interaktif (Fase 6)**: 12 buku digital halaman demi halaman
+  dengan tombol **🔊 Bacakan** (Web Speech API), makna di halaman penutup, dan
+  +1 bintang per buku per hari.
+- 🕌 **Konten Iman & Adab (Fase 6)**: 6 kisah para nabi + 12 adab harian dengan
+  bahasa lembut — “Sudah dibaca” otomatis tercatat sebagai capaian.
+- 🔬 **Sains Mini Aman (Fase 6)**: 12 eksperimen sederhana (pelangi dalam gelas,
+  hujan dalam gelas, magnet, kecambah…) lengkap peringatan keamanan.
+- 🎵 **Lagu & Gerak (Fase 6)**: 8 lagu asli + instruksi gerakan per baris.
+- 🌱 **Kebun Ceria (Fase 6)**: tanam bibit pilihan, siram harian (1× per hari),
+  5 tahap tumbuh, panen +3⭐, doa syukur +2⭐, lalu mulai siklus baru.
+- 📔 **Capaian Otomatis dari Bermain (Fase 6)**: jejak bermain anak (e-book,
+  kisah, sains, lagu, kebun) tersimpan sebagai capaian — sekali per konten per hari.
 - 🎨 **Portofolio Karya**: anak kirim karya (judul + emoji + cerita), guru meninjau,
   karya terbit = lencana 🎨 + 5 bintang.
 - ⏱ Timer layar sehat 20 menit.
@@ -39,10 +50,14 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
 - 🎨 **Tab Karya**: setujui / anjurkan ulang karya anak (gerbang dua mata).
 - 📢 Pengumuman berprioritas & bertarget audiens.
 - ⚙ **Tab Akun**: ganti sandi mandiri + praktik aman.
+- 🗺 **Tab Kurikulum (Fase 6)**: peta tematik 40 minggu (minggu berjalan
+  disorot, dua semester), **Bank 100+ Aktivitas** (108 aktivitas terkurasi,
+  filter kategori & status), dan form **Tambah Aktivitas** yang masuk antrean
+  kurasi pakar PAUD (alur dua mata RAM-014).
 
 ### Zona Kepala Sekolah
 - 👑 Dashboard KPI real-time (murid, guru, hadir, bintang, karya, rapor terbit,
-  benang keluarga, materi, PPDB, risiko).
+  benang keluarga, materi, PPDB, risiko, **kurasi menunggu**, **aktivitas terkurasi**).
 - 📈 Grafik SVG vanilla: tren kehadiran 10 hari, observasi per dimensi, sebaran kelas.
 - 📝 **PPDB Online (Fase 5 — #41)**: formulir pendaftaran publik di landing
   (nama anak, lahir, kelompok, wali, telepon, alamat) → nomor pendaftaran
@@ -58,6 +73,10 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
   tenggat (penanda lewat), status AKTIF/DIMITIGASI/TERTUTUP, cetak register resmi.
 - 👩‍🏫 **Manajemen Guru (Fase 4 — #51)**: data staf + rekap kontribusi 30 hari
   (observasi, presensi, RPPH, pesan keluarga) per staf.
+- 🧬 **Kurasi Pakar PAUD (Fase 6 — #64)**: tab ✅ Kurasi — antrean lintas jenis
+  (aktivitas, islami, sains, e-book, lagu), keputusan **Kurasi & Terbitkan** atau
+  **Minta Perbaikan** ber-catatan; konten belum dikurasi tidak pernah tampil
+  di Zona Anak. Laporan bulanan kini juga merangkum kurikulum & capaian bermain.
 - 🗺 **Pelacak Roadmap 99** (9 fase, filter, pencarian, tandai selesai).
 - 🎨 Persetujuan cepat karya menunggu di beranda.
 - 🛡 Daftar periksa audit kepatuhan (RAM-017/020).
@@ -74,6 +93,9 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
 - 📊 **Rapor Semester Digital**: hanya rapor TERBIT — capaian 6 dimensi +
   narasi, catatan guru, dan cetak rapor resmi berkop sekolah.
 - 📚 **Akademi Keluarga**: 6 artikel pengasuhan & adab di rumah.
+- 🏡 **Aktivitas Rumah (Fase 6)**: aktivitas “di rumah” terkurasi sesuai kelompok
+  usia Ananda (diferensiasi 3 tingkat — Pemula/Sesuai Usia/Menantang) + **jejak
+  capaian bermain** yang tercatat otomatis dari Zona Anak.
 
 ## Struktur file
 
@@ -87,8 +109,8 @@ app-web/
 ├── PANDUAN-INSTALASI-CPANEL.txt  # Panduan bahasa Indonesia untuk pemula
 ├── includes/
 │   ├── db.php                 # PDO dual-driver (MySQL / SQLite demo)
-│   ├── schema.php             # 19 tabel + indeks + migrasi otomatis Fase 4 & 5 (MySQL & SQLite)
-│   ├── seed.php               # Data awal: guru, siswa, 99 roadmap, materi, doa, karya, RPPH, rapor, pesan, PPDB, risiko
+│   ├── schema.php             # 27 tabel + indeks + migrasi otomatis Fase 4-6 (MySQL & SQLite)
+│   ├── seed.php               # Data awal: guru, siswa, 99 roadmap, materi, doa, karya, RPPH, rapor, pesan, PPDB, risiko, peta tema, 108 aktivitas, kisah & adab, sains, e-book, lagu
 │   └── functions.php          # Helper, level bintang, capaian STPPA, semester, laporan
 └── assets/
     ├── css/omnibrand.css      # Sistem desain omnibrand (spektrum penuh, ringan)
@@ -111,9 +133,9 @@ app-web/
 4. Zona Keluarga (demo): pilih **Aisyah Putri** + kode `MUNA26`, atau
    **Maryam Azka** + kode `AZKA63`.
 
-> **Upgrade dari v1.2.0/v1.3.0?** Cukup timpa file — migrasi skema (tabel `pesan` +
-> kolom `kode_keluarga` + tabel `ppdb` & `risiko`) berjalan otomatis saat situs
-> dibuka, data lama aman.
+> **Upgrade dari v1.2.0–v1.4.0?** Cukup timpa file — migrasi skema (tabel `pesan` +
+> kolom `kode_keluarga` + tabel `ppdb` & `risiko` + 8 tabel Fase 6) berjalan
+> otomatis saat situs dibuka, data lama aman.
 
 Panduan lengkap bahasa Indonesia: `PANDUAN-INSTALASI-CPANEL.txt`.
 

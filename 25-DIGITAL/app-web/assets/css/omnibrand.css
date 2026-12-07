@@ -912,3 +912,33 @@ body.mode-zona .mode-demo { top: 12px; }
 input[type="month"] {
   background: var(--panel); color: var(--teks);
 }
+
+/* ============================================================
+   FASE 6 — KURIKULUM & KONTEN (Roadmap #56-#66)
+   ============================================================ */
+
+/* pembaca e-book cerita interaktif (#60) */
+.ebook-halaman {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: 22px 16px; margin: 8px 0 4px; border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+  min-height: 210px; justify-content: center; text-align: center;
+}
+.ebook-emoji { font-size: 4rem; line-height: 1.15; }
+.ebook-teks { font-size: 1.02rem; line-height: 1.85; color: var(--teks); max-width: 480px; }
+.ebook-nav { display: flex; gap: 8px; justify-content: center; margin: 12px 0 6px; flex-wrap: wrap; }
+.makna-ebook {
+  margin: 10px 0 12px; padding: 12px 14px; border-radius: 14px;
+  background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52, 211, 153, 0.3);
+  font-size: 0.9rem; line-height: 1.75; color: var(--emerald); font-weight: 600;
+}
+
+/* tahapan kebun ceria (#62) tampil besar & ramah anak */
+.kaca .relay { height: 12px; }
+
+/* baris filter tab kurikulum/kurasi tetap rapi di ponsel */
+@media (max-width: 620px) {
+  .ebook-halaman { min-height: 170px; }
+  .ebook-emoji { font-size: 3.2rem; }
+  .ebook-teks { font-size: 0.94rem; }
+}
