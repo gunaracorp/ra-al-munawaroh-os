@@ -37,7 +37,8 @@ Roadmap 99 langkah tetap menjadi sumber kebenaran penjadwalan penyempurnaan
   guru, dan **dokumen cetak laporan bulanan resmi** (bagian A–E + TTD).
 - 9 endpoint API baru: `daftar_ppdb`, `lacak_ppdb` (publik), `data_ppdb`,
   `putuskan_ppdb`, `data_risiko`, `simpan_risiko`, `status_risiko`,
-  `hapus_risiko`, `laporan_bulanan` (kepala). Total endpoint: 45.
+  `hapus_risiko`, `laporan_bulanan` (kepala). Total endpoint: 42
+  (label `case` unik di `api.php`, terverifikasi hitung ulang).
 - Zona Kepala beranda: KPI PPDB (total/menunggu/diterima) & risiko
   (aktif/kritis/lewat tenggat) + kartu peringatan menuju tab terkait.
 - Helper baru: `level_risiko()`, `no_daftar_baru()`, `usia_tahun()`,
