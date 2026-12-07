@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">RA Al-Munawwaroh app icon concept</title>
+  <desc id="desc">Emerald arch with a gold star, green seedling, and open-book motif on an ivory background.</desc>
+  <rect width="512" height="512" rx="84" fill="#F7F3E9"/>
+  <path d="M104 385 V208 C104 108 157 55 256 27 C355 55 408 108 408 208 V385"
+        fill="none" stroke="#07594F" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M256 83 L273 116 L306 133 L273 150 L256 183 L239 150 L206 133 L239 116 Z" fill="#D4B16A"/>
+  <path d="M249 292 C190 282 163 236 167 195 C215 199 250 230 255 277 C283 222 325 197 369 199 C365 252 321 288 256 296 Z" fill="#07594F"/>
+  <path d="M256 304 C256 265 253 238 245 213 M259 294 C288 262 317 240 348 221" fill="none" stroke="#F7F3E9" stroke-width="8" stroke-linecap="round"/>
+  <path d="M256 296 C255 324 255 340 256 355" fill="none" stroke="#07594F" stroke-width="12" stroke-linecap="round"/>
+  <path d="M74 387 C139 350 207 357 256 414 C305 357 373 350 438 387 L438 431 C364 397 307 409 256 459 C205 409 148 397 74 431 Z" fill="#07594F"/>
+  <path d="M95 377 C156 353 211 376 256 414 C301 376 356 353 417 377" fill="none" stroke="#D4B16A" stroke-width="17" stroke-linecap="round"/>
+  <path d="M256 414 V458" fill="none" stroke="#F7F3E9" stroke-width="6" stroke-linecap="round"/>
+</svg>
