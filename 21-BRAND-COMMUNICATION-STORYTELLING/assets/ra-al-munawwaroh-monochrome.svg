@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 450 450" role="img" aria-labelledby="title desc">
+  <title id="title">RA Al-Munawwaroh monochrome emblem concept</title>
+  <desc id="desc">Single-colour emblem combining protective arch, star, seedling and open book.</desc>
+  <g fill="none" stroke="#07594F" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M78 360 V185 C78 96 121 45 225 15 C329 45 372 96 372 185 V360"/>
+    <path d="M225 288 C225 249 223 218 215 189 M228 279 C254 248 282 226 316 207"/>
+    <path d="M40 375 C111 337 175 348 225 399 C275 348 339 337 410 375"/>
+    <path d="M60 360 C124 334 178 356 225 399 C272 356 326 334 390 360"/>
+  </g>
+  <path d="M219 276 C166 267 143 227 147 191 C191 194 222 222 229 267 C254 217 293 194 336 196 C332 244 290 273 230 281 Z" fill="#07594F"/>
+  <path d="M225 89 L240 119 L270 134 L240 149 L225 179 L210 149 L180 134 L210 119 Z" fill="#07594F"/>
+  <path d="M225 399 V440" fill="none" stroke="#07594F" stroke-width="11" stroke-linecap="round"/>
+</svg>

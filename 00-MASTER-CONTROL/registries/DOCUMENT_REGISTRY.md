@@ -78,7 +78,7 @@ Baseline ini disusun dari file yang dapat diverifikasi saat registry dibuat. Kon
 | RAM-018 | Health, Nutrition, Physical Development & Wellbeing OS | Belum ditetapkan | PLANNED | Health & wellbeing lead | RAM-009, 010, 017, 020 | Buat artefak kanonis |
 | RAM-019 | Community, Service & Civilization OS | Belum ditetapkan | PLANNED | Community partnership lead | RAM-001, 004, 008, 013, 022 | Buat artefak kanonis |
 | RAM-020 | Risk, Resilience, Safety & Business Continuity OS | Belum ditetapkan | PLANNED | Risk & safety lead | RAM-013–018 | Prioritas lintas sistem; buat artefak kanonis |
-| RAM-021 | Brand, Communication & Storytelling OS | Belum ditetapkan | PLANNED | Brand & communications lead | RAM-001, 013, 017, 022 | Buat artefak kanonis |
+| RAM-021 | Brand, Communication & Storytelling OS | `21-BRAND-COMMUNICATION/README.md` | DRAFT | Brand & communications lead | RAM-001, 013, 017, 022 | Indeks dan dokumen kerja tersedia pada branch review; nama legal, owner, dan persetujuan yayasan masih terbuka |
 | RAM-022 | Partnerships & Ecosystem OS | Belum ditetapkan | PLANNED | Partnerships lead | RAM-013, 019, 021, 023 | Buat artefak kanonis |
 | RAM-023 | Replication, Scaling & Globalization OS | Belum ditetapkan | PLANNED | Scaling & quality lead | RAM-012–015, 020–022 | Buat artefak kanonis setelah model awal diuji |
 | RAM-024 | Legacy, Alumni & 100-Year Covenant OS | Belum ditetapkan | PLANNED | Legacy & stewardship lead | RAM-001, 012, 013, 019, 023 | Buat artefak kanonis |
@@ -197,3 +197,12 @@ The execution checklist is tracked in [Issue #2 — archive primary curriculum s
 | RAM-DIG-EXEC-001 | `25-DIGITAL/RAM-DIG-EXECUTION-CHECKLIST-001_GOD_TIER_READINESS.md` | DRAFT v0.1.0 | Consolidated done/not-done snapshot, planning estimates, MVP sequence, child-data blockers and definition of done. Execute repository audit first; checkbox presence is not proof of completion. |
 
 Planning estimates are conditional: repository/technical audit 0.5–1 day; public website MVP 1–2 weeks after access and decisions; staff-only academic foundation 3–6 weeks; integrated controlled pilot approximately 8–16+ weeks depending on curriculum, safeguarding, privacy/security approvals and reviewer availability. These are estimates, not guarantees.
+
+
+## 16. Brand identity artifacts — branch review
+
+| ID | Judul | Path kanonis | Status | Pemilik peran | Dependensi utama | Bukti / langkah berikutnya |
+|---|---|---|---|---|---|---|
+| RAM-021-PHI-001 | Master Philosophy & Identity Architecture v0.2 | `21-BRAND-COMMUNICATION/01-PHILOSOPHY/MASTER-PHILOSOPHY-IDENTITY-ARCHITECTURE-v0.2.md` | DRAFT | Brand & communications lead / Islamic studies reviewer | RAM-001, RAM-002, RAM-003, RAM-009, RAM-017, RAM-021 | Kajian nama Arab, nilai Qur'an/hadis, filosofi logo, kerangka 7 × 7 dan roadmap; perlu review ahli serta persetujuan |
+| RAM-021-VIS-001 | Visual Brand Standards v0.1 | `21-BRAND-COMMUNICATION/02-VISUAL-IDENTITY/BRAND-STANDARDS-v0.1.md` | DRAFT | Brand & communications lead / design system owner | RAM-021, RAM-011, RAM-014, RAM-017 | Palet dan aturan logo provisional; master vector, uji produksi, aksesibilitas, lisensi, dan legal check masih terbuka |
+| RAM-021-AST-001 | Visual Asset Register | `21-BRAND-COMMUNICATION/03-ASSETS/ASSET-REGISTER.md` | DRAFT | Brand asset steward | RAM-021, RAM-000 | Inventaris aset; file PNG/PDF/DOCX belum diunggah ke repository |
