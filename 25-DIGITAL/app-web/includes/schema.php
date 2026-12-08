@@ -405,6 +405,54 @@ function skema_tabel(): array
             tanam_tanggal DATE DEFAULT '',
             {$w('dibuat_pada')}
         )",
+
+        // Fase 7 — Roadmap #69 "FAQ Pintar Keluarga" + #72 "Chatbot PPDB":
+        // basis pengetahuan terkurasi yang dipadankan mesin AI lokal.
+        // kategori: PPDB / Sekolah / Keluarga / Kesehatan.
+        'faq' => "CREATE TABLE faq (
+            id VARCHAR(32) PRIMARY KEY,
+            kategori VARCHAR(20) NOT NULL,
+            pertanyaan VARCHAR(200) NOT NULL,
+            jawaban TEXT NOT NULL,
+            kata_kunci TEXT DEFAULT '',
+            urutan INTEGER DEFAULT 0,
+            {$w('dibuat_pada')}
+        )",
+
+        // Fase 7 — Roadmap #74 "Review Keamanan Konten AI": gerbang manusia.
+        // Setiap keluaran mesin AI tercatat di sini. status: DRAF (pribadi
+        // guru) → MENUNGGU (diajukan) → DISETUJUI (tayang) / DITOLAK
+        // (kembali dengan catatan). Konten tayang wajib punya peninjau.
+        'ai_keluaran' => "CREATE TABLE ai_keluaran (
+            id VARCHAR(32) PRIMARY KEY,
+            jenis VARCHAR(30) NOT NULL,
+            siswa_id VARCHAR(32) DEFAULT '',
+            konteks VARCHAR(200) DEFAULT '',
+            isi TEXT NOT NULL,
+            status VARCHAR(12) DEFAULT 'DRAF',
+            pembuat VARCHAR(100) DEFAULT '',
+            peninjau VARCHAR(100) DEFAULT '',
+            catatan TEXT DEFAULT '',
+            tanggal DATE NOT NULL,
+            {$w('dibuat_pada')}
+        )
+        ; CREATE INDEX idx_ai_status ON ai_keluaran (status, tanggal)
+        ; CREATE INDEX idx_ai_siswa ON ai_keluaran (siswa_id)",
+
+        // Fase 7 — Roadmap #77 "Audit AI Berkala": hasil pemeriksaan enam
+        // gerbang Piagam AI Etis tiap kuartal (skor 0–100, temuan JSON).
+        'audit_ai' => "CREATE TABLE audit_ai (
+            id VARCHAR(32) PRIMARY KEY,
+            kuartal VARCHAR(10) NOT NULL,
+            tanggal DATE NOT NULL,
+            pemeriksa VARCHAR(100) NOT NULL,
+            skor INTEGER DEFAULT 0,
+            temuan TEXT NOT NULL,
+            catatan TEXT DEFAULT '',
+            status VARCHAR(12) DEFAULT 'SELESAI',
+            {$w('dibuat_pada')}
+        )
+        ; CREATE INDEX idx_audit_kuartal ON audit_ai (kuartal, tanggal)",
     ];
 }
 
@@ -516,6 +564,51 @@ function pastikan_fase6(): void
         }
     }
     seed_konten_fase6($pdo);
+}
+
+/**
+ * Fase 7 — migrasi tambahan yang aman untuk instalasi lama (v1.5.0).
+ * Aditif & idempoten: tiga tabel AI Pendamping (faq, ai_keluaran,
+ * audit_ai) dibuat bila belum ada, lalu basis FAQ diisi bila masih
+ * kosong. Data lama tidak pernah diubah/dihapus. Dipanggil dari
+ * api.php & index.php — sekali per proses.
+ */
+function pastikan_fase7(): void
+{
+    static $sudah = false;
+    if ($sudah) return;
+    $sudah = true;
+
+    $pdo = db();
+
+    if (!tabel_ada('siswa')) {
+        return; // belum terpasang sama sekali — install.php yang mengurus
+    }
+
+    // Satu tabel penanda: bila `faq` ada dan berisi, seluruh Fase 7
+    // (tabel + basis FAQ) sudah terpasang — biaya nol per proses berikutnya.
+    if (tabel_ada('faq')) {
+        $n = (int)$pdo->query('SELECT COUNT(*) FROM faq')->fetchColumn();
+        if ($n > 0) return;
+    }
+
+    // Definisi CREATE TABLE Fase 7 diambil langsung dari skema resmi.
+    foreach (['faq', 'ai_keluaran', 'audit_ai'] as $nama) {
+        if (tabel_ada($nama)) continue;
+        // satu entri bisa berisi beberapa perintah (tabel + indeks) — pisah aman
+        foreach (array_filter(array_map('trim', explode(';', skema_tabel()[$nama]))) as $perintah) {
+            if ($perintah !== '') {
+                $pdo->exec($perintah);
+            }
+        }
+    }
+
+    // isi basis FAQ bila masih kosong (idempoten)
+    require_once __DIR__ . '/seed.php'; // agar seed_faq() tersedia
+    $n = (int)$pdo->query('SELECT COUNT(*) FROM faq')->fetchColumn();
+    if ($n === 0) {
+        seed_faq($pdo);
+    }
 }
 
 /**

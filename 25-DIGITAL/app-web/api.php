@@ -11,10 +11,11 @@ require __DIR__ . '/config.php';
 require __DIR__ . '/includes/functions.php';
 require __DIR__ . '/includes/db.php';
 require __DIR__ . '/includes/schema.php';
+require __DIR__ . '/includes/ai.php'; // Fase 7 — Mesin Munawaroh AI (Roadmap #67–#77)
 
 cek_asal();
 
-// Fase 4, 5 & 6 — pastikan skema terbaru hadir (migrasi aditif; aman untuk
+// Fase 4, 5, 6 & 7 — pastikan skema terbaru hadir (migrasi aditif; aman untuk
 // instalasi lama). Dibungkus diam agar endpoint lain tetap memberi pesan
 // error koneksi yang jelas.
 try {
@@ -22,6 +23,7 @@ try {
         pastikan_fase4();
         pastikan_fase5();
         pastikan_fase6();
+        pastikan_fase7();
     }
 } catch (Throwable $e) {
     // dibiarkan: keluhan muncul alami di endpoint yang memakai db()
@@ -1033,6 +1035,17 @@ case 'data_keluarga': {
     // akademi keluarga (Roadmap #40)
     $akademi = $pdo->query("SELECT judul, emoji, isi FROM materi WHERE jenis = 'keluarga' ORDER BY judul LIMIT 12")->fetchAll(PDO::FETCH_ASSOC);
 
+    // Fase 7 — Roadmap #68 + #74: kabar kelas minggu ini (ringkasan AI
+    // yang SUDAH DISETUJUI kepala sekolah untuk kelas Ananda).
+    $kabarKelas = null;
+    if (tabel_ada('ai_keluaran')) {
+        $q = $pdo->prepare("SELECT isi, peninjau, tanggal, konteks FROM ai_keluaran
+            WHERE jenis = 'RINGKASAN' AND status = 'DISETUJUI' AND konteks = ?
+            ORDER BY tanggal DESC, dibuat_pada DESC LIMIT 1");
+        $q->execute([$a['kelas']]);
+        $kabarKelas = $q->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
     sukses([
         'profil' => [
             'id' => $a['id'], 'nama' => $a['nama'], 'emoji' => $a['emoji'], 'kelas' => $a['kelas'],
@@ -1052,6 +1065,7 @@ case 'data_keluarga': {
         'pesan' => $pesanSemua,
         'pesan_belum' => $pesanBelum,
         'akademi' => $akademi,
+        'kabar_kelas' => $kabarKelas,
         'semester' => (string)$semester,
         'tahun_ajaran' => $tahunAjaran,
     ]);
@@ -2048,6 +2062,244 @@ case 'aktivitas_rumah': {
         'jejak' => jejak_capaian($pdo, $a['id'], 12),
         'sumber_label' => ['EBOOK' => '📖 E-book', 'KISAH' => '🕋 Kisah Nabi', 'ADAB' => '🤲 Adab', 'SAINS' => '🔬 Sains', 'LAGU' => '🎵 Lagu', 'AKTIVITAS' => '🧩 Aktivitas', 'KEBUN' => '🌱 Kebun', 'GAME' => '🎮 Bermain', 'DOA' => '🤲 Doa'],
     ]);
+}
+
+// =====================================================
+//   FASE 7 — AI PENDAMPING (ROADMAP #67–#77)
+//   Semua keluaran mesin AI lokal; manusia tetap pengambil
+//   keputusan (Piagam AI Etis, Roadmap #76).
+// =====================================================
+
+case 'ai_draf_jurnal': {
+    // Roadmap #67 — Asisten Jurnal Guru: poin kasar guru disusun
+    // menjadi draf narasi observasi. Tersimpan sebagai DRAF pribadi;
+    // guru WAJIB menyunting lalu menyimpan lewat simpan_observasi.
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $pdo = db();
+
+    $siswaId = trim((string)($b['siswa_id'] ?? ''));
+    $dimensi = trim((string)($b['dimensi'] ?? ''));
+    $poin = trim((string)($b['poin'] ?? ''));
+    if ($siswaId === '' || $poin === '') gagal('Pilih Ananda dan tuliskan poin-poin singkatnya.');
+    if (!in_array($dimensi, DIMENSI_STPPA, true)) gagal('Dimensi perkembangan tidak sah.');
+
+    $q = $pdo->prepare('SELECT nama, kelas FROM siswa WHERE id = ? AND aktif = 1');
+    $q->execute([$siswaId]);
+    $s = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$s) gagal('Ananda tidak ditemukan.');
+
+    $draf = ai_draf_observasi($s['nama'], $dimensi, $poin, $s['kelas']);
+    if ($draf === '') gagal('Poin belum cukup untuk disusun menjadi draf.');
+
+    $pdo->prepare("INSERT INTO ai_keluaran (id, jenis, siswa_id, konteks, isi, status, pembuat, tanggal) VALUES (?,?,?,?,?,?,?,?)")
+        ->execute([uid(), 'JURNAL', $siswaId, $s['kelas'], $draf, 'DRAF', $g['nama'], hari_ini()]);
+
+    sukses(['draf' => $draf, 'pesan' => 'Draf AI siap — baca, sunting seperlunya, lalu simpan sebagai observasi resmi Anda.']);
+}
+
+case 'ai_ringkasan': {
+    // Roadmap #68 — Ringkasan mingguan kelas dalam tiga kalimat.
+    // Hasil disimpan DRAF; guru bisa mengajukan review (Roadmap #74).
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $pdo = db();
+
+    $kelas = strtoupper(trim((string)($b['kelas'] ?? ''))) === 'MELON' ? 'Melon' : 'Anggur';
+    $hasil = ai_ringkasan_mingguan($pdo, $kelas);
+
+    $id = uid();
+    $pdo->prepare("INSERT INTO ai_keluaran (id, jenis, siswa_id, konteks, isi, status, pembuat, tanggal) VALUES (?,?,?,?,?,?,?,?)")
+        ->execute([$id, 'RINGKASAN', '', $kelas, $hasil['teks'], 'DRAF', $g['nama'], hari_ini()]);
+
+    sukses(['id' => $id, 'teks' => $hasil['teks'], 'angka' => $hasil['angka'], 'rentang' => $hasil['rentang']]);
+}
+
+case 'ai_rekomendasi': {
+    // Roadmap #70 — Rekomendasi aktivitas personal per anak.
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $siswaId = trim((string)($b['siswa_id'] ?? ''));
+    if ($siswaId === '') gagal('Pilih Ananda terlebih dahulu.');
+    sukses(ai_rekomendasi_aktivitas(db(), $siswaId));
+}
+
+case 'ai_sinyal': {
+    // Roadmap #71 — Sinyal dini lembut per kelas (tanpa melabeli anak).
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $kelas = strtoupper(trim((string)($b['kelas'] ?? ''))) === 'MELON' ? 'Melon' : 'Anggur';
+    sukses(ai_sinyal_dini(db(), $kelas));
+}
+
+case 'ai_draf_list': {
+    // Daftar draf AI milik guru sendiri (JURNAL + RINGKASAN).
+    $g = butuh_staf('guru', 'kepala');
+    $pdo = db();
+    $q = $pdo->prepare("SELECT id, jenis, konteks, isi, status, tanggal, catatan FROM ai_keluaran
+        WHERE pembuat = ? AND status IN ('DRAF','MENUNGGU','DITOLAK')
+        ORDER BY dibuat_pada DESC LIMIT 20");
+    $q->execute([$g['nama']]);
+    sukses(['draf' => $q->fetchAll(PDO::FETCH_ASSOC)]);
+}
+
+case 'ai_ajukan': {
+    // Roadmap #74 — guru mengajukan drafnya ke antrean review kepala sekolah.
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $pdo = db();
+    $id = trim((string)($b['id'] ?? ''));
+    $q = $pdo->prepare("SELECT id, status FROM ai_keluaran WHERE id = ? AND pembuat = ?");
+    $q->execute([$id, $g['nama']]);
+    $row = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$row) gagal('Draf tidak ditemukan.');
+    if (!in_array($row['status'], ['DRAF', 'DITOLAK'], true)) gagal('Draf sedang menunggu atau sudah disetujui.');
+    $pdo->prepare("UPDATE ai_keluaran SET status = 'MENUNGGU', catatan = '', peninjau = '' WHERE id = ?")->execute([$id]);
+    sukses(['pesan' => 'Draf masuk antrean review kepala sekolah.']);
+}
+
+case 'ai_hapus_draf': {
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $pdo = db();
+    $id = trim((string)($b['id'] ?? ''));
+    $q = $pdo->prepare("SELECT status FROM ai_keluaran WHERE id = ? AND pembuat = ?");
+    $q->execute([$id, $g['nama']]);
+    if (!$q->fetch()) gagal('Draf tidak ditemukan.');
+    // draf milik sendiri boleh dihapus kecuali sedang disetujui (jejak audit)
+    $pdo->prepare("DELETE FROM ai_keluaran WHERE id = ? AND pembuat = ? AND status <> 'DISETUJUI'")->execute([$id, $g['nama']]);
+    sukses(['pesan' => 'Draf dihapus.']);
+}
+
+case 'data_ai': {
+    // Roadmap #74, #75, #76, #77 — pusat AI Zona Kepala Sekolah.
+    $g = butuh_staf('kepala');
+    $pdo = db();
+
+    // antrean review
+    $antrean = $pdo->query("SELECT a.id, a.jenis, a.konteks, a.isi, a.pembuat, a.tanggal, a.catatan,
+        s.nama AS siswa FROM ai_keluaran a LEFT JOIN siswa s ON s.id = a.siswa_id
+        WHERE a.status = 'MENUNGGU' ORDER BY a.dibuat_pada ASC LIMIT 30")->fetchAll(PDO::FETCH_ASSOC);
+
+    // riwayat keputusan terbaru
+    $riwayat = $pdo->query("SELECT a.id, a.jenis, a.konteks, a.isi, a.pembuat, a.peninjau, a.catatan, a.tanggal, a.status,
+        s.nama AS siswa FROM ai_keluaran a LEFT JOIN siswa s ON s.id = a.siswa_id
+        WHERE a.status IN ('DISETUJUI','DITOLAK') ORDER BY a.dibuat_pada DESC LIMIT 15")->fetchAll(PDO::FETCH_ASSOC);
+
+    // statistik
+    $stat = [
+        'menunggu' => count($antrean),
+        'disetujui' => 0, 'ditolak' => 0, 'draf' => 0, 'faq' => 0,
+    ];
+    foreach ($pdo->query("SELECT status, COUNT(*) n FROM ai_keluaran GROUP BY status")->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        if (isset($stat[strtolower($r['status'])])) $stat[strtolower($r['status'])] = (int)$r['n'];
+    }
+    $stat['faq'] = tabel_ada('faq') ? (int)$pdo->query('SELECT COUNT(*) FROM faq')->fetchColumn() : 0;
+
+    // audit kuartalan (Roadmap #77)
+    $audit = $pdo->query('SELECT kuartal, tanggal, pemeriksa, skor, temuan, catatan FROM audit_ai ORDER BY tanggal DESC LIMIT 6')->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($audit as &$au) {
+        $au['temuan'] = json_decode((string)$au['temuan'], true) ?: [];
+    }
+    unset($au);
+
+    sukses([
+        'antrean' => $antrean,
+        'riwayat' => $riwayat,
+        'stat' => $stat,
+        'prediksi' => ai_prediksi_kehadiran($pdo),          // Roadmap #75
+        'piagam' => piagam_ai_etis(),                        // Roadmap #76
+        'audit' => $audit,                                   // Roadmap #77
+        'hari_ini' => hari_ini(),
+    ]);
+}
+
+case 'putuskan_ai': {
+    // Roadmap #74 — gerbang manusia: hanya kepala sekolah yang memutuskan.
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $pdo = db();
+    $id = trim((string)($b['id'] ?? ''));
+    $keputusan = strtoupper(trim((string)($b['keputusan'] ?? '')));
+    $catatan = mb_substr(trim((string)($b['catatan'] ?? '')), 0, 500);
+    if (!in_array($keputusan, ['DISETUJUI', 'DITOLAK'], true)) gagal('Keputusan tidak sah.');
+    if ($keputusan === 'DITOLAK' && $catatan === '') gagal('Tuliskan catatan perbaikan untuk guru.');
+
+    $q = $pdo->prepare("SELECT status FROM ai_keluaran WHERE id = ?");
+    $q->execute([$id]);
+    $row = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$row) gagal('Keluaran tidak ditemukan.');
+    if ($row['status'] !== 'MENUNGGU') gagal('Keluaran ini tidak sedang menunggu review.');
+
+    $pdo->prepare('UPDATE ai_keluaran SET status = ?, peninjau = ?, catatan = ? WHERE id = ?')
+        ->execute([$keputusan, $g['nama'], $catatan, $id]);
+    sukses(['pesan' => $keputusan === 'DISETUJUI'
+        ? 'Keluaran disetujui — kini tayang sebagai kabar kelas di Zona Keluarga.'
+        : 'Keluaran dikembalikan ke guru dengan catatan perbaikan.']);
+}
+
+case 'simpan_audit_ai': {
+    // Roadmap #77 — jalankan audit otomatis + catat ke register kuartalan.
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $pdo = db();
+    $hasil = ai_audit_otomatis($pdo);
+    $catatan = mb_substr(trim((string)($b['catatan'] ?? '')), 0, 500);
+
+    // satu audit per kuartal — perbarui bila kuartal yang sama sudah ada
+    $q = $pdo->prepare('SELECT id FROM audit_ai WHERE kuartal = ?');
+    $q->execute([$hasil['kuartal']]);
+    if ($lama = $q->fetch(PDO::FETCH_ASSOC)) {
+        $pdo->prepare('UPDATE audit_ai SET tanggal = ?, pemeriksa = ?, skor = ?, temuan = ?, catatan = ? WHERE id = ?')
+            ->execute([$hasil['dibuat'], $g['nama'], $hasil['skor'], json_encode($hasil['temuan'], JSON_UNESCAPED_UNICODE), $catatan, $lama['id']]);
+    } else {
+        $pdo->prepare('INSERT INTO audit_ai (id, kuartal, tanggal, pemeriksa, skor, temuan, catatan) VALUES (?,?,?,?,?,?,?)')
+            ->execute([uid(), $hasil['kuartal'], $hasil['dibuat'], $g['nama'], $hasil['skor'], json_encode($hasil['temuan'], JSON_UNESCAPED_UNICODE), $catatan]);
+    }
+    sukses(['hasil' => $hasil, 'pesan' => 'Audit kuartal ' . $hasil['kuartal'] . ' tersimpan dengan skor ' . $hasil['skor'] . '/100.']);
+}
+
+case 'tanya_faq': {
+    // Roadmap #69 — FAQ Pintar untuk Zona Keluarga: 24/7, terkurasi.
+    // Pertanyaan kosong = minta daftar pertanyaan populer (chip saran).
+    $a = butuh_keluarga();
+    $b = body_json();
+    $pdo = db();
+    $teks = trim((string)($b['pertanyaan'] ?? ''));
+    if (mb_strlen($teks) > 300) $teks = mb_substr($teks, 0, 300);
+
+    if ($teks === '') {
+        sukses(['cocok' => [], 'saran' => ai_saran_faq($pdo, null, 4)]);
+    }
+    $cocok = ai_cocokkan_faq($pdo, $teks, null, 3);
+    sukses([
+        'cocok' => array_map(static fn(array $f): array => [
+            'kategori' => $f['kategori'], 'pertanyaan' => $f['pertanyaan'], 'jawaban' => $f['jawaban'], 'persen' => $f['persen'],
+        ], $cocok),
+        'saran' => ai_saran_faq($pdo, null, 4),
+    ]);
+}
+
+case 'chatbot_saran': {
+    // Roadmap #72 — chip pertanyaan populer untuk widget Chatbot PPDB publik.
+    sukses(['saran' => ai_saran_faq(db(), ['PPDB'], 3)]);
+}
+
+case 'chatbot_ppdb': {
+    // Roadmap #72 — Chatbot PPDB publik 24/7 (tanpa akun, tanpa data anak).
+    $b = body_json();
+    $pdo = db();
+    $teks = trim((string)($b['pertanyaan'] ?? ''));
+    if ($teks === '') gagal('Tuliskan pertanyaan Anda.');
+    if (mb_strlen($teks) > 300) $teks = mb_substr($teks, 0, 300);
+
+    // pelindung sederhana: maksimal 20 tanya per sesi per 10 menit
+    if (!isset($_SESSION['chat_n'])) $_SESSION['chat_n'] = [];
+    $_SESSION['chat_n'] = array_values(array_filter($_SESSION['chat_n'], static fn(float $t): bool => $t > (microtime(true) - 600)));
+    if (count($_SESSION['chat_n']) >= 20) gagal('Percakapan sangat ramai — beri jeda beberapa menit ya.', 429);
+    $_SESSION['chat_n'][] = microtime(true);
+
+    sukses(ai_chatbot_ppdb($pdo, $teks));
 }
 
 default:

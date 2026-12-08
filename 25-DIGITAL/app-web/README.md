@@ -1,6 +1,6 @@
-<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.5.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
+<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.6.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
 
-# Aplikasi Web RA AL-MUNAWWAROH OS — v1.5.0
+# Aplikasi Web RA AL-MUNAWWAROH OS — v1.6.0
 
 Aplikasi PHP + MySQL murni (tanpa composer, tanpa build step) yang menjalankan
 situs publik dan supra-sistem internal RA AL-MUNAWWAROH:
@@ -10,7 +10,7 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
 > Domain resmi: **almunawwaroh.web.id** · Nama resmi lembaga: **RA ALMUNAWWAROH**
 > Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya, Jawa Barat.
 
-## Ringkasan fitur (v1.5.0 — Fase 1 + 2 + 3 + 4 + 5 + 6 Roadmap 99)
+## Ringkasan fitur (v1.6.0 — Fase 1 + 2 + 3 + 4 + 5 + 6 + 7 Roadmap 99)
 
 ### Zona Anak (ramah anak, tanpa sandi — pilih nama + avatar)
 - 🎮 4 permainan: Berhitung Ceria, Hijaiyah Match, Memori Cerdas, **Kuis Cerdas**
@@ -33,6 +33,9 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
 - 🎨 **Portofolio Karya**: anak kirim karya (judul + emoji + cerita), guru meninjau,
   karya terbit = lencana 🎨 + 5 bintang.
 - ⏱ Timer layar sehat 20 menit.
+- 🌐 **Multi-bahasa (Fase 7 — #73)**: antarmuka Zona Anak bertahap dalam
+  4 bahasa — Indonesia, Sunda, Arab (mode RTL), dan Inggris — pilihan
+  tersimpan per perangkat.
 
 ### Zona Guru (login aman)
 - ✅ Presensi 1-sentuh per murid + **rekap kehadiran 7 hari per kelas**.
@@ -54,6 +57,13 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
   disorot, dua semester), **Bank 100+ Aktivitas** (108 aktivitas terkurasi,
   filter kategori & status), dan form **Tambah Aktivitas** yang masuk antrean
   kurasi pakar PAUD (alur dua mata RAM-014).
+- 🤖 **Tab AI Pendamping (Fase 7)**: empat kartu pendamping — **Asisten Jurnal
+  Guru (#67)**: poin kasar → draf narasi observasi yang bisa disunting dan
+  langsung disimpan; **Ringkasan Mingguan (#68)**: tiga kalimat dari data nyata;
+  **Sinyal Dini Lembut (#71)**: pola dukungan per kelas tanpa melabeli anak;
+  **Rekomendasi Aktivitas Personal (#70)**: padanan dimensi perlu rangsangan +
+  minat bermain dari bank aktivitas; plus **Draf AI Saya** — ajukan review /
+  hapus dengan jejak status (DRAF → MENUNGGU → DISETUJUI/DITOLAK).
 
 ### Zona Kepala Sekolah
 - 👑 Dashboard KPI real-time (murid, guru, hadir, bintang, karya, rapor terbit,
@@ -80,6 +90,13 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
 - 🗺 **Pelacak Roadmap 99** (9 fase, filter, pencarian, tandai selesai).
 - 🎨 Persetujuan cepat karya menunggu di beranda.
 - 🛡 Daftar periksa audit kepatuhan (RAM-017/020).
+- 🤖 **Tab AI Pendamping (Fase 7)**: **Antrean Review Konten AI (#74)** —
+  gerbang manusia: konten AI baru tayang di Zona Keluarga setelah disetujui
+  (kembalikan ber-catatan bila perlu perbaikan); **Prediksi Kehadiran (#75)** —
+  pola 28 hari per hari sekolah + saran penjadwalan; **Piagam AI Etis (#76)** —
+  enam pasal berdampingan dengan datanya; **Audit AI Berkala (#77)** — enam
+  gerbang pemeriksaan otomatis (lokal, minimisasi data, tanpa label, gerbang
+  review, FAQ terkurasi, audit kuartalan) dengan skor 0–100 + register kuartal.
 
 ### Zona Keluarga (Fase 4 — kode keluarga dari sekolah)
 - 👨‍👩‍👧 **Portal Keluarga**: pilih nama anak + kode keluarga 6 karakter
@@ -96,6 +113,12 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
 - 🏡 **Aktivitas Rumah (Fase 6)**: aktivitas “di rumah” terkurasi sesuai kelompok
   usia Ananda (diferensiasi 3 tingkat — Pemula/Sesuai Usia/Menantang) + **jejak
   capaian bermain** yang tercatat otomatis dari Zona Anak.
+- 💬 **FAQ Pintar (Fase 7 — #69)**: tanya-jawab 24/7 dari basis pengetahuan
+  terkurasi sekolah (14 entri: PPDB, Sekolah, Keluarga, Kesehatan) — jawaban
+  cocok ditampilkan dengan persentase, arahkan ke Pesan bila tak cocok.
+- ✨ **Kabar Kelas Minggu Ini (Fase 7)**: ringkasan AI milik kelas Ananda yang
+  SUDAH disetujui Kepala Sekolah tampil di beranda Zona Keluarga — bukti
+  gerbang manusia berjalan end-to-end.
 
 ## Struktur file
 
@@ -109,9 +132,10 @@ app-web/
 ├── PANDUAN-INSTALASI-CPANEL.txt  # Panduan bahasa Indonesia untuk pemula
 ├── includes/
 │   ├── db.php                 # PDO dual-driver (MySQL / SQLite demo)
-│   ├── schema.php             # 27 tabel + indeks + migrasi otomatis Fase 4-6 (MySQL & SQLite)
-│   ├── seed.php               # Data awal: guru, siswa, 99 roadmap, materi, doa, karya, RPPH, rapor, pesan, PPDB, risiko, peta tema, 108 aktivitas, kisah & adab, sains, e-book, lagu
-│   └── functions.php          # Helper, level bintang, capaian STPPA, semester, laporan
+│   ├── schema.php             # 30 tabel + indeks + migrasi otomatis Fase 4-7 (MySQL & SQLite)
+│   ├── seed.php               # Data awal: guru, siswa, 99 roadmap, materi, doa, karya, RPPH, rapor, pesan, PPDB, risiko, peta tema, 108 aktivitas, kisah & adab, sains, e-book, lagu, FAQ
+│   ├── functions.php          # Helper, level bintang, capaian STPPA, semester, laporan
+│   └── ai.php                 # Mesin Munawaroh AI — 100% lokal: draf jurnal, ringkasan, rekomendasi, sinyal dini, FAQ matcher, chatbot PPDB, prediksi, audit
 └── assets/
     ├── css/omnibrand.css      # Sistem desain omnibrand (spektrum penuh, ringan)
     ├── js/app.js              # Logika zona (vanilla JS, nol dependensi)
@@ -123,6 +147,8 @@ app-web/
 - **PHP 8.3** (kompatibel 8.1+) · **MySQL/MariaDB** via cPanel · mode **SQLite** untuk uji coba.
 - Keamanan: PDO prepared statements, `password_hash`, sesi HttpOnly+SameSite,
   escape semua output, anti-brute-force login, validasi input ketat.
+- **AI Pendamping 100% lokal (Fase 7)**: heuristik NLP di server sekolah —
+  tanpa API pihak ketiga, tanpa composer, tanpa data anak keluar sekolah.
 - Performa: nol dependensi front-end, animasi CSS GPU-ringan, nyaman di 3G.
 
 ## Mulai cepat (ringkas)
@@ -133,9 +159,10 @@ app-web/
 4. Zona Keluarga (demo): pilih **Aisyah Putri** + kode `MUNA26`, atau
    **Maryam Azka** + kode `AZKA63`.
 
-> **Upgrade dari v1.2.0–v1.4.0?** Cukup timpa file — migrasi skema (tabel `pesan` +
-> kolom `kode_keluarga` + tabel `ppdb` & `risiko` + 8 tabel Fase 6) berjalan
-> otomatis saat situs dibuka, data lama aman.
+> **Upgrade dari v1.2.0–v1.5.0?** Cukup timpa file — migrasi skema (tabel `pesan` +
+> kolom `kode_keluarga` + tabel `ppdb` & `risiko` + 8 tabel Fase 6 + 3 tabel
+> Fase 7: `faq`, `ai_keluaran`, `audit_ai`) berjalan otomatis saat situs dibuka,
+> data lama aman.
 
 Panduan lengkap bahasa Indonesia: `PANDUAN-INSTALASI-CPANEL.txt`.
 

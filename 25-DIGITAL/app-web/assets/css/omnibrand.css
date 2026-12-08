@@ -942,3 +942,63 @@ input[type="month"] {
   .ebook-emoji { font-size: 3.2rem; }
   .ebook-teks { font-size: 0.94rem; }
 }
+
+/* ============================================================
+   FASE 7 — AI PENDAMPING (Roadmap #67–#77)
+   ============================================================ */
+
+/* #72 — tombol apung Chatbot PPDB (hanya tampil di landing publik) */
+.chat-fab {
+  position: fixed; right: 18px; bottom: 18px; z-index: 80;
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 18px; border-radius: 999px; border: 1px solid rgba(34, 211, 238, 0.4);
+  background: linear-gradient(120deg, rgba(16, 217, 160, 0.16), rgba(34, 211, 238, 0.16));
+  backdrop-filter: blur(8px);
+  color: var(--teks); font-weight: 700; font-size: 0.92rem;
+  box-shadow: var(--shadow); cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.chat-fab:hover { transform: translateY(-3px); }
+.chat-fab span { color: var(--cyan); }
+body.mode-zona .chat-fab { display: none; }
+
+/* #72 — gelembung percakapan dalam modal */
+.chat-log {
+  display: flex; flex-direction: column; gap: 10px;
+  max-height: 300px; min-height: 120px; overflow-y: auto;
+  padding: 12px; border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--garis);
+}
+.chat-bbl { max-width: 85%; padding: 10px 14px; border-radius: 16px; font-size: 0.9rem; line-height: 1.6; }
+.chat-bot {
+  align-self: flex-start;
+  background: rgba(16, 217, 160, 0.1); border: 1px solid rgba(16, 217, 160, 0.3);
+  border-bottom-left-radius: 4px;
+}
+.chat-saya {
+  align-self: flex-end;
+  background: rgba(34, 211, 238, 0.12); border: 1px solid rgba(34, 211, 238, 0.35);
+  border-bottom-right-radius: 4px;
+}
+
+/* #73 — pemilih bahasa Zona Anak */
+.bahasa-pick { display: flex; gap: 6px; flex-wrap: wrap; }
+.bahasa-chip {
+  padding: 6px 10px; border-radius: 999px; cursor: pointer;
+  font-size: 1.05rem; line-height: 1;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--garis);
+  color: var(--teks); transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.bahasa-chip:hover { transform: translateY(-2px); }
+.bahasa-chip.aktif { border-color: var(--emerald); background: rgba(16, 217, 160, 0.14); box-shadow: 0 0 0 1px rgba(16, 217, 160, 0.4); }
+
+/* konten anak mode RTL (Arab) tetap rapi */
+#anakKonten[dir="rtl"] .kartu-permainan { text-align: right; }
+
+/* kartu draf/antrean AI memakai gaya dashed milik sistem; jarak antrean rapi */
+#aiDrafList .kaca, #aiAntrean .kaca { margin-bottom: 10px; }
+
+@media (max-width: 620px) {
+  .chat-fab { right: 12px; bottom: 12px; padding: 10px 14px; font-size: 0.86rem; }
+  .chat-bbl { max-width: 92%; }
+}

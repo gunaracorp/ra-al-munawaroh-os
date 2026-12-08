@@ -4,6 +4,89 @@ Format: versi aplikasi web di `25-DIGITAL/app-web/`.
 Roadmap 99 langkah tetap menjadi sumber kebenaran penjadwalan penyempurnaan
 (1 langkah setiap 2 hari, dimulai 28 November 2026).
 
+## [1.6.0] — 8 Desember 2026 (Fase 7: AI Pendamping, Roadmap #67–#77)
+
+### Ditambahkan
+- **Mesin Munawaroh AI** (`includes/ai.php`, baru): pendamping cerdas orang
+  dewasa yang berjalan **100% lokal di server sekolah** — heuristik NLP ringan
+  (normalisasi teks, tokenisasi dengan stopword Indonesia, skor kecocokan kata
+  kunci berbatas-kata, komposisi narasi bertemplat dengan variasi deterministik).
+  Tanpa API pihak ketiga, tanpa composer, tanpa data anak keluar sekolah —
+  sesuai Piagam AI Etis (Roadmap #76) yang dijunjung di seluruh fitur.
+- **Asisten Jurnal Guru** (Roadmap #67): poin kasar guru disusun menjadi draf
+  narasi observasi utuh (pembuka bervariasi + penenunan poin + tindak lanjut
+  per dimensi STPPA). Draf bisa disunting langsung di tempat dan disimpan
+  sebagai observasi resmi lewat `simpan_observasi` — guru tetap satu-satunya
+  pengambil keputusan. Endpoint `ai_draf_jurnal`; setiap generasi tercatat
+  sebagai DRAF di `ai_keluaran` sebagai jejak audit.
+- **Ringkasan Laporan Otomatis** (Roadmap #68): rangkuman kelas dalam TIGA
+  kalimat dari data nyata 5 hari sekolah terakhir (kehadiran %, observasi,
+  karya terbit, bintang bermain, aktivitas terpopuler). Endpoint `ai_ringkasan`.
+- **FAQ Pintar Keluarga** (Roadmap #69): tabel `faq` + 14 entri terkurasi
+  (5 PPDB, 4 Sekolah, 3 Keluarga, 2 Kesehatan) dengan kata kunci; matcher
+  `ai_cocokkan_faq` menampilkan jawaban terbaik dengan persentase kecocokan
+  (ambang skor, batas kata, tumpang-tindih token maksimum 3). Tab baru
+  **💬 FAQ Pintar** di Zona Keluarga + chip pertanyaan populer.
+- **Rekomendasi Aktivitas Personal** (Roadmap #70): analisis dimensi STPPA
+  yang masih BB/MB atau belum teramati (60 hari) + minat bermain 30 hari →
+  padanan aktivitas terkurasi sesuai kelompok usia dengan alasan naratif dan
+  label tingkat diferensiasi. Endpoint `ai_rekomendasi`.
+- **Sinyal Dini Lembut** (Roadmap #71): tiga pemeriksaan per anak — kehadiran
+  15 hari (<75%), dua dimensi atau lebih BB/MB (45 hari), tanpa jejak bermain
+  14 hari — dengan bahasa dukungan yang selalu lembut dan saran konkret;
+  **tanpa melabeli anak** (kata terlarang dimonitor otomatis oleh audit).
+  Endpoint `ai_sinyal`.
+- **Chatbot PPDB Publik 24/7** (Roadmap #72): widget apung 🤖 di landing +
+  tombol di seksi PPDB — 8 aturan maksud (cara daftar, usia, dokumen, jadwal,
+  lacak, lokasi, program, kontak) → FAQ terkurasi → fallback sopan yang
+  mengarahkan ke manusia. Chip pertanyaan populer via `chatbot_saran`;
+  pelindung 20 tanya/10 menit per sesi. Tanpa akun, tanpa data anak.
+- **Multi-bahasa Bertahap** (Roadmap #73): antarmuka Zona Anak kini tersedia
+  dalam 4 bahasa — Indonesia, Sunda, Arab (RTL), Inggris — picker chip di
+  zona-top, tersimpan di localStorage, diterapkan pada label tab + ucapan.
+- **Review Keamanan Konten AI / Gerbang Manusia** (Roadmap #74): tabel
+  `ai_keluaran` (jenis JURNAL/RINGKASAN/REKOMENDASI/SINYAL; status
+  DRAF → MENUNGGU → DISETUJUI/DITOLAK + peninjau + catatan). Guru mengajukan
+  draf (`ai_ajukan`), Kepala Sekolah memutuskan di tab baru **🤖 AI Pendamping**
+  (`putuskan_ai` — menolak wajib ber-catatan). Ringkasan yang DISETUJUI tayang
+  sebagai **Kabar Kelas Minggu Ini** di beranda Zona Keluarga — bukti gerbang
+  manusia berjalan end-to-end. Draf bisa dihapus pemiliknya (`ai_hapus_draf`),
+  keluaran disetujui dipertahankan sebagai jejak audit.
+- **Prediksi Kehadiran** (Roadmap #75): pola kehadiran 28 hari per hari
+  sekolah per kelas → persentase ekspektasi per hari + saran penjadwalan
+  (hari sepat → kegiatan spesial/pendampingan personal). Ditampilkan di
+  Pusat AI Zona Kepala dengan bar visual; eksplisit alat perencanaan,
+  bukan penilaian anak.
+- **Piagam AI Etis** (Roadmap #76): enam pasal (Manusia Pengambil Keputusan;
+  Data Anak Tak Pernah Keluar Sekolah; Tanpa Label pada Anak; Digital
+  Seimbang; Transparan & Dapat Ditinjau; Privasi & Minimisasi) — tampil di
+  Pusat AI Zona Kepala dan dijunjung oleh seluruh endpoint AI.
+- **Audit AI Berkala** (Roadmap #77): tabel `audit_ai` + `ai_audit_otomatis()`
+  — enam gerbang pemeriksaan: (G1) kecerdasan 100% lokal tanpa panggilan
+  jaringan, (G2) minimisasi data (tanpa pola nomor/email pada keluaran),
+  (G3) tanpa label negatif anak, (G4) gerbang review manusia terjaga,
+  (G5) FAQ terkurasi lengkap, (G6) audit kuartalan tercatat. Skor 0–100,
+  satu audit per kuartal (idempoten), register + riwayat di Pusat AI;
+  endpoint `simpan_audit_ai` & `data_ai`.
+- **Pusat AI Zona Kepala**: KPI antrean (menunggu/disetujui/dikembalikan/draf/
+  FAQ), antrean review ber-catatan, riwayat keputusan, prediksi per kelas,
+  piagam, dan audit — satu tab lengkap.
+- 3 tabel baru (`faq`, `ai_keluaran`, `audit_ai`) + migrasi idempoten
+  `pastikan_fase7()` (aman untuk instalasi lama v1.2.0–v1.5.0; konten FAQ
+  terisi otomatis bila masih kosong). Skema kini 30 tabel.
+- 13 endpoint baru: `ai_draf_jurnal`, `ai_ringkasan`, `ai_rekomendasi`,
+  `ai_sinyal`, `ai_draf_list`, `ai_ajukan`, `ai_hapus_draf`, `data_ai`,
+  `putuskan_ai`, `simpan_audit_ai`, `tanya_faq`, `chatbot_ppdb`,
+  `chatbot_saran` + field `kabar_kelas` pada `data_keluarga`.
+- Gaya baru omnibrand: tombol apung chatbot, gelembung percakapan, chip
+  bahasa, dan penataan antrean AI — tetap animasi transform/opacity ringan.
+
+### Diubah
+- `api.php` memuat `includes/ai.php` dan menjalankan `pastikan_fase7()`;
+  `index.php` ikut menjalankan migrasi Fase 7.
+- `install.php`: label versi v1.6.0, "30 tabel", data awal mencakup FAQ;
+  `PANDUAN-INSTALASI-CPANEL.txt`: catatan upgrade v1.6.0.
+
 ## [1.5.0] — 8 Desember 2026 (Fase 6: Kurikulum & Konten, Roadmap #56–#66)
 
 ### Ditambahkan

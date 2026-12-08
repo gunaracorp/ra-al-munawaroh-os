@@ -197,7 +197,7 @@ Repository ini menjadi sumber utama. Dokumen yang dibuat di tempat lain harus di
 > **Repo kembar (rilis/deploy):** [gunaracorp/ra-almunawwaroh-web-id](https://github.com/gunaracorp/ra-almunawwaroh-web-id) —
 > berisi persis paket aplikasi siap-unggah dari `25-DIGITAL/app-web/` untuk domain
 > **almunawwaroh.web.id**. Rilis web-id mengikuti versi aplikasi yang tercatat di
-> `CHANGELOG.md` (saat ini v1.4.0 / Fase 5).
+> `CHANGELOG.md` (saat ini v1.6.0 / Fase 7).
 
 ### Struktur folder yang dituju
 

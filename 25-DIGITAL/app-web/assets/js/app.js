@@ -496,20 +496,23 @@ function renderAnak() {
           <span><b>RA AL-MUNAWWAROH</b><small>Zona Anak</small></span>
         </a>
         <div class="zona-tab">
-          <button data-t="beranda" class="${anakTab === "beranda" ? "aktif" : ""}" onclick="anakPindah('beranda')">🏠 Beranda</button>
-          <button data-t="main" class="${anakTab === "main" ? "aktif" : ""}" onclick="anakPindah('main')">🎮 Bermain</button>
-          <button data-t="doa" class="${anakTab === "doa" ? "aktif" : ""}" onclick="anakPindah('doa')">🤲 Doa Harian</button>
-          <button data-t="baca" class="${anakTab === "baca" ? "aktif" : ""}" onclick="anakPindah('baca')">📖 Baca</button>
-          <button data-t="iman" class="${anakTab === "iman" ? "aktif" : ""}" onclick="anakPindah('iman')">🕌 Iman</button>
-          <button data-t="sains" class="${anakTab === "sains" ? "aktif" : ""}" onclick="anakPindah('sains')">🔬 Sains</button>
-          <button data-t="lagu" class="${anakTab === "lagu" ? "aktif" : ""}" onclick="anakPindah('lagu')">🎵 Lagu</button>
-          <button data-t="kebun" class="${anakTab === "kebun" ? "aktif" : ""}" onclick="anakPindah('kebun')">🌱 Kebun</button>
-          <button data-t="karya" class="${anakTab === "karya" ? "aktif" : ""}" onclick="anakPindah('karya')">🎨 Karya Saya</button>
+          <button data-t="beranda" class="${anakTab === "beranda" ? "aktif" : ""}" onclick="anakPindah('beranda')">${tAnak("tab_beranda")}</button>
+          <button data-t="main" class="${anakTab === "main" ? "aktif" : ""}" onclick="anakPindah('main')">${tAnak("tab_main")}</button>
+          <button data-t="doa" class="${anakTab === "doa" ? "aktif" : ""}" onclick="anakPindah('doa')">${tAnak("tab_doa")}</button>
+          <button data-t="baca" class="${anakTab === "baca" ? "aktif" : ""}" onclick="anakPindah('baca')">${tAnak("tab_baca")}</button>
+          <button data-t="iman" class="${anakTab === "iman" ? "aktif" : ""}" onclick="anakPindah('iman')">${tAnak("tab_iman")}</button>
+          <button data-t="sains" class="${anakTab === "sains" ? "aktif" : ""}" onclick="anakPindah('sains')">${tAnak("tab_sains")}</button>
+          <button data-t="lagu" class="${anakTab === "lagu" ? "aktif" : ""}" onclick="anakPindah('lagu')">${tAnak("tab_lagu")}</button>
+          <button data-t="kebun" class="${anakTab === "kebun" ? "aktif" : ""}" onclick="anakPindah('kebun')">${tAnak("tab_kebun")}</button>
+          <button data-t="karya" class="${anakTab === "karya" ? "aktif" : ""}" onclick="anakPindah('karya')">${tAnak("tab_karya")}</button>
         </div>
-        <button class="tombol tombol-kaca tombol-mini" onclick="keluar()">Keluar</button>
+        <div class="bahasa-pick" role="group" aria-label="Pilih bahasa">
+          ${BAHASA_LIST.map((b) => `<button class="bahasa-chip ${bahasaAnak === b[0] ? "aktif" : ""}" onclick="gantiBahasaAnak('${b[0]}')" title="${b[1]}">${b[2]}</button>`).join("")}
+        </div>
+        <button class="tombol tombol-kaca tombol-mini" onclick="keluar()">${tAnak("keluar")}</button>
       </div>
     </div>
-    <div class="konten" id="anakKonten"></div>`;
+    <div class="konten" id="anakKonten" ${bahasaAnak === "ar" ? 'dir="rtl"' : ""}></div>`;
   renderAnakTab();
 }
 
@@ -1421,6 +1424,7 @@ function renderKeluarga() {
           <button data-t="pesan" onclick="keluargaPindah('pesan')">💬 Pesan${d.pesan_belum ? ` <span class="pil pil-merah">${d.pesan_belum}</span>` : ""}</button>
           <button data-t="rumah" onclick="keluargaPindah('rumah')">🏡 Aktivitas Rumah</button>
           <button data-t="akademi" onclick="keluargaPindah('akademi')">📚 Akademi</button>
+          <button data-t="faq" onclick="keluargaPindah('faq')">💬 FAQ Pintar</button>
         </div>
         <button class="tombol tombol-kaca tombol-mini" onclick="keluar()">Keluar</button>
       </div>
@@ -1454,6 +1458,8 @@ function renderKeluargaTab() {
     renderKeluargaAkademi();
   } else if (keluargaTab === "rumah") {
     renderRumahKeluarga();
+  } else if (keluargaTab === "faq") {
+    renderFaqKeluarga();
   }
 }
 
@@ -1805,6 +1811,7 @@ function renderGuru() {
           <button data-t="materi" onclick="guruPindah('materi')">📚 Materi</button>
           <button data-t="kurikulum" onclick="guruPindah('kurikulum')">🗺 Kurikulum</button>
           <button data-t="pengumuman" onclick="guruPindah('pengumuman')">📢 Pengumuman</button>
+          <button data-t="ai" onclick="guruPindah('ai')">🤖 AI Pendamping</button>
           <button data-t="akun" onclick="guruPindah('akun')">⚙ Akun</button>
         </div>
         <button class="tombol tombol-kaca tombol-mini" onclick="keluar()">Keluar</button>
@@ -1981,6 +1988,8 @@ function renderGuruTab() {
     renderKaryaGuru();
   } else if (guruTab === "pesan") {
     renderPesanGuru();
+  } else if (guruTab === "ai") {
+    renderAiGuru();
   } else if (guruTab === "akun") {
     renderAkun("guru");
   } else if (guruTab === "pengumuman") {
@@ -3321,6 +3330,7 @@ function renderKepala() {
           <button data-t="roadmap" onclick="kepalaPindah('roadmap')">🗺 Roadmap 99</button>
           <button data-t="pengumuman" onclick="kepalaPindah('pengumuman')">📢 Pengumuman</button>
           <button data-t="guru" onclick="kepalaPindah('guru')">👩‍🏫 Guru</button>
+          <button data-t="ai" onclick="kepalaPindah('ai')">🤖 AI Pendamping</button>
           <button data-t="audit" onclick="kepalaPindah('audit')">🛡 Audit</button>
           <button data-t="akun" onclick="kepalaPindah('akun')">⚙ Akun</button>
         </div>
@@ -4403,6 +4413,532 @@ function tanggal(iso, denganHari = true) {
 }
 
 // ============================================================
+//        FASE 7 — AI PENDAMPING (ROADMAP #67–#77)
+// ============================================================
+
+// ---------- Roadmap #73 — Multi-bahasa Zona Anak (tahap 1) ----------
+const BAHASA_LIST = [
+  ["id", "Bahasa Indonesia", "🇮🇩"],
+  ["su", "Basa Sunda", "🥬"],
+  ["ar", "اللغة العربية", "🕋"],
+  ["en", "English", "🌏"],
+];
+let bahasaAnak = "id";
+try { bahasaAnak = localStorage.getItem("ra_bahasa") || "id"; } catch {}
+const KAMUS_ANAK = {
+  tab_beranda: { id: "🏠 Beranda", su: "🏠 Imah", ar: "🏠 الرئيسية", en: "🏠 Home" },
+  tab_main:    { id: "🎮 Bermain", su: "🎮 Maén", ar: "🎮 ألعاب", en: "🎮 Play" },
+  tab_doa:     { id: "🤲 Doa Harian", su: "🤲 Doa Poéan", ar: "🤲 أدعية يومية", en: "🤲 Prayers" },
+  tab_baca:    { id: "📖 Baca", su: "📖 Baca", ar: "📖 قراءة", en: "📖 Read" },
+  tab_iman:    { id: "🕌 Iman", su: "🕌 Iman", ar: "🕌 إيمان", en: "🕌 Faith" },
+  tab_sains:   { id: "🔬 Sains", su: "🔬 Sains", ar: "🔬 علوم", en: "🔬 Science" },
+  tab_lagu:    { id: "🎵 Lagu", su: "🎵 Kakawih", ar: "🎵 أناشيد", en: "🎵 Songs" },
+  tab_kebun:   { id: "🌱 Kebun", su: "🌱 Kebon", ar: "🌱 حديقة", en: "🌱 Garden" },
+  tab_karya:   { id: "🎨 Karya Saya", su: "🎨 Karya Abdi", ar: "🎨 أعمالي", en: "🎨 My Art" },
+  keluar:      { id: "Keluar", su: "Kaluar", ar: "خروج", en: "Exit" },
+  salam_sub:   { id: "Mari bermain dan belajar hari ini!", su: "Hayu maén sareng diajar dinten ieu!", ar: "هيا نلعب ونتعلم اليوم!", en: "Let's play and learn today!" },
+  pilih_bahasa:{ id: "Bahasa", su: "Basa", ar: "اللغة", en: "Language" },
+};
+function tAnak(k) {
+  const e = KAMUS_ANAK[k];
+  return e ? (e[bahasaAnak] || e.id) : k;
+}
+function gantiBahasaAnak(b) {
+  bahasaAnak = b;
+  try { localStorage.setItem("ra_bahasa", b); } catch {}
+  renderAnak();
+}
+
+const AI_DIMENSI = ["Nilai Agama & Moral", "Fisik Motorik", "Kognitif", "Bahasa", "Sosial Emosional", "Seni"];
+const PIL_AI_JENIS = { JURNAL: "📓 Jurnal", RINGKASAN: "📰 Ringkasan", REKOMENDASI: "🧩 Rekomendasi", SINYAL: "🔔 Sinyal" };
+const PIL_AI_STATUS = { DRAF: "pil-kuning", MENUNGGU: "pil-biru", DISETUJUI: "pil-hijau", DITOLAK: "pil-merah" };
+const PIL_AI_SINYAL = { KEHADIRAN: "pil-biru", PERKEMBANGAN: "pil-ungu", KETERLIBATAN: "pil-kuning" };
+
+// ---------- Roadmap #67, #68, #70, #71 — Tab AI Zona Guru ----------
+async function renderAiGuru() {
+  const d = guruData;
+  const w = $("#guruKonten");
+  const kelasGuru = /melon/i.test(d.guru.posisi || "") ? "Melon" : "Anggur";
+  const siswaOps = d.siswa.map((s) => `<option value="${s.id}">${esc(s.emoji)} ${esc(s.nama)} · ${esc(s.kelas)}</option>`).join("");
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">Fase 7 · Roadmap #67–#77</span>
+      <h2>🤖 AI Pendamping Guru</h2>
+      <p>Mesin AI berjalan lokal di server sekolah — AI menyusun draf, <b>Anda tetap pengambil keputusan</b> (Piagam AI Etis).</p>
+    </div>
+    <div class="grid-2">
+      <div class="kaca spektrum">
+        <h3>📓 Asisten Jurnal Guru <span class="pil pil-biru">#67</span></h3>
+        <p class="ket">Tulis poin kasar → AI menyusun draf narasi utuh → sunting &amp; simpan langsung sebagai observasi resmi.</p>
+        <div class="kolom"><label>Ananda</label><select id="aiSiswa">${siswaOps}</select></div>
+        <div class="kolom"><label>Dimensi STPPA</label>
+          <select id="aiDimensi">${AI_DIMENSI.map((x) => `<option>${esc(x)}</option>`).join("")}</select></div>
+        <div class="kolom"><label>Poin kasar (pisahkan dengan ;)</label>
+          <textarea id="aiPoin" placeholder="contoh: berbagi mainan dengan teman; menunggu giliran dengan sabar"></textarea></div>
+        <button class="tombol tombol-utama" onclick="susunDrafJurnal()">✨ Susun Draf AI</button>
+        <div id="aiHasilJurnal" style="margin-top:14px"></div>
+      </div>
+      <div class="kaca spektrum">
+        <h3>📰 Ringkasan Mingguan <span class="pil pil-biru">#68</span></h3>
+        <p class="ket">Rangkuman kelas dalam tiga kalimat dari data nyata 5 hari sekolah terakhir.</p>
+        <div class="kolom"><label>Kelas</label>
+          <select id="aiKelasRing">
+            <option value="Anggur" ${kelasGuru === "Anggur" ? "selected" : ""}>🍇 Anggur (Kelompok A)</option>
+            <option value="Melon" ${kelasGuru === "Melon" ? "selected" : ""}>🍈 Melon (Kelompok B)</option>
+          </select></div>
+        <button class="tombol tombol-utama" onclick="susunRingkasan()">✨ Susun Ringkasan</button>
+        <div id="aiHasilRing" style="margin-top:14px"></div>
+      </div>
+      <div class="kaca">
+        <h3>🔔 Sinyal Dini Lembut <span class="pil pil-biru">#71</span></h3>
+        <p class="ket">Pola dukungan dini tanpa melabeli anak — bahasa selalu lembut.</p>
+        <div class="kolom"><label>Kelas</label>
+          <select id="aiKelasSinyal">
+            <option value="Anggur" ${kelasGuru === "Anggur" ? "selected" : ""}>🍇 Anggur</option>
+            <option value="Melon" ${kelasGuru === "Melon" ? "selected" : ""}>🍈 Melon</option>
+          </select></div>
+        <button class="tombol tombol-utama" onclick="periksaSinyal()">🔍 Periksa Kelas</button>
+        <div id="aiHasilSinyal" style="margin-top:14px"></div>
+      </div>
+      <div class="kaca">
+        <h3>🧩 Rekomendasi Aktivitas Personal <span class="pil pil-biru">#70</span></h3>
+        <p class="ket">Padanan dimensi yang perlu rangsangan + minat bermain Ananda dari bank aktivitas terkurasi.</p>
+        <div class="kolom"><label>Ananda</label><select id="aiSiswaRek">${siswaOps}</select></div>
+        <button class="tombol tombol-utama" onclick="susunRekomendasi()">🎯 Susun Rekomendasi</button>
+        <div id="aiHasilRek" style="margin-top:14px"></div>
+      </div>
+    </div>
+    <div class="kaca" style="margin-top:22px">
+      <h3 style="margin-bottom:12px">🗂 Draf AI Saya — Gerbang Review <span class="pil pil-biru">#74</span></h3>
+      <p class="ket">Ringkasan yang ingin tayang di Zona Keluarga wajib diajukan dan disetujui Kepala Sekolah.</p>
+      <div id="aiDrafList" class="tabel-gulir" style="max-height:360px"><p class="ket">Memuat draf…</p></div>
+    </div>`;
+  muatDrafAiGuru();
+}
+
+async function susunDrafJurnal() {
+  const h = $("#aiHasilJurnal");
+  try {
+    const r = await api("ai_draf_jurnal", {
+      siswa_id: $("#aiSiswa").value,
+      dimensi: $("#aiDimensi").value,
+      poin: $("#aiPoin").value,
+    });
+    h.innerHTML = `
+      <div class="kaca" style="border-style:dashed">
+        <b style="color:var(--cyan)">✨ Draf AI — silakan sunting:</b>
+        <textarea id="aiDrafTeks" style="margin-top:8px;min-height:120px">${esc(r.draf)}</textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+          <select id="aiBintang" style="max-width:130px">
+            <option value="0">0 bintang</option><option value="1">1 bintang</option>
+            <option value="2" selected>2 bintang</option><option value="3">3 bintang</option>
+          </select>
+          <select id="aiCapaian" style="max-width:180px">
+            <option value="">— capaian (opsional) —</option>
+            <option value="BB">BB</option><option value="MB">MB</option>
+            <option value="BSH">BSH</option><option value="BSB">BSB</option>
+          </select>
+          <button class="tombol tombol-utama" onclick="simpanDrafJurnal()">💾 Simpan sebagai Observasi</button>
+        </div>
+        <p class="ket" style="margin-top:8px">Piagam AI Etis Pasal 1: Anda yang menyetujui catatan ini sebelum tersimpan.</p>
+      </div>`;
+    toast(r.pesan);
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function simpanDrafJurnal() {
+  try {
+    await api("simpan_observasi", {
+      siswa_id: $("#aiSiswa").value,
+      dimensi: $("#aiDimensi").value,
+      catatan: $("#aiDrafTeks").value,
+      bintang: parseInt($("#aiBintang").value, 10),
+      capaian: $("#aiCapaian").value,
+    });
+    toast("Observasi tersimpan — Alhamdulillah! 📓");
+    $("#aiHasilJurnal").innerHTML = "";
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function susunRingkasan() {
+  const h = $("#aiHasilRing");
+  try {
+    const r = await api("ai_ringkasan", { kelas: $("#aiKelasRing").value });
+    h.innerHTML = `
+      <div class="kaca" style="border-style:dashed">
+        <b style="color:var(--cyan)">✨ Tiga kalimat minggu ini:</b>
+        <p style="margin-top:8px;line-height:1.7">${esc(r.teks)}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="pil pil-hijau">✅ ${r.angka.hadir_persen}% hadir</span>
+          <span class="pil pil-biru">📓 ${r.angka.observasi} observasi</span>
+          <span class="pil pil-ungu">🎨 ${r.angka.karya} karya</span>
+          <span class="pil pil-kuning">⭐ ${r.angka.bintang} bintang</span>
+        </div>
+        <button class="tombol tombol-utama" style="margin-top:12px" onclick="ajukanDrafAi('${r.id}')">✉ Ajukan Review Kepala Sekolah</button>
+      </div>`;
+    muatDrafAiGuru();
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function muatDrafAiGuru() {
+  const w = $("#aiDrafList");
+  if (!w) return;
+  try {
+    const r = await api("ai_draf_list", {});
+    w.innerHTML = r.draf.length ? r.draf.map((x) => `
+      <div class="kaca" style="margin-bottom:10px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span class="pil ${PIL_AI_STATUS[x.status] || "pil-biru"}">${esc(x.status)}</span>
+          <span class="pil pil-ungu">${PIL_AI_JENIS[x.jenis] || esc(x.jenis)}</span>
+          <b>${esc(x.konteks || "—")}</b>
+          <span class="ket">${tanggal(x.tanggal, false)}</span>
+        </div>
+        <p style="font-size:.86rem;color:var(--redup);margin-top:8px">${esc(x.isi)}</p>
+        ${x.catatan ? `<p class="ket" style="color:var(--amber)">💬 Catatan peninjau: ${esc(x.catatan)}</p>` : ""}
+        ${x.status !== "MENUNGGU" ? `
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="tombol tombol-utama tombol-mini" onclick="ajukanDrafAi('${x.id}')">✉ Ajukan Review</button>
+          <button class="tombol tombol-kaca tombol-mini" onclick="hapusDrafAi('${x.id}')">🗑 Hapus</button>
+        </div>` : `<p class="ket">⏳ Menunggu keputusan kepala sekolah.</p>`}
+      </div>`).join("") : `<p class="ket">Belum ada draf AI. Susun lewat kartu di atas.</p>`;
+  } catch (e) { w.innerHTML = `<p class="ket">${esc(e.message)}</p>`; }
+}
+
+async function ajukanDrafAi(id) {
+  try {
+    const r = await api("ai_ajukan", { id });
+    toast(r.pesan);
+    muatDrafAiGuru();
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function hapusDrafAi(id) {
+  if (!confirm("Hapus draf AI ini?")) return;
+  try {
+    await api("ai_hapus_draf", { id });
+    toast("Draf dihapus.");
+    muatDrafAiGuru();
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function periksaSinyal() {
+  const h = $("#aiHasilSinyal");
+  h.innerHTML = `<p class="ket">Memeriksa pola kelas…</p>`;
+  try {
+    const r = await api("ai_sinyal", { kelas: $("#aiKelasSinyal").value });
+    h.innerHTML = r.sinyal.length ? r.sinyal.map((s) => `
+      <div class="kaca" style="margin-bottom:10px;border-style:dashed">
+        <b>${esc(s.emoji)} ${esc(s.nama)}</b>
+        ${s.sinyal.map((x) => `
+          <div style="margin-top:8px">
+            <span class="pil ${PIL_AI_SINYAL[x.jenis] || "pil-biru"}">${esc(x.jenis)}</span>
+            <p style="font-size:.87rem;margin-top:6px">${esc(x.pesan)}</p>
+            <p class="ket">💡 ${esc(x.saran)}</p>
+          </div>`).join("")}
+      </div>`).join("") + `<p class="ket">Nama tak pernah dilabeli — hanya pola dukungan (Piagam Pasal 3).</p>`
+      : `<div class="kaca" style="border-style:dashed"><b>✨ Alhamdulillah — ${r.tanpa_sinyal} anak tumbuh dalam pola sehat.</b><p class="ket">Tidak ada sinyal yang perlu perhatian khusus saat ini.</p></div>`;
+  } catch (e) { h.innerHTML = `<p class="ket">${esc(e.message)}</p>`; }
+}
+
+async function susunRekomendasi() {
+  const h = $("#aiHasilRek");
+  h.innerHTML = `<p class="ket">Memadankan aktivitas…</p>`;
+  try {
+    const r = await api("ai_rekomendasi", { siswa_id: $("#aiSiswaRek").value });
+    h.innerHTML = `
+      <div class="kaca" style="border-style:dashed">
+        <p style="font-size:.9rem">🎯 Fokus rangsangan: ${r.fokus.length ? r.fokus.map((f) => `<span class="pil pil-ungu">${esc(f)}</span>`).join(" ") : "semua aspek berjalan baik"}</p>
+        <p class="ket">Minat bermain 30 hari: <b>${esc(r.minat)}</b></p>
+        ${r.rekomendasi.map((a) => `
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)">
+            <b>${esc(a.emoji)} ${esc(a.judul)}</b> <span class="pil pil-biru">${esc(a.tingkat_info.label)} ${esc(a.tingkat_info.emoji)}</span>
+            <p class="ket" style="margin-top:4px">${esc(a.kategori)} · ${esc(a.dimensi)}</p>
+            <p style="font-size:.85rem;color:var(--redup);margin-top:4px">${esc(a.langkah)}</p>
+            <p class="ket" style="color:var(--emerald)">✨ ${esc(a.alasan)}</p>
+          </div>`).join("")}
+        ${!r.rekomendasi.length ? `<p class="ket">Belum ada padanan terkurasi untuk fokus ini — tambah lewat tab Kurikulum.</p>` : ""}
+      </div>`;
+  } catch (e) { h.innerHTML = `<p class="ket">${esc(e.message)}</p>`; }
+}
+
+// ---------- Roadmap #74, #75, #76, #77 — Pusat AI Zona Kepala ----------
+async function renderAiKepala() {
+  const w = $("#kepalaKonten");
+  w.innerHTML = `<div class="kop-judul"><span class="senar">Fase 7 · Roadmap #67–#77</span>
+    <h2>🤖 Pusat AI Pendamping</h2><p>Gerbang manusia, prediksi, piagam, dan audit — memuat data…</p></div>`;
+  let x;
+  try {
+    x = (await api("data_ai", {}));
+  } catch (e) {
+    w.innerHTML += `<div class="kaca"><p class="ket">${esc(e.message)}</p></div>`;
+    return;
+  }
+  const gra = (arr, judul, emoji) => `
+    <div class="kaca grafik spektrum">
+      <h3>${emoji} ${judul}</h3>
+      ${arr.map((b) => `
+        <div class="fase-bar">
+          <div class="atas"><b>${esc(b.hari)}</b><span>${b.persen === null ? "data terbatas" : b.persen + "%"}</span></div>
+          <div class="relay"><i style="width:${b.persen === null ? 0 : b.persen}%"></i></div>
+        </div>`).join("")}
+    </div>`;
+
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">Fase 7 · Roadmap #67–#77</span>
+      <h2>🤖 Pusat AI Pendamping</h2>
+      <p>Manusia pengambil keputusan, AI penyusun draf — ${tanggal(x.hari_ini)}</p>
+    </div>
+    <div class="kpi-grid">
+      <div class="kaca kpi"><span class="ikon">⏳</span><b>${x.stat.menunggu}</b><span>Menunggu Review</span></div>
+      <div class="kaca kpi"><span class="ikon">✅</span><b>${x.stat.disetujui}</b><span>Disetujui</span></div>
+      <div class="kaca kpi"><span class="ikon">↩</span><b>${x.stat.ditolak}</b><span>Dikembalikan</span></div>
+      <div class="kaca kpi"><span class="ikon">📝</span><b>${x.stat.draf}</b><span>Draf Guru</span></div>
+      <div class="kaca kpi"><span class="ikon">💬</span><b>${x.stat.faq}</b><span>Entri FAQ</span></div>
+    </div>
+
+    <div class="kaca spektrum" style="margin-top:22px">
+      <h3>🛂 Antrean Review Konten AI <span class="pil pil-biru">#74</span></h3>
+      <p class="ket">Konten AI baru tayang di Zona Keluarga setelah Anda menyetujui (gerbang manusia).</p>
+      <div id="aiAntrean">${x.antrean.length ? x.antrean.map((k) => `
+        <div class="kaca" style="margin-top:12px;border-style:dashed">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <span class="pil pil-ungu">${PIL_AI_JENIS[k.jenis] || esc(k.jenis)}</span>
+            <b>${esc(k.konteks || k.siswa || "—")}</b>
+            <span class="ket">oleh ${esc(k.pembuat)} · ${tanggal(k.tanggal, false)}</span>
+          </div>
+          <p style="margin-top:8px;line-height:1.7">${esc(k.isi)}</p>
+          <div class="kolom" style="margin-top:10px"><label>Catatan (wajib bila menolak)</label>
+            <input id="catAi${k.id}" placeholder="contoh: sebutkan nama aktivitasnya"></div>
+          <div style="display:flex;gap:10px;margin-top:10px">
+            <button class="tombol tombol-utama tombol-mini" onclick="putusAi('${k.id}','DISETUJUI')">✅ Setujui &amp; Terbitkan</button>
+            <button class="tombol tombol-kaca tombol-mini" onclick="putusAi('${k.id}','DITOLAK')">↩ Kembalikan</button>
+          </div>
+        </div>`).join("") : `<p class="ket">✨ Antrean bersih — tidak ada konten AI yang menunggu.</p>`}</div>
+    </div>
+
+    <div class="kaca" style="margin-top:22px">
+      <h3>🕘 Riwayat Keputusan Terbaru</h3>
+      ${x.riwayat.length ? `<div class="tabel-gulir"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Konteks</th><th>Penulis</th><th>Peninjau</th><th>Status</th></tr></thead><tbody>
+        ${x.riwayat.map((k) => `<tr><td>${tanggal(k.tanggal, false)}</td><td>${PIL_AI_JENIS[k.jenis] || esc(k.jenis)}</td>
+        <td>${esc(k.konteks || k.siswa || "—")}</td><td>${esc(k.pembuat)}</td><td>${esc(k.peninjau)}</td>
+        <td><span class="pil ${PIL_AI_STATUS[k.status] || "pil-biru"}">${esc(k.status)}</span></td></tr>`).join("")}
+      </tbody></table></div>` : `<p class="ket">Belum ada keputusan.</p>`}
+    </div>
+
+    <div class="grid-2" style="margin-top:22px">
+      ${gra(x.prediksi.kelas.Anggur || [], "Prediksi Kehadiran Kelas Anggur (28 hari)", "🔮")}
+      ${gra(x.prediksi.kelas.Melon || [], "Prediksi Kehadiran Kelas Melon (28 hari)", "🔮")}
+    </div>
+    <div class="kaca" style="margin-top:18px">
+      <h3>🧭 Saran Penjadwalan <span class="pil pil-biru">#75</span></h3>
+      ${x.prediksi.saran.map((s) => `<p style="font-size:.9rem;line-height:1.7">💡 ${esc(s)}</p>`).join("")}
+      <p class="ket">Rentang data: ${esc(x.prediksi.rentang)} — alat perencanaan, bukan penilaian anak.</p>
+    </div>
+
+    <div class="kaca spektrum" style="margin-top:22px">
+      <h3>📜 Piagam AI Etis <span class="pil pil-biru">#76</span></h3>
+      <div class="grid-3" style="margin-top:12px">
+        ${x.piagam.map((p) => `
+          <div class="kaca" style="border-style:dashed">
+            <b style="color:var(--cyan)">Pasal ${p.nomor} — ${esc(p.judul)}</b>
+            <p style="font-size:.86rem;color:var(--redup);margin-top:6px">${esc(p.isi)}</p>
+          </div>`).join("")}
+      </div>
+    </div>
+
+    <div class="kaca" style="margin-top:22px">
+      <h3>🛡 Audit AI Berkala <span class="pil pil-biru">#77</span></h3>
+      <p class="ket">Pemeriksaan enam gerbang Piagam AI Etis — keadilan, privasi, dan bias, tiap kuartal.</p>
+      <button class="tombol tombol-utama" onclick="jalankanAuditAi()">🔍 Jalankan Audit Kuartal Ini</button>
+      <div id="aiHasilAudit" style="margin-top:14px"></div>
+      ${x.audit.length ? `<div class="tabel-gulir" style="margin-top:16px"><table><thead><tr><th>Kuartal</th><th>Tanggal</th><th>Pemeriksa</th><th>Skor</th><th>Catatan</th></tr></thead><tbody>
+        ${x.audit.map((a) => `<tr><td><b>${esc(a.kuartal)}</b></td><td>${tanggal(a.tanggal, false)}</td><td>${esc(a.pemeriksa)}</td>
+        <td><span class="pil ${a.skor >= 80 ? "pil-hijau" : a.skor >= 60 ? "pil-kuning" : "pil-merah"}">${a.skor}/100</span></td><td>${esc(a.catatan || "—")}</td></tr>`).join("")}
+      </tbody></table></div>` : `<p class="ket" style="margin-top:12px">Belum ada audit tercatat — jalankan audit pertama.</p>`}
+    </div>`;
+}
+
+async function putusAi(id, keputusan) {
+  const inp = $("#catAi" + id);
+  const isiCatatan = inp ? inp.value.trim() : "";
+  if (keputusan === "DITOLAK" && !isiCatatan) {
+    toast("Tuliskan catatan perbaikan sebelum mengembalikan.", true);
+    return;
+  }
+  try {
+    const r = await api("putuskan_ai", { id, keputusan, catatan: isiCatatan });
+    toast(r.pesan);
+    renderAiKepala();
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function jalankanAuditAi() {
+  const h = $("#aiHasilAudit");
+  h.innerHTML = `<p class="ket">Menjalankan enam pemeriksaan otomatis…</p>`;
+  try {
+    const r = await api("simpan_audit_ai", {});
+    const hs = r.hasil;
+    h.innerHTML = `
+      <div class="kaca spektrum">
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+          <span style="font-size:2rem">${hs.skor >= 80 ? "🟢" : hs.skor >= 60 ? "🟡" : "🔴"}</span>
+          <div><b style="font-size:1.1rem">Skor ${hs.skor}/100</b>
+          <div class="ket">Kuartal ${esc(hs.kuartal)} · ${tanggal(hs.dibuat, false)} — ${esc(r.pesan)}</div></div>
+        </div>
+        <div class="tabel-gulir" style="margin-top:12px"><table><thead><tr><th>Gerbang</th><th>Pemeriksaan</th><th>Status</th><th>Detail</th></tr></thead><tbody>
+          ${hs.temuan.map((t) => `<tr><td><b>${esc(t.kode)}</b></td><td>${esc(t.judul)}</td>
+          <td>${t.lulus ? `<span class="pil pil-hijau">LULUS</span>` : `<span class="pil pil-merah">PERLU PERBAIKAN</span>`}</td>
+          <td style="font-size:.8rem;color:var(--redup)">${esc(t.catatan)}</td></tr>`).join("")}
+        </tbody></table></div>
+      </div>`;
+    toast(r.pesan);
+  } catch (e) { h.innerHTML = `<p class="ket">${esc(e.message)}</p>`; }
+}
+
+// ---------- Roadmap #69 — FAQ Pintar Zona Keluarga ----------
+function renderFaqKeluarga() {
+  const w = $("#keluargaKonten");
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">Bantuan 24/7</span>
+      <h2>💬 FAQ Pintar Keluarga</h2>
+      <p>Tanya apa saja seputar sekolah — jawaban dari basis pengetahuan terkurasi sekolah, kapan pun tanpa menunggu.</p>
+    </div>
+    <div class="kaca spektrum" style="max-width:720px">
+      <form onsubmit="return tanyaFaqKeluarga(event)">
+        <div class="kolom"><label>Pertanyaan Anda</label>
+          <input id="faqTanya" maxlength="300" placeholder="contoh: bagaimana cara melihat rapor anak?" autocomplete="off"></div>
+        <button class="tombol tombol-utama" type="submit">🔍 Cari Jawaban</button>
+      </form>
+      <div id="faqHasil" style="margin-top:16px"></div>
+    </div>
+    <div class="kaca" style="margin-top:20px;max-width:720px">
+      <h3>🧭 Pertanyaan Populer</h3>
+      <div id="faqSaran" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+      <p class="ket" style="margin-top:12px">Jawaban FAQ disusun dan dikurasi sekolah — untuk keputusan penting, mesin selalu mengarahkan Anda ke manusia (guru atau kepala sekolah).</p>
+    </div>`;
+  isiSaranFaq();
+}
+
+async function isiSaranFaq() {
+  try {
+    const r = await api("tanya_faq", { pertanyaan: "" });
+    $("#faqSaran").innerHTML = (r.saran || []).map((s) => `
+      <button class="tombol tombol-kaca tombol-mini" onclick="klikSaranFaq(this)">${esc(s)}</button>`).join("");
+    $("#faqHasil").innerHTML = `<p class="ket">💡 Ketik pertanyaan, atau klik salah satu pertanyaan populer di bawah.</p>`;
+  } catch (e) {
+    $("#faqSaran").innerHTML = "";
+    $("#faqHasil").innerHTML = `<p class="ket">${esc(e.message)}</p>`;
+  }
+}
+
+function klikSaranFaq(btn) {
+  $("#faqTanya").value = btn.textContent;
+  tanyaFaqKeluarga(new Event("submit"));
+}
+
+async function tanyaFaqKeluarga(ev) {
+  ev.preventDefault();
+  const q = $("#faqTanya").value.trim();
+  if (!q) return false;
+  const h = $("#faqHasil");
+  h.innerHTML = `<p class="ket">Mencari jawaban terbaik…</p>`;
+  try {
+    const r = await api("tanya_faq", { pertanyaan: q });
+    h.innerHTML = r.cocok.length ? r.cocok.map((c, i) => `
+      <div class="kaca ${i === 0 ? "spektrum" : ""}" style="margin-top:10px;border-style:dashed">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span class="pil pil-ungu">${esc(c.kategori)}</span>
+          <span class="pil pil-biru">${c.persen}% cocok</span>
+        </div>
+        <b style="display:block;margin-top:8px">${esc(c.pertanyaan)}</b>
+        <p style="font-size:.92rem;line-height:1.7;margin-top:6px">${esc(c.jawaban)}</p>
+      </div>`).join("") + `<p class="ket" style="margin-top:10px">Masih kurang jelas? Ajukan lewat tab 💬 Pesan ke guru kelas.</p>`
+      : `<div class="kaca" style="margin-top:10px;border-style:dashed">
+          <p>Belum ada jawaban yang cocok. 💡 Coba kata kunci lain, atau ajukan lewat tab 💬 Pesan — guru akan menjawab dengan hangat.</p>
+        </div>`;
+  } catch (e) { h.innerHTML = `<p class="ket">${esc(e.message)}</p>`; }
+  return false;
+}
+
+// ---------- Roadmap #72 — Chatbot PPDB Publik 24/7 ----------
+function bukaChatbotPpdb() {
+  bukaModal(`
+    <h3 style="margin-bottom:4px">🤖 Pendamping PPDB 24/7</h3>
+    <p class="ket">Tanya seputar pendaftaran — dijawab mesin AI lokal sekolah; untuk keputusan penting kami arahkan ke manusia.</p>
+    <div id="chatLog" class="chat-log" style="margin-top:12px"></div>
+    <form onsubmit="return kirimChatPpdb(event)" style="display:flex;gap:8px;margin-top:12px">
+      <input id="chatTanya" maxlength="300" placeholder="Tulis pertanyaan…" autocomplete="off" style="flex:1">
+      <button class="tombol tombol-utama" type="submit">Kirim</button>
+    </form>
+    <div id="chatSaran" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>`);
+  chatBubble("bot", "Assalamu'alaikum! 🌟 Saya pendamping PPDB RA AL-MUNAWWAROH. Silakan tanya apa saja tentang pendaftaran — cara daftar, usia, dokumen, atau jadwal gelombang.");
+  isiSaranChat();
+}
+
+function chatBubble(sisi, teks, persen) {
+  const log = $("#chatLog");
+  if (!log) return;
+  const wadah = document.createElement("div");
+  wadah.className = "chat-bbl " + (sisi === "saya" ? "chat-saya" : "chat-bot");
+  wadah.innerHTML = `${persen ? `<span class="pil pil-biru">${persen}% cocok</span> ` : ""}${esc(teks)}`;
+  log.appendChild(wadah);
+  log.scrollTop = log.scrollHeight;
+}
+
+async function isiSaranChat() {
+  try {
+    const r = await api("chatbot_saran", {});
+    $("#chatSaran").innerHTML = (r.saran || []).map((s) => `
+      <button class="tombol tombol-kaca tombol-mini" onclick="klikSaranChat(this)">${esc(s)}</button>`).join("");
+  } catch (e) { $("#chatSaran").innerHTML = ""; }
+}
+
+function klikSaranChat(btn) {
+  const inp = $("#chatTanya");
+  if (!inp) return;
+  inp.value = btn.textContent;
+  kirimChatPpdb(new Event("submit"));
+}
+
+async function kirimChatPpdb(ev) {
+  ev.preventDefault();
+  const inp = $("#chatTanya");
+  const q = (inp.value || "").trim();
+  if (!q) return false;
+  chatBubble("saya", q);
+  inp.value = "";
+  try {
+    const r = await api("chatbot_ppdb", { pertanyaan: q });
+    chatBubble("bot", r.jawaban, r.sumber === "faq" ? 95 : undefined);
+    $("#chatSaran").innerHTML = (r.saran || []).map((s) => `
+      <button class="tombol tombol-kaca tombol-mini" onclick="klikSaranChat(this)">${esc(s)}</button>`).join("");
+  } catch (e) { chatBubble("bot", e.message); }
+  return false;
+}
+
+function pasangChatbotFab() {
+  if ($("#btnChatbotFab") || (window.RA_INISIAL && window.RA_INISIAL.perluInstal)) return;
+  const fab = document.createElement("button");
+  fab.className = "chat-fab";
+  fab.id = "btnChatbotFab";
+  fab.setAttribute("aria-label", "Tanya PPDB 24/7");
+  fab.innerHTML = "🤖<span>Tanya PPDB</span>";
+  fab.onclick = bukaChatbotPpdb;
+  document.body.appendChild(fab);
+  // tombol pendamping di seksi PPDB landing
+  const lacak = $("#btnPpdbLacak");
+  if (lacak) {
+    const b = document.createElement("button");
+    b.className = "tombol tombol-kaca";
+    b.innerHTML = "🤖 Tanya PPDB 24/7";
+    b.onclick = bukaChatbotPpdb;
+    lacak.parentNode.insertBefore(b, lacak.nextSibling);
+  }
+}
+
+// ============================================================
 //                      BOOT
 // ============================================================
 // pertahankan HTML landing dari index.php — simpan sebelum JS mengganti apa pun
@@ -4410,6 +4946,7 @@ const LANDING_HTML = $("#tampilan").innerHTML;
 renderLanding();
 renderDunia();
 pasangPendengarPublik();
+pasangChatbotFab(); // Fase 7 — Roadmap #72: tombol apung Chatbot PPDB
 
 // matikan cache lama
-window.RA_APP = { versi: "1.4.0" };
+window.RA_APP = { versi: "1.6.0" };

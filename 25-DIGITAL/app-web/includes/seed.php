@@ -557,7 +557,7 @@ function seed_semua(PDO $pdo, string $mulai, int $kadensi): void
 
     // ---------- PENGATURAN ----------
     $qP = $pdo->prepare('INSERT INTO pengaturan (kunci, nilai) VALUES (?,?)');
-    $qP->execute(['versi', '1.5.0']);
+    $qP->execute(['versi', '1.6.0']);
     $qP->execute(['terpasang', hari_ini()]);
     $qP->execute(['roadmap_mulai', $mulai]);
     $qP->execute(['roadmap_kadensi', (string)$kadensi]);
@@ -565,7 +565,80 @@ function seed_semua(PDO $pdo, string $mulai, int $kadensi): void
     // ---------- FASE 6 — KURIKULUM & KONTEN ----------
     seed_konten_fase6($pdo);
 
+    // ---------- FASE 7 — AI PENDAMPING (basis FAQ terkurasi) ----------
+    seed_faq($pdo);
+
     $pdo->commit();
+}
+
+/**
+ * Fase 7 — Roadmap #69 "FAQ Pintar Keluarga" & #72 "Chatbot PPDB":
+ * 14 entri tanya-jawab terkurasi yang dipadankan mesin AI lokal
+ * (ai_cocokkan_faq / ai_chatbot_ppdb di includes/ai.php).
+ * Idempoten: hanya mengisi tabel yang masih kosong.
+ */
+function seed_faq(PDO $pdo): void
+{
+    if (!tabel_ada('faq')) return;
+    $n = (int)$pdo->query('SELECT COUNT(*) FROM faq')->fetchColumn();
+    if ($n > 0) return;
+
+    $faq = [
+        // --- PPDB (5) ---
+        ['PPDB', 'Bagaimana cara mendaftar anak di RA Al-Munawwaroh?',
+            'Klik tombol "Daftar Online Sekarang" di halaman utama, isi formulir sekitar 3 menit (nama anak, data wali, kontak), lalu kirim. Anda langsung menerima nomor pendaftaran untuk melacak status.',
+            'daftar,pendaftaran,cara,formulir,online', 1],
+        ['PPDB', 'Berapa usia minimal anak untuk masuk?',
+            'Kelompok A (kelas Anggur) minimal 4 tahun per 1 Oktober 2027; Kelompok B (kelas Melon) minimal 5 tahun per tanggal yang sama.',
+            'usia,umur,syarat,kelompok,anggur,melon', 2],
+        ['PPDB', 'Dokumen apa saja yang perlu disiapkan?',
+            'Saat pendaftaran online tidak ada dokumen yang diunggah. Fotokopi akta kelahiran dan Kartu Keluarga dibawa saat sesi verifikasi dan berkenalan.',
+            'dokumen,akta,kk,kartu keluarga,berkas', 3],
+        ['PPDB', 'Kapan PPDB dibuka dan apakah kuotanya terbatas?',
+            'Gelombang 1 dibuka mulai 1 Desember 2026 dengan kuota terbatas supaya setiap anak benar-benar dikenali namanya oleh gurunya.',
+            'jadwal,gelombang,kuota,kapan,buka', 4],
+        ['PPDB', 'Bagaimana melacak status pendaftaran saya?',
+            'Masukkan nomor pendaftaran Anda (contoh: PPDB-2027-001) pada tombol "Lacak Status" di halaman PPDB. Status tampil kapan saja tanpa perlu menelepon sekolah.',
+            'lacak,status,cek,nomor,hasil', 5],
+
+        // --- Sekolah (4) ---
+        ['Sekolah', 'Jam belajar RA Al-Munawwaroh jam berapa?',
+            'Belajar berlangsung Senin sampai Jumat, pukul 07.30 sampai 11.30 WIB. Mohon anak dijemput tepat waktu agar pulang dengan tenang dan bahagia.',
+            'jam,belajar,operasional,jadwal,pulang', 1],
+        ['Sekolah', 'Metode belajar di sekolah seperti apa?',
+            'Kami memakai belajar sambil bermain dengan 6 dimensi STPPA (nilai agama moral, fisik motorik, kognitif, bahasa, sosial emosional, seni), peta tema 40 minggu, dan bank 100+ aktivitas terkurasi.',
+            'metode,kurikulum,belajar,stppa,bermain,aktivitas', 2],
+        ['Sekolah', 'Bagaimana cara berkomunikasi dengan guru kelas?',
+            'Lewat fitur Pesan Dua Arah di Zona Keluarga: wali masuk dengan kode keluarga, pilih benang percakapan anak, dan pesan langsung tersampaikan ke guru kelas.',
+            'guru,komunikasi,pesan,kontak,wali', 3],
+        ['Sekolah', 'Apakah ada program percontohan atau sertifikasi konten?',
+            'Seluruh konten belajar (aktivitas, e-book, sains, lagu, kisah) melewati kurasi pakar PAUD sebelum tayang untuk anak — alur dua mata: guru menyusun, kepala sekolah memverifikasi.',
+            'kurasi,pakar,sertifikasi,konten,mutu', 4],
+
+        // --- Keluarga (3) ---
+        ['Keluarga', 'Apa itu kode keluarga dan bagaimana mendapatkannya?',
+            'Kode keluarga adalah akses kecil 6 karakter untuk masuk Zona Keluarga (contoh: MUNA26). Kode diberikan guru saat hari pertama atau melalui Pesan Dua Arah.',
+            'kode,keluarga,akses,login,masuk', 1],
+        ['Keluarga', 'Bagaimana melihat rapor dan perkembangan anak?',
+            'Tab "Rapor" di Zona Keluarga menampilkan capaian 6 dimensi, kehadiran, bintang bermain, dan catatan guru per semester — disusun dari data nyata, bukan angka kosong.',
+            'rapor,laporan,perkembangan,capaian,semester', 2],
+        ['Keluarga', 'Aktivitas apa yang bisa dilakukan bersama anak di rumah?',
+            'Tab "Aktivitas Rumah" berisi aktivitas terkurasi sesuai kelompok usia dan tingkat diferensiasi (Pemula, Sesuai Usia, Menantang) — setiap selesai, jejak bermain anak otomatis tercatat dan memberi bintang.',
+            'aktivitas,rumah,bermain,bintang,tingkat', 3],
+
+        // --- Kesehatan (2) ---
+        ['Kesehatan', 'Bagaimana kebijakan sekolah bila anak sakit?',
+            'Anak yang demam atau sakit menular sebaiknya beristirahat di rumah; wali mengabari guru lewat Pesan Dua Arah. Presensi dicatat SAKIT dan tidak mengurangi kehangatan sambutan saat kembali.',
+            'sakit,demam,sehat,kebijakan,istirahat', 1],
+        ['Kesehatan', 'Apakah dibiasakan cuci tangan dan makanan sehat?',
+            'Ya. Kebiasaan cuci tangan sebelum makan dan setelah bermain, snack sehat jam 09.30, serta air minum tersedia — kebiasaan sehat jadi bagian irama harian kelas.',
+            'cuci tangan,kebersihan,snack,makanan,sehat', 2],
+    ];
+
+    $qF = $pdo->prepare('INSERT INTO faq (id, kategori, pertanyaan, jawaban, kata_kunci, urutan) VALUES (?,?,?,?,?,?)');
+    foreach ($faq as $f) {
+        $qF->execute([uid(), $f[0], $f[1], $f[2], $f[3], $f[4]]);
+    }
 }
 
 /**
