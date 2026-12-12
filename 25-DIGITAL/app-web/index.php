@@ -11,6 +11,7 @@ declare(strict_types=1);
 require __DIR__ . '/config.php';
 require __DIR__ . '/includes/functions.php';
 require __DIR__ . '/includes/db.php';
+require __DIR__ . '/includes/keamanan.php';
 require __DIR__ . '/includes/schema.php';
 
 // ---------- data landing ----------
@@ -23,12 +24,13 @@ $cobaMuat = false;
 try {
     if (tabel_ada('pengaturan')) {
         $cobaMuat = true;
-        // Fase 4-7 — migrasi aditif untuk instalasi lama.
+        // Fase 4-8 — migrasi aditif untuk instalasi lama.
         try {
             pastikan_fase4();
             pastikan_fase5();
             pastikan_fase6();
             pastikan_fase7();
+            pastikan_fase8();
         } catch (Throwable $e) {
             // dibiarkan diam — halaman tetap tampil
         }
@@ -448,6 +450,63 @@ $perluInstal = !$cobaMuat;
         </div>
       </div>
     </section>
+    <section class="seksi" id="privasi">
+      <div class="konten">
+        <div class="kop-judul">
+          <span class="senar">Amanah</span>
+          <h2>🔒 Kebijakan Privasi &amp; Perlindungan Data Anak</h2>
+          <p>Data anak adalah amanah yang kami jaga sepenuh hati — berikut cara kami mengelolanya.</p>
+        </div>
+        <div class="grid-2">
+          <div class="kaca">
+            <h3 style="margin-bottom:12px">📦 Data yang Kami Simpan</h3>
+            <p style="color:var(--redup);font-size:.88rem;line-height:1.9">
+              <b style="color:var(--teks)">Saat mendaftar (PPDB):</b> nama anak, tanggal lahir, kelompok usia,
+              nama &amp; hubungan wali, nomor telepon, dan alamat.<br>
+              <b style="color:var(--teks)">Selama belajar:</b> kehadiran, bintang &amp; capaian bermain,
+              catatan perkembangan guru (6 dimensi STPPA), karya, dan pesan guru–keluarga.<br>
+              <b style="color:var(--teks)">Portal Keluarga:</b> diakses dengan kode rahasia 6 karakter
+              yang hanya diberikan kepada wali terdaftar.
+            </p>
+          </div>
+          <div class="kaca">
+            <h3 style="margin-bottom:12px">🛡 Cara Kami Menjaganya</h3>
+            <p style="color:var(--redup);font-size:.88rem;line-height:1.9">
+              ✔ Kontak pendaftar <b style="color:var(--teks)">tersimpan terenkripsi</b> (AES-256) di basis data.<br>
+              ✔ Akun staf dilindungi <b style="color:var(--teks)">login berlapis (2FA)</b> dan pembatas percobaan.<br>
+              ✔ <b style="color:var(--teks)">Jejak audit</b>: setiap perubahan data tercatat — siapa, kapan, apa.<br>
+              ✔ <b style="color:var(--teks)">Backup harian</b> terkompresi + HTTPS penuh dengan header keamanan modern.
+            </p>
+          </div>
+          <div class="kaca">
+            <h3 style="margin-bottom:12px">🚫 Yang Tidak Kami Lakukan</h3>
+            <p style="color:var(--redup);font-size:.88rem;line-height:1.9">
+              ✘ Tidak menjual, membagikan, atau menyerahkan data anak ke pihak ketiga mana pun.<br>
+              ✘ Tidak menayangkan foto/karya anak di situs publik tanpa izin tertulis keluarga —
+              sejak v1.8.0 setiap persetujuan tercatat resmi per anak.<br>
+              ✘ Chatbot PPDB tidak menyimpan percakapan maupun data pribadi.<br>
+              ✘ Tidak memakai layanan pelacak pihak luar (tanpa Google Analytics, tanpa pixel iklan).
+            </p>
+          </div>
+          <div class="kaca">
+            <h3 style="margin-bottom:12px">⚖ Hak Keluarga &amp; Masa Simpan</h3>
+            <p style="color:var(--redup);font-size:.88rem;line-height:1.9">
+              <b style="color:var(--teks)">Retensi:</b> data disimpan selama anak aktif + arsip 3 tahun
+              untuk laporan lembaga; setelah itu dianonimkan.<br>
+              <b style="color:var(--teks)">Hak Anda:</b> meminta salinan, koreksi, penarikan persetujuan,
+              hingga penghapusan (anonimisasi) data anak — sampaikan ke kepala sekolah,
+              diproses maksimal 7 hari kerja dan dicatat di jejak audit.<br>
+              <b style="color:var(--teks)">Kejadian:</b> bila terjadi gangguan keamanan, kami
+              menindaklanjuti sesuai SOP-INSIDEN-KEAMANAN dan memberi tahu keluarga terdampak.
+            </p>
+          </div>
+        </div>
+        <p style="text-align:center;color:var(--redup);font-size:.8rem;margin-top:18px">
+          Pertanyaan atau permintaan terkait data anak? Hubungi kantor sekolah pada jam layanan —
+          kami terbuka dan siap menjelaskan. Kebijakan ini berlaku sejak 13 Desember 2026 (v1.8.0).
+        </p>
+      </div>
+    </section>
   </main>
 
   <!-- ================= FOOTER ================= -->
@@ -469,6 +528,7 @@ $perluInstal = !$cobaMuat;
             <li><a href="#program">Program &amp; Kelas</a></li>
             <li><a href="#roadmap">Roadmap 99</a></li>
             <li><a href="#kontak">PPDB &amp; Kontak</a></li>
+            <li><a href="#privasi">Kebijakan Privasi</a></li>
           </ul>
         </div>
         <div>

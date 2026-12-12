@@ -10,12 +10,13 @@ declare(strict_types=1);
 require __DIR__ . '/config.php';
 require __DIR__ . '/includes/functions.php';
 require __DIR__ . '/includes/db.php';
+require __DIR__ . '/includes/keamanan.php'; // Fase 8 — Keamanan & Skala (Roadmap #78–#88)
 require __DIR__ . '/includes/schema.php';
 require __DIR__ . '/includes/ai.php'; // Fase 7 — Mesin Munawaroh AI (Roadmap #67–#77)
 
 cek_asal();
 
-// Fase 4, 5, 6 & 7 — pastikan skema terbaru hadir (migrasi aditif; aman untuk
+// Fase 4, 5, 6, 7 & 8 — pastikan skema terbaru hadir (migrasi aditif; aman untuk
 // instalasi lama). Dibungkus diam agar endpoint lain tetap memberi pesan
 // error koneksi yang jelas.
 try {
@@ -24,6 +25,7 @@ try {
         pastikan_fase5();
         pastikan_fase6();
         pastikan_fase7();
+        pastikan_fase8();
     }
 } catch (Throwable $e) {
     // dibiarkan: keluhan muncul alami di endpoint yang memakai db()
@@ -34,6 +36,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' && ($_SERVER['REQUEST_METHOD'] ?? '') 
 }
 
 $aksi = $_GET['aksi'] ?? '';
+
+// Fase 8 — jejak audit: setiap permintaan tulis (non-baca) tercatat siapa-kapan-apa.
+keamanan_catat_permintaan($aksi);
 
 // ---------- Sesi aktif ----------
 function sesi_anak(): ?array
@@ -162,6 +167,10 @@ case 'daftar_siswa': {
 //     FASE 5 — PPDB ONLINE (PUBLIK, ROADMAP #41)
 // =====================================================
 case 'daftar_ppdb': {
+    // Fase 8 — pelindung lintas sesi: maksimal 5 pendaftaran / jam / perangkat
+    rate_cegat('daftar_ppdb', 5, 3600, 'Terlalu banyak pendaftaran dari perangkat ini. Silakan hubungi kantor sekolah.');
+    rate_catat('daftar_ppdb');
+
     // pelindung spam: maksimal 3 pendaftaran per sesi
     $_SESSION['ppdb_kirim'] = ($_SESSION['ppdb_kirim'] ?? 0) + 1;
     if ((int)$_SESSION['ppdb_kirim'] > 3) {
@@ -198,10 +207,16 @@ case 'daftar_ppdb': {
     // honeypot anti-bot: bidang tersembunyi harus kosong
     if (trim((string)($b['situs_web'] ?? '')) !== '') gagal('Permintaan tidak sah.');
 
+    // Fase 8 — #84 persetujuan Kebijakan Privasi wajib dicentang
+    if ((int)($b['setuju_privasi'] ?? 0) !== 1) {
+        gagal('Mohon centang persetujuan Kebijakan Privasi & Perlindungan Data Anak sebelum mengirim.');
+    }
+
     $pdo = db();
     $no = no_daftar_baru($pdo);
+    // Fase 8 — #80 kontak pendaftar disimpan terenkripsi (AES-256) at-rest
     $pdo->prepare('INSERT INTO ppdb (id, no_daftar, nama_anak, jenis_kelamin, tanggal_lahir, kelompok, nama_wali, hubungan, telepon, alamat, catatan, gelombang, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')
-        ->execute([uid(), $no, $namaAnak, $kelamin, $lahir, $kelompok, $namaWali, $hubungan, $teleponBersih, $alamat, $catatan, 1, 'MENUNGGU']);
+        ->execute([uid(), $no, $namaAnak, $kelamin, $lahir, $kelompok, $namaWali, $hubungan, ra_enc($teleponBersih), ra_enc($alamat), $catatan, 1, 'MENUNGGU']);
 
     sukses([
         'no_daftar' => $no,
@@ -257,7 +272,10 @@ case 'login_staf': {
     $user = trim((string)($b['username'] ?? ''));
     $sandi = (string)($b['password'] ?? '');
 
-    // pelindung percobaan berlebihan
+    // Fase 8 — pelindung lintas sesi (tabel, per IP): gagal berulang diblok
+    rate_cegat('login_staf', 15, 900, 'Terlalu banyak percobaan masuk dari perangkat ini. Mohon tunggu ±15 menit.');
+
+    // pelindung percobaan berlebihan (per sesi)
     $kunci = 'coba_' . md5($user);
     $coba = (int)($_SESSION[$kunci]['n'] ?? 0);
     $beku = (int)($_SESSION[$kunci]['beku'] ?? 0);
@@ -271,11 +289,69 @@ case 'login_staf': {
     if (!$g || !password_verify($sandi, $g['password_hash'])) {
         $coba++;
         $_SESSION[$kunci] = ['n' => $coba, 'beku' => $coba >= 5 ? time() + 120 : 0];
+        rate_catat('login_staf'); // Fase 8 — dihitung juga lintas sesi
+        catat_audit('login_staf_gagal', mb_substr($user, 0, 50));
         gagal('Nama pengguna atau sandi salah.', 401);
     }
     unset($_SESSION[$kunci]);
+
+    // Fase 8 — #78 Login Berlapis: sandi benar belum cukup bila 2FA aktif.
+    // Langkah kedua menunggu kode dari aplikasi authenticator.
+    $rahasia2fa = '';
+    if (tabel_ada('dua_faktor')) {
+        $q2 = db()->prepare('SELECT rahasia FROM dua_faktor WHERE guru_id = ? AND aktif = 1');
+        $q2->execute([$g['id']]);
+        $rahasia2fa = (string)$q2->fetchColumn();
+    }
+    if ($rahasia2fa !== '') {
+        $_SESSION['tfa_tunggu'] = ['id' => $g['id'], 'kadaluarsa' => time() + 300, 'coba' => 0];
+        sukses(['butuh_kode' => true, 'nama' => $g['nama']]);
+    }
+
     session_regenerate_id(true);
     $_SESSION['staf_id'] = $g['id'];
+    $_SESSION['staf_nama'] = $g['nama'];
+    $_SESSION['staf_peran'] = $g['peran'];
+    sukses([
+        'nama' => $g['nama'], 'peran' => $g['peran'],
+        'posisi' => $g['posisi'], 'emoji' => $g['emoji'],
+    ]);
+}
+
+case 'login_staf_kode': {
+    // Fase 8 — langkah kedua 2FA: 6 digit dari aplikasi authenticator,
+    // atau salah satu kode cadangan sekali pakai.
+    $b = body_json();
+    $t = $_SESSION['tfa_tunggu'] ?? null;
+    if (!$t || (int)($t['kadaluarsa'] ?? 0) < time()) {
+        unset($_SESSION['tfa_tunggu']);
+        gagal('Sesi verifikasi kedua berakhir — silakan masuk ulang.', 401);
+    }
+    $_SESSION['tfa_tunggu']['coba'] = (int)($t['coba'] ?? 0) + 1;
+    if ((int)$_SESSION['tfa_tunggu']['coba'] > 5) {
+        unset($_SESSION['tfa_tunggu']);
+        gagal('Terlalu banyak kode salah. Silakan masuk ulang.', 429);
+    }
+
+    $q = db()->prepare('SELECT g.*, f.rahasia FROM guru g JOIN dua_faktor f ON f.guru_id = g.id AND f.aktif = 1 WHERE g.id = ? AND g.aktif = 1');
+    $q->execute([$t['id']]);
+    $g = $q->fetch(PDO::FETCH_ASSOC);
+    $kode = strtoupper(preg_replace('/\s+/', '', (string)($b['kode'] ?? '')) ?? '');
+    if (!$g || $kode === '') gagal('Kode verifikasi tidak sah.', 401);
+
+    $ok = totp_verifikasi((string)$g['rahasia'], $kode);
+    if (!$ok) $ok = pakai_kode_cadangan(db(), $g['id'], $kode);
+    if (!$ok) {
+        catat_audit('login_2fa_gagal', $g['username']);
+        gagal('Kode verifikasi salah. Periksa aplikasi authenticator atau pakai kode cadangan.', 401);
+    }
+
+    unset($_SESSION['tfa_tunggu']);
+    session_regenerate_id(true);
+    $_SESSION['staf_id'] = $g['id'];
+    $_SESSION['staf_nama'] = $g['nama'];
+    $_SESSION['staf_peran'] = $g['peran'];
+    catat_audit('login_2fa', $g['username']);
     sukses([
         'nama' => $g['nama'], 'peran' => $g['peran'],
         'posisi' => $g['posisi'], 'emoji' => $g['emoji'],
@@ -283,6 +359,7 @@ case 'login_staf': {
 }
 
 case 'logout': {
+    catat_audit('logout');
     $_SESSION = [];
     session_destroy();
     sukses([]);
@@ -939,6 +1016,9 @@ case 'login_keluarga': {
     $kode = strtoupper(trim((string)($b['kode'] ?? '')));
     if ($kode === '' || strlen($kode) > 12) gagal('Kode keluarga tidak sah.');
 
+    // Fase 8 — pelindung lintas sesi: 10 salah / 15 menit per perangkat
+    rate_cegat('login_keluarga', 10, 900, 'Terlalu banyak percobaan dari perangkat ini. Mohon tunggu ±15 menit.');
+
     $kunci = 'coba_kel_' . md5($siswaId);
     $coba = (int)($_SESSION[$kunci]['n'] ?? 0);
     $beku = (int)($_SESSION[$kunci]['beku'] ?? 0);
@@ -953,6 +1033,7 @@ case 'login_keluarga': {
     if (!$s || $kodeTersimpan === '' || $kodeTersimpan !== $kode) {
         $coba++;
         $_SESSION[$kunci] = ['n' => $coba, 'beku' => $coba >= 5 ? time() + 300 : 0];
+        rate_catat('login_keluarga'); // Fase 8 — dihitung juga lintas sesi
         gagal('Kode keluarga belum cocok. Periksa kembali kode dari sekolah.', 401);
     }
 
@@ -1351,6 +1432,9 @@ case 'data_ppdb': {
         $r['gelombang'] = (int)$r['gelombang'];
         $r['status_label'] = STATUS_PPDB[$r['status']] ?? $r['status'];
         $r['usia'] = usia_tahun($r['tanggal_lahir']);
+        // Fase 8 — #80 dekripsi kontak utk tampilan (di basis data tetap terenkripsi)
+        $r['telepon'] = ra_dek($r['telepon']);
+        $r['alamat'] = ra_dek($r['alamat']);
         if (isset($stat[$r['status']])) $stat[$r['status']]++;
         if (isset($perKelompok[$r['kelompok']])) $perKelompok[$r['kelompok']]++;
     }
@@ -2300,6 +2384,211 @@ case 'chatbot_ppdb': {
     $_SESSION['chat_n'][] = microtime(true);
 
     sukses(ai_chatbot_ppdb($pdo, $teks));
+}
+
+// =====================================================
+//   FASE 8 — KEAMANAN & SKALA (Roadmap #78–#88)
+// =====================================================
+case '2fa_status': {
+    // Status login berlapis akun staf yang sedang masuk.
+    $g = butuh_staf('guru', 'kepala');
+    sukses(dua_faktor_status(db(), $g['id']));
+}
+
+case '2fa_mulai': {
+    // Mulai pemasangan: rahasia dibuat, belum aktif sampai dikonfirmasi.
+    $g = butuh_staf('guru', 'kepala');
+    $rahasia = totp_rahasia_baru();
+    $pdo = db();
+    $pdo->prepare('DELETE FROM dua_faktor WHERE guru_id = ? AND aktif = 0')->execute([$g['id']]);
+    $pdo->prepare('INSERT INTO dua_faktor (guru_id, rahasia, aktif, kode_cadangan) VALUES (?,?,0,?)')
+        ->execute([$g['id'], $rahasia, '[]']);
+    catat_audit('2fa_mulai', $g['username']);
+    sukses([
+        'rahasia' => $rahasia,
+        'uri'     => totp_uri($g['username'], $rahasia),
+        'langkah' => 'Buka aplikasi Google Authenticator / Microsoft Authenticator di ponsel Anda, pilih "Tambah akun - Masukkan kunci penyiapan", lalu ketik/salin kode rahasia di atas (tanpa spasi). Aplikasi akan menampilkan kode 6 digit yang berganti tiap 30 detik.',
+    ]);
+}
+
+case '2fa_konfirmasi': {
+    // Konfirmasi kode pertama → 2FA aktif + 10 kode cadangan sekali pakai.
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $kode = preg_replace('/\s+/', '', (string)($b['kode'] ?? '')) ?? '';
+    $pdo = db();
+    $q = $pdo->prepare('SELECT rahasia FROM dua_faktor WHERE guru_id = ? AND aktif = 0');
+    $q->execute([$g['id']]);
+    $rahasia = (string)$q->fetchColumn();
+    if ($rahasia === '') gagal('Belum memulai pemasangan 2FA. Klik "Aktifkan 2FA" dulu.');
+    if (!totp_verifikasi($rahasia, $kode)) gagal('Kode belum cocok. Pastikan waktu ponsel akurat, lalu coba kode berikutnya.');
+
+    $cadangan = kode_cadangan_baru();
+    $pdo->prepare('UPDATE dua_faktor SET aktif = 1, kode_cadangan = ? WHERE guru_id = ?')
+        ->execute([kode_cadangan_hash($cadangan), $g['id']]);
+    catat_audit('2fa_aktif', $g['username']);
+    sukses(['aktif' => true, 'cadangan' => $cadangan]);
+}
+
+case '2fa_matikan': {
+    // Matikan 2FA: wajib sandi + kode aplikasi yang sedang berlaku.
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    $pdo = db();
+    $q = $pdo->prepare('SELECT g.password_hash, f.rahasia FROM guru g JOIN dua_faktor f ON f.guru_id = g.id AND f.aktif = 1 WHERE g.id = ?');
+    $q->execute([$g['id']]);
+    $r = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$r) gagal('2FA tidak sedang aktif.');
+    if (!password_verify((string)($b['sandi'] ?? ''), (string)$r['password_hash'])) gagal('Sandi salah.');
+    if (!totp_verifikasi((string)$r['rahasia'], preg_replace('/\s+/', '', (string)($b['kode'] ?? '')) ?? '')) gagal('Kode authenticator salah.');
+    $pdo->prepare('DELETE FROM dua_faktor WHERE guru_id = ?')->execute([$g['id']]);
+    catat_audit('2fa_matikan', $g['username']);
+    sukses(['aktif' => false]);
+}
+
+case 'audit_daftar': {
+    // #82 Jejak audit — kepala sekolah menelusuri siapa-kapan-apa.
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $halaman = max(1, (int)($b['halaman'] ?? 1));
+    $cari = trim((string)($b['cari'] ?? ''));
+    $perHalaman = 50;
+
+    $pdo = db();
+    $where = '';
+    $param = [];
+    if ($cari !== '') {
+        $where = ' WHERE aksi LIKE ? OR pengguna LIKE ? OR entitas LIKE ?';
+        $param = ["%{$cari}%", "%{$cari}%", "%{$cari}%"];
+    }
+    $q = $pdo->prepare("SELECT COUNT(*) FROM jejak_audit{$where}");
+    $q->execute($param);
+    $total = (int)$q->fetchColumn();
+
+    $q = $pdo->prepare("SELECT waktu, pengguna, peran, aksi, entitas, ip FROM jejak_audit{$where} ORDER BY waktu DESC, id DESC LIMIT " . $perHalaman . ' OFFSET ' . (($halaman - 1) * $perHalaman));
+    $q->execute($param);
+    $baris = $q->fetchAll(PDO::FETCH_ASSOC);
+
+    // rekap aksi terbanyak utk pil pintar
+    $rekap = $pdo->query('SELECT aksi, COUNT(*) n FROM jejak_audit GROUP BY aksi ORDER BY n DESC LIMIT 12')->fetchAll(PDO::FETCH_ASSOC);
+
+    sukses([
+        'baris'   => $baris,
+        'total'   => $total,
+        'halaman' => $halaman,
+        'per_halaman' => $perHalaman,
+        'rekap'   => $rekap,
+    ]);
+}
+
+case 'backup_buat': {
+    // #81 Backup manual oleh kepala sekolah (cron menjalankan otomatis tiap hari).
+    $g = butuh_staf('kepala');
+    $hasil = backup_buat(db(), $g['nama']);
+    catat_audit('backup_buat', $hasil['nama'], ['baris' => $hasil['baris']]);
+    sukses($hasil);
+}
+
+case 'backup_daftar': {
+    butuh_staf('kepala');
+    sukses(['daftar' => backup_daftar(db())]);
+}
+
+case 'backup_unduh': {
+    // Unduh berkas backup (stream gzip; dicatat di jejak audit).
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $pdo = db();
+    $q = $pdo->prepare('SELECT id, nama FROM catatan_backup WHERE id = ?');
+    $q->execute([(string)($b['id'] ?? '')]);
+    $r = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$r) gagal('Catatan backup tidak ditemukan.', 404);
+    $path = backup_path((string)$r['nama']);
+    if (!is_file($path)) gagal('Berkas backup sudah tidak ada di server.', 404);
+    catat_audit('backup_unduh', (string)$r['nama']);
+    header('Content-Type: application/gzip');
+    header('Content-Disposition: attachment; filename="' . $r['nama'] . '"');
+    header('Content-Length: ' . (string)filesize($path));
+    header('Cache-Control: no-store');
+    readfile($path);
+    exit;
+}
+
+case 'backup_hapus': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $pdo = db();
+    $q = $pdo->prepare('SELECT id, nama FROM catatan_backup WHERE id = ?');
+    $q->execute([(string)($b['id'] ?? '')]);
+    $r = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$r) gagal('Catatan backup tidak ditemukan.', 404);
+    @unlink(backup_path((string)$r['nama']));
+    $pdo->prepare('DELETE FROM catatan_backup WHERE id = ?')->execute([$r['id']]);
+    catat_audit('backup_hapus', (string)$r['nama']);
+    sukses([]);
+}
+
+case 'skor_keamanan': {
+    // #83 Uji keamanan otomatis + #87 status layanan.
+    $g = butuh_staf('kepala');
+    $pdo = db();
+    $skor = skor_keamanan($pdo);
+
+    // jalankan enkripsi migrasi PPDB bila ada yang tertinggal (tombol manual)
+    $b = body_json();
+    if ((int)($b['enkripsi_jalan'] ?? 0) === 1) {
+        $n = enkripsi_ppdb_jalan($pdo);
+        catat_audit('enkripsi_jalan', '', ['baris' => $n]);
+        $skor = skor_keamanan($pdo);
+        $skor['dienkripsi'] = $n;
+    }
+
+    $kesehatan = kesehatan_baca();
+    sukses([
+        'kepala'   => $g['nama'],
+        'skor'     => $skor,
+        'kesehatan' => $kesehatan,
+        'uptime'   => kesehatan_uptime(),
+        'backup'   => backup_daftar($pdo)[0] ?? null,
+        'waktu'    => zona_wib()->format('Y-m-d H:i:s'),
+    ]);
+}
+
+case 'privasi_status': {
+    // #84 status persetujuan seluruh murid aktif.
+    butuh_staf('guru', 'kepala');
+    sukses(['siswa' => privasi_status_siswa(db()), 'jenis' => JENIS_PERSETUJUAN]);
+}
+
+case 'privasi_set': {
+    // #84 catat persetujuan keluarga per anak (izin foto publik / dokumentasi).
+    $g = butuh_staf('guru', 'kepala');
+    $b = body_json();
+    privasi_simpan(
+        db(),
+        (string)($b['siswa_id'] ?? ''),
+        strtoupper(trim((string)($b['jenis'] ?? ''))),
+        strtoupper(trim((string)($b['status'] ?? ''))),
+        $g['nama'],
+        trim((string)($b['catatan'] ?? ''))
+    );
+    catat_audit('privasi_set', (string)($b['siswa_id'] ?? ''), ['jenis' => $b['jenis'] ?? '', 'status' => $b['status'] ?? '']);
+    sukses(['siswa' => privasi_status_siswa(db())]);
+}
+
+case 'privasi_anonim': {
+    // #84 hak penghapusan: anonimkan data seorang anak atas permintaan keluarga.
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $siswaId = (string)($b['siswa_id'] ?? '');
+    $konfirmasi = trim((string)($b['konfirmasi'] ?? ''));
+    $q = db()->prepare('SELECT nama FROM siswa WHERE id = ?');
+    $q->execute([$siswaId]);
+    $nama = (string)$q->fetchColumn();
+    if ($nama === '' || strcasecmp($konfirmasi, $nama) !== 0) {
+        gagal('Tulis ulang nama lengkap Ananda persis sebagai konfirmasi.');
+    }
+    sukses(anonim_siswa(db(), $siswaId, $g['nama']));
 }
 
 default:

@@ -40,3 +40,18 @@ $MODE_DEMO = true;
 // 1 langkah peningkatan setiap N hari, dimulai 28 November 2026.
 $ROADMAP_MULAI  = '2026-11-28';
 $ROADMAP_KADENSI_HARI = 2;
+
+// ====== 6. KEAMANAN (Fase 8 — opsional tapi sangat disarankan) ======
+// A) KUNCI ENKRIPSI data sensitif (kontak pendaftar PPDB).
+//    Isi dengan 64 karakter acak (0-9 / a-f). Cara membuat:
+//    buka https://www.random.org/strings/?num=64&len=1&digits=on&loweralpha=on&unique=off
+//    atau minta programmer membuatkan. KOSONG = sistem memakai kunci turunan
+//    otomatis (fitur tetap jalan, tapi kunci tidak bisa diganti mandiri).
+$RA_KUNCI = '';
+
+// B) TOKEN TUGAS OTOMATIS (cron) untuk backup harian + cek kesehatan.
+//    Isi dengan 32 karakter acak bebas (huruf + angka), lalu pasang di cPanel:
+//    menu "Cron Jobs" > tambah baris (jalankan tiap hari jam 02:00):
+//      curl -s "https://almunawwaroh.web.id/cron.php?token=SAMA_SEPERTI_DI_ATAS"
+//    KOSONG = tugas otomatis nonaktif (backup hanya bisa manual dari Zona Kepala).
+$CRON_TOKEN = '';

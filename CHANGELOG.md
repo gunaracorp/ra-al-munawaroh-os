@@ -4,6 +4,76 @@ Format: versi aplikasi web di `25-DIGITAL/app-web/`.
 Roadmap 99 langkah tetap menjadi sumber kebenaran penjadwalan penyempurnaan
 (1 langkah setiap 2 hari, dimulai 28 November 2026).
 
+## [1.8.0] — 13 Desember 2026 (Fase 8: Keamanan & Skala, Roadmap #78–#88)
+
+Rilis keamanan menyeluruh: 11 langkah perlindungan data anak — login
+berlapis 2FA, enkripsi at-rest, jejak audit, backup harian, kebijakan
+privasi anak, rate limiting lintas sesi, monitoring layanan, dan SOP
+insiden. Diverifikasi: **49/49 uji integrasi** (instalasi bersih SQLite →
+seluruh alur keamanan via HTTP) + **24/24 uji unit** (TOTP RFC 6238 test
+vector, base32, AES-256 round-trip, kode cadangan) + uji visual browser.
+
+### Ditambahkan
+- **`includes/keamanan.php`** — satu berkas nol-dependensi: TOTP RFC 6238
+  (2FA murni PHP + 10 kode cadangan sekali pakai ter-hash SHA-256),
+  enkripsi AES-256-GCM (prefiks `enc1:`, IV acak, integritas terjaga),
+  jejak audit siapa-kapan-apa, rate limiting lintas sesi per IP,
+  backup harian .sql.gz, potret kesehatan layanan, skor uji keamanan
+  0–100 (9 butir berbobot + rekomendasi), persetujuan privasi anak
+  (FOTO/DATA) dan anonimisasi permanen.
+- **`cron.php`** — tugas otomatis ter-token (`hash_equals`): backup harian
+  + potret kesehatan + pembersihan (pembatas rate > 2 hari, jejak audit
+  > 180 hari). Token rahasia dari `config.php` bagian 6B.
+- **`status.php`** — titik status publik murah untuk layanan pemantau
+  eksternal (UptimeRobot dsb.); `{"status":"ok"}` tanpa membocorkan data.
+- **`SOP-INSIDEN-KEAMANAN.txt`** — runbook respons insiden 5 langkah
+  (Amankan → Laporkan → Pulihkan → Beritahu → Pelajari) milik Kepala
+  Sekolah; ringkasannya tayang di tab Keamanan Zona Kepala.
+- **5 tabel baru** — `dua_faktor`, `jejak_audit`, `pembatas_rate`,
+  `catatan_backup`, `persetujuan_privasi`; dibuat otomatis oleh
+  `pastikan_fase8()` untuk instalasi lama (aditif & idempoten) tanpa
+  mengubah data lama selain enkripsi kontak PPDB.
+- **Seksi publik "Kebijakan Privasi & Perlindungan Data Anak"** di
+  halaman utama (data yang disimpan, cara penjagaan, yang tidak kami
+  lakukan, hak keluarga & retensi) + tautan "Kebijakan Privasi" di footer.
+- **Checkbox persetujuan privasi wajib** pada form PPDB Online.
+- **Tab 🔐 Keamanan di Zona Kepala**: skor uji keamanan otomatis (lingkaran
+  skor + butir + tombol enkripsi ulang), status layanan (basis data, uptime
+  dari riwayat cron, backup terakhir, ruang disk), manajer backup
+  (buat/unduh/hapus, retensi 14 berkas), jejak audit dengan pencarian +
+  paginasi + rekap aksi, persetujuan privasi per anak + form anonimisasi
+  berkofirmasi nama, dan ringkasan SOP insiden.
+- **Kartu 2FA di tab Akun** (Zona Guru & Kepala) + alur login dua langkah:
+  sandi benar → kode 6 digit authenticator / kode cadangan → masuk.
+
+### Diubah
+- **`api.php`**: +15 endpoint keamanan; `login_staf` mendukung 2FA
+  (`butuh_kode`, `tfa_tunggu` 5 menit, maks 5 percobaan); rate limiting
+  lintas sesi pada login staf (15×/15 mnt), login keluarga (10×/15 mnt),
+  dan PPDB (5/jam); kontak pendaftar PPDB (telepon & alamat) tersimpan
+  **terenkripsi at-rest** dan didekripsi hanya untuk tampilan Zona Kepala;
+  migrasi enkripsi kontak lama berjalan otomatis saat situs dibuka.
+- **`.htaccess`**: HTTPS penuh (301), HSTS 6 bulan, CSP, nosniff,
+  frame-deny, referrer-policy, permissions-policy; blokir unduhan berkas
+  sensitif (+`txt`, +`json`-terlindungi lewat `data/.htaccess`) dan
+  `config.php` dari browser.
+- **`config.php`**: bagian 6 baru — `$RA_KUNCI` (kunci enkripsi opsional,
+  fallback kunci turunan) & `$CRON_TOKEN` (token tugas otomatis).
+- **`PANDUAN-INSTALASI-CPANEL.txt`**: bagian "Keamanan Lanjutan" untuk
+  pemula — pasang 2FA (10 menit), cron backup harian (5 menit), kunci
+  enkripsi mandiri, persetujuan privasi anak; catatan SSL/AutoSSL.
+- **`install.php`**: 35 tabel; pesan penuntasan kini menyebut 2FA + cron
+  + penghapusan installer.
+- **`includes/seed.php`**: versi 1.8.0 + contoh persetujuan privasi demo.
+
+### Catatan
+- Skor uji keamanan instalasi bersih: 76/100 — naik seiring 2FA diaktifkan,
+  `$CRON_TOKEN` terpasang, cron cPanel berjalan, dan `install.php` dihapus.
+- CSP masih memuat `'unsafe-inline'` untuk skrip (atribut `onclick=`
+  bawaan aplikasi) — penyempitan daftar dijadwalkan pada v2.0.
+- `install.php` + PANDUAN final completion tetap menjadi agenda akhir
+  sesuai rencana induk (ditunda ke fase penuntasan).
+
 ## [1.7.0] — 13 Desember 2026 (Re-Brand Total "Taman Terang Munawwaroh")
 
 Rilis penyelarasan penuh dengan identitas resmi lembaga — palet dan logo

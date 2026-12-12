@@ -90,3 +90,18 @@ A ZIP containing the original PDFs/DOCX, logo PNG exports, app icon, DJKI previe
   dan warna level risiko di `functions.php`.
 - Dokumen "Binary deliverables prepared locally" kini sebagian besar SUDAH terkomit
   (lihat ASSET-REGISTER v1.7.0); daftar lama tetap dipertahankan untuk jejak.
+
+---
+
+## Pembaruan v1.8.0 — 13 Desember 2026: Fase 8 Keamanan & Skala (Roadmap #78–#88)
+
+- **Tidak ada perubahan aset brand** — palet resmi v1.7.0 (Emerald/Champagne
+  Gold/Sage/Ivory) dan seluruh aset logo master tetap dipakai apa adanya.
+- **Aplikasi web v1.8.0 "Keamanan & Skala"**: berkas baru `includes/keamanan.php`,
+  `cron.php`, `status.php`, `SOP-INSIDEN-KEAMANAN.txt`; 5 tabel basis data baru
+  (dua_faktor, jejak_audit, pembatas_rate, catatan_backup, persetujuan_privasi);
+  seksi publik "Kebijakan Privasi & Perlindungan Data Anak"; HTTPS penuh + header
+  keamanan modern di `.htaccess`. Rincian lengkap di `CHANGELOG.md` [1.8.0].
+- **Pengujian**: 49/49 uji integrasi (instalasi bersih → seluruh alur keamanan
+  via HTTP, SQLite) + 24/24 uji unit (TOTP RFC 6238, AES-256, kode cadangan)
+  + uji visual browser (landing, PPDB, 2FA, Pusat Keamanan) — semua lulus.

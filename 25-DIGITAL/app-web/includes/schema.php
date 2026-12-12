@@ -453,6 +453,58 @@ function skema_tabel(): array
             {$w('dibuat_pada')}
         )
         ; CREATE INDEX idx_audit_kuartal ON audit_ai (kuartal, tanggal)",
+
+        // ===== FASE 8 — KEAMANAN & SKALA (Roadmap #78–#88) =====
+        'dua_faktor' => "CREATE TABLE dua_faktor (
+            guru_id VARCHAR(32) PRIMARY KEY,
+            rahasia VARCHAR(64) NOT NULL,
+            aktif INTEGER DEFAULT 0,
+            kode_cadangan TEXT DEFAULT '[]',
+            {$w('dibuat_pada')}
+        )",
+
+        'jejak_audit' => "CREATE TABLE jejak_audit (
+            id VARCHAR(32) PRIMARY KEY,
+            waktu VARCHAR(19) NOT NULL,
+            pengguna_id VARCHAR(32) DEFAULT '',
+            pengguna VARCHAR(100) DEFAULT '',
+            peran VARCHAR(30) DEFAULT '',
+            aksi VARCHAR(60) NOT NULL,
+            entitas VARCHAR(100) DEFAULT '',
+            detail VARCHAR(500) DEFAULT '',
+            ip VARCHAR(45) DEFAULT '',
+            agen VARCHAR(200) DEFAULT ''
+        )
+        ; CREATE INDEX idx_audit_waktu ON jejak_audit (waktu)
+        ; CREATE INDEX idx_audit_aksi ON jejak_audit (aksi)",
+
+        'pembatas_rate' => "CREATE TABLE pembatas_rate (
+            kunci VARCHAR(40) NOT NULL,
+            ip VARCHAR(45) NOT NULL,
+            waktu INTEGER NOT NULL
+        )
+        ; CREATE INDEX idx_rate_kunci ON pembatas_rate (kunci, waktu)",
+
+        'catatan_backup' => "CREATE TABLE catatan_backup (
+            id VARCHAR(32) PRIMARY KEY,
+            nama VARCHAR(80) NOT NULL,
+            ukuran INTEGER DEFAULT 0,
+            tabel INTEGER DEFAULT 0,
+            baris INTEGER DEFAULT 0,
+            dibuat_oleh VARCHAR(100) DEFAULT '',
+            {$w('dibuat_pada')}
+        )",
+
+        'persetujuan_privasi' => "CREATE TABLE persetujuan_privasi (
+            id VARCHAR(32) PRIMARY KEY,
+            siswa_id VARCHAR(32) NOT NULL,
+            jenis VARCHAR(10) NOT NULL,
+            status VARCHAR(10) NOT NULL,
+            waktu VARCHAR(19) NOT NULL,
+            dicatat_oleh VARCHAR(100) DEFAULT '',
+            catatan VARCHAR(200) DEFAULT ''
+        )
+        ; CREATE INDEX idx_privasi_siswa ON persetujuan_privasi (siswa_id, jenis)",
     ];
 }
 
@@ -608,6 +660,51 @@ function pastikan_fase7(): void
     $n = (int)$pdo->query('SELECT COUNT(*) FROM faq')->fetchColumn();
     if ($n === 0) {
         seed_faq($pdo);
+    }
+}
+
+/**
+ * Fase 8 — migrasi tambahan yang aman untuk instalasi lama (v1.8.0).
+ * Aditif & idempoten: lima tabel keamanan (dua_faktor, jejak_audit,
+ * pembatas_rate, catatan_backup, persetujuan_privasi) dibuat bila belum
+ * ada, lalu kontak PPDB lama dienkripsi sekali jalan. Data lama tidak
+ * pernah diubah/dihapus selain enkripsi kontak. Dipanggil dari api.php,
+ * index.php & cron.php — sekali per proses.
+ */
+function pastikan_fase8(): void
+{
+    static $sudah = false;
+    if ($sudah) return;
+    $sudah = true;
+
+    $pdo = db();
+
+    if (!tabel_ada('siswa')) {
+        return; // belum terpasang sama sekali — install.php yang mengurus
+    }
+
+    $semuaAda = true;
+    foreach (['dua_faktor', 'jejak_audit', 'pembatas_rate', 'catatan_backup', 'persetujuan_privasi'] as $nama) {
+        if (!tabel_ada($nama)) $semuaAda = false;
+    }
+    if (!$semuaAda) {
+        foreach (['dua_faktor', 'jejak_audit', 'pembatas_rate', 'catatan_backup', 'persetujuan_privasi'] as $nama) {
+            if (tabel_ada($nama)) continue;
+            foreach (array_filter(array_map('trim', explode(';', skema_tabel()[$nama]))) as $perintah) {
+                if ($perintah !== '') {
+                    $pdo->exec($perintah);
+                }
+            }
+        }
+    }
+
+    // enkripsi kontak PPDB yang masih polos (sekali jalan, idempoten)
+    if (tabel_ada('ppdb')) {
+        try {
+            enkripsi_ppdb_jalan($pdo);
+        } catch (Throwable $e) {
+            // bila openssl tidak tersedia — dilewati, dicatat skor keamanan
+        }
     }
 }
 

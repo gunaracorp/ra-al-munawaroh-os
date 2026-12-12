@@ -1,6 +1,6 @@
-════════════════════════════════════════════════════════════════
+══════════════════════════════════════════════════════════════
   RA AL-MUNAWWAROH OS — PANDUAN INSTALASI di CPANEL (SHARES HOSTING)
-  Khusus pemula · dibuat 28 November 2026 · v1.7.0 (Re-Brand Palet Resmi)
+  Khusus pemula · dibuat 28 November 2026 · v1.8.0 (Fase 8 Keamanan & Skala)
 ════════════════════════════════════════════════════════════════
 
 SELAMAT DATANG, BAPAK/IBU!
@@ -60,7 +60,9 @@ Bila tersesat, cukup ulang dari langkah tempat Anda berhenti.
 3. Klik tombol "Upload" di kanan atas.
 4. Seret (drag) SELURUH ISI folder "ra-almunawwaroh" ini:
    ✅ index.php    ✅ api.php    ✅ install.php    ✅ config.php
-   ✅ .htaccess    ✅ folder includes/    ✅ folder assets/    ✅ folder data/
+   ✅ cron.php    ✅ status.php   ✅ .htaccess
+   ✅ folder includes/    ✅ folder assets/    ✅ folder data/
+   ✅ SOP-INSIDEN-KEAMANAN.txt (referensi keamanan sekolah)
    (folder "PANDUAN" ini tidak perlu diunggah ke server)
 5. Tunggu sampai selesai 100%, lalu klik "Go back to…"
 
@@ -117,6 +119,11 @@ Ini mencegah orang lain memasang ulang sistem Anda.
 1. Di cPanel cari menu "SSL/TLS Status" (atau "Let's Encrypt").
 2. Pilih domain almunawwaroh.web.id → klik "Run AutoSSL".
 3. Tunggu beberapa menit — gembok hijau akan muncul di browser.
+   (Sejak v1.8.0 berkas .htaccess otomatis mengalihkan semua
+      kunjungan ke https:// dan mengirim header keamanan modern.
+    Bila SSL belum siap dan situs terasa terkunci, buka .htaccess
+    lewat File Manager, beri tanda # pada 3 baris "HTTPS penuh",
+    aktifkan lagi setelah SSL menyala.)
 
 ════════════════════════════════════════════════════════════════
   CARA MEMAKAI SITUS (setelah terpasang)
@@ -154,24 +161,78 @@ UNTUK KEPALA SEKOLAH (Zona Kepala):
   3. Guru: pantau aktivitas staf 30 hari terakhir
   4. Roadmap 99: pantau progres 9 fase, tandai langkah selesai
   5. Audit: daftar periksa kepatuhan & perlindungan anak
+  6. Keamanan (BARU v1.8.0): skor uji keamanan otomatis, status
+     layanan, backup, jejak audit siapa-kapan-apa, persetujuan
+     privasi per anak — semua dalam satu tab 🔐
+
+══════════════════════════════════════════════════════════
+  KEAMANAN LANJUTAN — FASE 8 (BARU di v1.8.0, SEKALI SAJA)
+══════════════════════════════════════════════════════════
+A. AKTIFKAN LOGIN BERLAPIS (2FA) — 10 MENIT, SANGAT DISARANKAN
+  1. Pasang aplikasi gratis di HP: "Google Authenticator"
+     (tersedia di Play Store / App Store).
+  2. Masuk ke situs → Zona Guru/Kepala → tab Akun →
+     klik "🔐 Aktifkan 2FA Sekarang".
+  3. Di aplikasi HP: tombol + → "Masukkan kunci penyiapan" →
+     ketik kode rahasia yang tampil di layar → Simpan.
+  4. Masukkan kode 6 digit yang muncul di HP → 2FA AKTIF.
+  5. SALIN 10 KODE CADANGAN yang muncul → simpan di tempat
+     aman (tulis di buku). Satu kode cadangan dipakai sekali
+     untuk masuk bila HP tertinggal.
+  6. Mulai sekarang masuk staf = 2 langkah: sandi + kode dari HP.
+     Lakukan minimal untuk akun KEPALA SEKOLAH.
+
+B. BACKUP HARIAN OTOMATIS — 5 MENIT, SEKALI PASANG
+  1. Buka File Manager → edit config.php → isi bagian 6B:
+       $CRON_TOKEN = 'isi-32-karakter-acak';
+     (bebas huruf+angka, contoh: munawwar0hB4ckup2026x9)
+  2. Di cPanel cari menu "Cron Jobs" → klik.
+  3. Di "Common Settings" pilih "Once a day (0 2 * * *)"
+     (jam 02:00 dini hari — trafik sepi).
+  4. Di kolom Command isi SATU baris ini (ganti token Anda):
+       curl -s "https://almunawwaroh.web.id/cron.php?token=TOKEN-ANDA" > /dev/null
+  5. Klik "Add New Cron Job" — selesai!
+  → Hasilnya: tiap malam sistem membuat backup terkompresi +
+    memeriksa kesehatan layanan. Cek hasilnya di Zona Kepala →
+    tab Keamanan → Status Layanan & daftar Backup.
+  → Cadangan ganda: sesekali klik "Unduh" pada backup terbaru,
+    simpan .sql.gz ke laptop sekolah / Google Drive sekolah.
+
+C. (OPSIONAL) KUNCI ENKRIPSI SENDIRI
+  Kontak pendaftar PPDB sudah otomatis tersimpan terenkripsi.
+  Bila ingin kunci milik sendiri (bisa diganti saat insiden):
+  edit config.php bagian 6A — isi $RA_KUNCI 64 karakter heksadesimal
+  (minta tim digital membuatkan sekali). Tanpa diisi pun fitur
+  tetap jalan dengan kunci turunan otomatis.
+
+D. PERSETUJUAN PRIVASI ANAK
+  1. Setiap formulir izin foto/data yang ditandatangani keluarga
+     dicatat sekali: Zona Kepala → tab Keamanan → Persetujuan
+     Privasi → Setujui/Tarik per anak.
+  2. Tanpa izin FOTO, karya/foto anak tidak pernah tayang publik.
+  3. Permintaan hapus data anak (anonimisasi): form paling bawah
+     pada tab yang sama — ketik ulang nama anak sebagai konfirmasi.
+  4. Kebijakan lengkap tayang publik di situs (seksi Kebijakan
+     Privasi); runbook insiden: SOP-INSIDEN-KEAMANAN.txt.
 
 ════════════════════════════════════════════════════════════════
   TIPS PERAWATAN RUTIN (sangat mudah)
 ════════════════════════════════════════════════════════════════
 • Ganti semua sandi demo di hari pertama! (menu "ubah sandi"
   akan tersedia; atau minta bantuan tim digital)
-• Backup bulanan: cPanel > phpMyAdmin > pilih database >
-  tab "Export" > klik "Go" → file .sql terunduh → simpan aman.
+• Backup harian otomatis: pasang Cron Jobs sekali (bagian B di
+  atas). Backup manual: Zona Kepala > tab Keamanan > Buat Sekarang.
+  Cadangan bulanan ke luar server: unduh .sql.gz terbaru,
+  simpan di laptop/Google Drive sekolah.
 • Upgrade tampilan/konten: cukup edit via File Manager.
   Label teks ada di index.php (bagian bercitra HTML),
   identitas sekolah ada di config.php.
-• Baru v1.7.0: bagi pemakai versi lama — cukup timpa semua file (tema baru Taman Terang + logo master transparan baru di assets/img)
-  dengan versi baru; penyesuaian basis data (tabel pesan +
-  kode keluarga + tabel ppdb & risiko + 8 tabel kurikulum &
-  konten + 3 tabel AI Pendamping: faq, ai_keluaran, audit_ai)
-  berlangsung OTOMATIS saat situs dibuka. Data lama tidak
-  terhapus. Fitur AI berjalan 100% lokal di server — tanpa
-  API luar, tanpa biaya tambahan.
+• Baru v1.8.0: bagi pemakai versi lama (v1.7.0) — cukup TIMPA
+  semua file dengan versi baru (file baru: includes/keamanan.php,
+  cron.php, status.php, SOP-INSIDEN-KEAMANAN.txt); penyesuaian basis
+  data (5 tabel keamanan: dua_faktor, jejak_audit, pembatas_rate,
+  catatan_backup, persetujuan_privasi + enkripsi kontak PPDB lama)
+  berlangsung OTOMATIS saat situs dibuka. Data lama tidak terhapus.
 • Roadmap 99 otomatis menandai jadwal setiap 2 hari —
   buka Zona Kepala > Roadmap 99 untuk melihat langkah berikutnya.
 

@@ -557,7 +557,7 @@ function seed_semua(PDO $pdo, string $mulai, int $kadensi): void
 
     // ---------- PENGATURAN ----------
     $qP = $pdo->prepare('INSERT INTO pengaturan (kunci, nilai) VALUES (?,?)');
-    $qP->execute(['versi', '1.7.0']);
+    $qP->execute(['versi', '1.8.0']);
     $qP->execute(['terpasang', hari_ini()]);
     $qP->execute(['roadmap_mulai', $mulai]);
     $qP->execute(['roadmap_kadensi', (string)$kadensi]);
@@ -567,6 +567,16 @@ function seed_semua(PDO $pdo, string $mulai, int $kadensi): void
 
     // ---------- FASE 7 — AI PENDAMPING (basis FAQ terkurasi) ----------
     seed_faq($pdo);
+
+    // ---------- FASE 8 — PERSETUJUAN PRIVASI CONTOH (#84) ----------
+    // Contoh cara pakai di data demo; sekolah mencatat persetujuan
+    // keluarga yang sebenarnya lewat tab Keamanan Zona Kepala.
+    $qPriv = $pdo->prepare('INSERT INTO persetujuan_privasi (id, siswa_id, jenis, status, waktu, dicatat_oleh, catatan) VALUES (?,?,?,?,?,?,?)');
+    $waktuPriv = zona_wib()->format('Y-m-d H:i:s');
+    $qPriv->execute([uid(), $idSiswa[0], 'FOTO', 'SETUJU', $waktuPriv, 'Hj. Euis Komariah, S.Pd.AUD', 'Contoh demo: keluarga menandatangani formulir izin foto.']);
+    $qPriv->execute([uid(), $idSiswa[0], 'DATA', 'SETUJU', $waktuPriv, 'Hj. Euis Komariah, S.Pd.AUD', 'Contoh demo: portal keluarga aktif.']);
+    $qPriv->execute([uid(), $idSiswa[1], 'FOTO', 'TOLAK', $waktuPriv, 'Hj. Euis Komariah, S.Pd.AUD', 'Contoh demo: keluarga memilih tidak tampil publik.']);
+    $qPriv->execute([uid(), $idSiswa[1], 'DATA', 'SETUJU', $waktuPriv, 'Hj. Euis Komariah, S.Pd.AUD', 'Contoh demo: portal keluarga aktif.']);
 
     $pdo->commit();
 }

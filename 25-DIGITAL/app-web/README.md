@@ -1,8 +1,8 @@
-<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.7.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
+<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.8.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
 
 ![Logo resmi RA AL-MUNAWWAROH](assets/img/logo-resmi-transparan.png)
 
-# Aplikasi Web RA AL-MUNAWWAROH OS — v1.7.0
+# Aplikasi Web RA AL-MUNAWWAROH OS — v1.8.0
 
 Aplikasi PHP + MySQL murni (tanpa composer, tanpa build step) yang menjalankan
 situs publik dan supra-sistem internal RA AL-MUNAWWAROH:
@@ -12,9 +12,20 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
 > Domain resmi: **almunawwaroh.web.id** · Nama resmi lembaga: **RA ALMUNAWWAROH**
 > Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya, Jawa Barat.
 
-## Ringkasan fitur (v1.7.0 — Fase 1-7 Roadmap 99 + re-branding palet resmi)
+## Ringkasan fitur (v1.8.0 — Fase 1-8 Roadmap 99 + re-branding palet resmi)
 
-**Re-Brand Total "Taman Terang Munawwaroh":** seluruh antarmuka kini memakai palet resmi
+**Fase 8 “Keamanan & Skala” (Roadmap #78–#88) — 11 langkah aktif melindungi data anak:**
+🔐 **Login berlapis 2FA** (TOTP RFC 6238 murni PHP + 10 kode cadangan, tanpa API luar) ·
+🧩 kontrol akses per peran hingga tingkat endpoint · 🔒 **enkripsi at-rest AES-256** kontak
+pendaftar PPDB (migrasi lama otomatis) · 💾 **backup harian** .sql.gz terkompresi via
+cron.php token + manajer backup manual · 🧾 **jejak audit** siapa-kapan-apa seluruh aksi
+tulis · 🧪 **uji keamanan otomatis** dengan skor 0-100 + rekomendasi perbaikan ·
+🤝 **kebijakan privasi anak** publik + persetujuan per anak (FOTO/DATA) + hak
+anonimisasi · ⏳ rate limiting lintas sesi di login staf/keluarga/PPDB · 📡 monitoring
+kesehatan + titik status publik `status.php` · 🚨 **SOP insiden** runbook · 🔒 HTTPS
+penuh + header keamanan modern di `.htaccess`.
+
+**Re-Brand Total "Taman Terang Munawwaroh" (v1.7.0):** seluruh antarmuka kini memakai palet resmi
 Brand Standards v0.1 — Emerald #07594F, Champagne Gold #D4B16A, Sage #91B5A6,
 Ivory #F7F3E9 — menggantikan tema gelap futuristik. Logo master transparan resmi
 dipakai di semua titik (navbar, orbit, portal, 4 zona, sertifikat); footer menjadi
@@ -60,7 +71,7 @@ jangkar Emerald dengan aksen emas.
   Zona Guru, lencana belum-dibaca, chat terjaga dalam sistem sekolah.
 - 🎨 **Tab Karya**: setujui / anjurkan ulang karya anak (gerbang dua mata).
 - 📢 Pengumuman berprioritas & bertarget audiens.
-- ⚙ **Tab Akun**: ganti sandi mandiri + praktik aman.
+- ⚙ **Tab Akun**: ganti sandi mandiri + **aktifasi 2FA mandiri (Fase 8)** + praktik aman.
 - 🗺 **Tab Kurikulum (Fase 6)**: peta tematik 40 minggu (minggu berjalan
   disorot, dua semester), **Bank 100+ Aktivitas** (108 aktivitas terkurasi,
   filter kategori & status), dan form **Tambah Aktivitas** yang masuk antrean
@@ -98,6 +109,12 @@ jangkar Emerald dengan aksen emas.
 - 🗺 **Pelacak Roadmap 99** (9 fase, filter, pencarian, tandai selesai).
 - 🎨 Persetujuan cepat karya menunggu di beranda.
 - 🛡 Daftar periksa audit kepatuhan (RAM-017/020).
+- 🔐 **Pusat Keamanan & Skala (Fase 8)**: tab khusus — skor uji keamanan otomatis
+  (9 butir berbobot + perbaikan), status layanan (basis data, uptime dari riwayat
+  cron, backup terakhir, ruang disk), manajer backup (buat/unduh/hapus, retensi 14
+  berkas), **jejak audit** dengan pencarian + paginasi + rekap aksi, **persetujuan
+  privasi per anak** (FOTO publik / DATA portal) + hak anonimisasi, dan ringkasan
+  SOP insiden.
 - 🤖 **Tab AI Pendamping (Fase 7)**: **Antrean Review Konten AI (#74)** —
   gerbang manusia: konten AI baru tayang di Zona Keluarga setelah disetujui
   (kembalikan ber-catatan bila perlu perbaikan); **Prediksi Kehadiran (#75)** —
@@ -136,13 +153,17 @@ app-web/
 ├── api.php                    # Seluruh endpoint AJAX (tidak perlu diedit)
 ├── config.php                 # SATU-SATUNYA file yang perlu Anda edit
 ├── install.php                # Wizard instalasi 1 klik (HAPUS setelah selesai)
-├── .htaccess                  # Keamanan dasar + blokir file sensitif
+├── cron.php                   # Tugas otomatis (token): backup harian + cek kesehatan
+├── status.php                 # Titik status publik utk pemantau eksternal (UptimeRobot)
+├── .htaccess                  # HTTPS + header keamanan + blokir file sensitif
 ├── PANDUAN-INSTALASI-CPANEL.txt  # Panduan bahasa Indonesia untuk pemula
+├── SOP-INSIDEN-KEAMANAN.txt   # Runbook respons insiden keamanan (Fase 8)
 ├── includes/
 │   ├── db.php                 # PDO dual-driver (MySQL / SQLite demo)
-│   ├── schema.php             # 30 tabel + indeks + migrasi otomatis Fase 4-7 (MySQL & SQLite)
-│   ├── seed.php               # Data awal: guru, siswa, 99 roadmap, materi, doa, karya, RPPH, rapor, pesan, PPDB, risiko, peta tema, 108 aktivitas, kisah & adab, sains, e-book, lagu, FAQ
+│   ├── schema.php             # 35 tabel + indeks + migrasi otomatis Fase 4-8 (MySQL & SQLite)
+│   ├── seed.php               # Data awal: guru, siswa, 99 roadmap, materi, doa, karya, RPPH, rapor, pesan, PPDB, risiko, peta tema, 108 aktivitas, kisah & adab, sains, e-book, lagu, FAQ, persetujuan privasi
 │   ├── functions.php          # Helper, level bintang, capaian STPPA, semester, laporan
+│   ├── keamanan.php           # Fase 8: TOTP 2FA, enkripsi AES-256, jejak audit, rate limit, backup, kesehatan, skor keamanan, privasi anak
 │   └── ai.php                 # Mesin Munawaroh AI — 100% lokal: draf jurnal, ringkasan, rekomendasi, sinyal dini, FAQ matcher, chatbot PPDB, prediksi, audit
 └── assets/
     ├── css/omnibrand.css      # Sistem desain "Taman Terang" v2 — palet resmi (Emerald/Gold/Sage/Ivory)
@@ -155,7 +176,9 @@ app-web/
 
 - **PHP 8.3** (kompatibel 8.1+) · **MySQL/MariaDB** via cPanel · mode **SQLite** untuk uji coba.
 - Keamanan: PDO prepared statements, `password_hash`, sesi HttpOnly+SameSite,
-  escape semua output, anti-brute-force login, validasi input ketat.
+  escape semua output, validasi input ketat — diperkuat **Fase 8**: 2FA TOTP,
+  enkripsi AES-256 at-rest, jejak audit penuh, rate limiting lintas sesi,
+  backup harian, HTTPS + header keamanan (HSTS, CSP, nosniff, frame-deny).
 - **AI Pendamping 100% lokal (Fase 7)**: heuristik NLP di server sekolah —
   tanpa API pihak ketiga, tanpa composer, tanpa data anak keluar sekolah.
 - Performa: nol dependensi front-end, animasi CSS GPU-ringan, nyaman di 3G.
@@ -168,10 +191,12 @@ app-web/
 4. Zona Keluarga (demo): pilih **Aisyah Putri** + kode `MUNA26`, atau
    **Maryam Azka** + kode `AZKA63`.
 
-> **Upgrade dari v1.2.0–v1.5.0?** Cukup timpa file — migrasi skema (tabel `pesan` +
+> **Upgrade dari v1.2.0–v1.7.0?** Cukup timpa file — migrasi skema (tabel `pesan` +
 > kolom `kode_keluarga` + tabel `ppdb` & `risiko` + 8 tabel Fase 6 + 3 tabel
-> Fase 7: `faq`, `ai_keluaran`, `audit_ai`) berjalan otomatis saat situs dibuka,
-> data lama aman.
+> Fase 7: `faq`, `ai_keluaran`, `audit_ai` + 5 tabel Fase 8: `dua_faktor`,
+> `jejak_audit`, `pembatas_rate`, `catatan_backup`, `persetujuan_privasi` +
+> enkripsi otomatis kontak PPDB lama) berjalan otomatis saat situs dibuka,
+> data lama aman. Lalu pasang 2FA + cron backup (PANDUAN bagian Keamanan Lanjutan).
 
 Panduan lengkap bahasa Indonesia: `PANDUAN-INSTALASI-CPANEL.txt`.
 

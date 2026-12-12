@@ -1,0 +1,86 @@
+================================================================
+ SOP INSIDEN KEAMANAN — RA AL-MUNAWWAROH OS
+ Runbook respons kejadian keamanan (Fase 8 — Roadmap #87)
+ Berlaku sejak: 13 Desember 2026 · Versi dokumen: 1.0
+ Pemilik: Kepala Sekolah · Pendamping teknis: PT Digital Bisnis Manajemen (digiman.id)
+================================================================
+
+A. APA YANG TERMASUK INSIDEN
+----------------------------------------------------------------
+1. Akun staf dipakai orang yang tidak berhak (sandi bocor / hilang HP).
+2. Percobaan masuk gagal berulang dari satu perangkat (lihat Jejak Audit,
+   aksi "login_staf_gagal" — dibatasi otomatis 15x/15 menit per perangkat).
+3. Kehilangan perangkat yang berisi kode 2FA authenticator.
+4. Data anak terlihat oleh pihak yang tidak berhak.
+5. Situs tiba-tiba error, defaced, atau berisi konten asing.
+6. Backup gagal dibuat beberapa hari berturut-turut.
+7. Kebocoran kode keluarga ke pihak luar.
+
+B. TINGKAT KEPARAHAN & WAKTU TANGGAP
+----------------------------------------------------------------
+LEVEL 1 (RINGAN)   : percobaan login gagal berulang, tidak ada bukti
+                     keberhasilan. -> Tanggap dalam 1 hari kerja.
+LEVEL 2 (SEDANG)   : akun staf diduga diretas ATAU kode keluarga bocor.
+                     -> Tanggap maksimal 6 jam, kerja hari itu juga.
+LEVEL 3 (BERAT)    : data anak terkonfirmasi bocor/terhapus ATAU situs
+                     dikendalikan pihak lain.
+                     -> Tanggap segera (di bawah 1 jam), libur pun dijalankan.
+
+C. LANGKAH TANGGAPAN (HAFALKAN 5 INI: AMANKAN-LAPOR-PULIHKAN-BERITAHU-PELAJARI)
+----------------------------------------------------------------
+1. AMANKAN (secepatnya, sebelum apapun dibersihkan)
+   - Ganti sandi akun terdampak: Zona Guru/Kepala > tab Akun > Perbarui Sandi.
+   - Bila akun punya 2FA dan HP-nya hilang: matikan 2FA dari perangkat aman
+     (perlu sandi + kode cadangan), lalu pasang ulang di HP baru.
+   - Bila akun sendiri tidak bisa masuk: minta bantuan kepala sekolah / PT
+     Digital Bisnis Manajemen lewat jalur WA resmi (BUKAN grup besar).
+   - JANGAN menghapus jejak audit — justru itu buktinya (tab Keamanan > Jejak Audit).
+   - Simpan tangkapan layar bukti + catat waktu kejadian.
+
+2. LAPORKAN (maksimal 1x24 jam)
+   - Laporkan ke Kepala Sekolah (kontak utama insiden).
+   - Level 2-3: laporkan juga ke yayasan dan PT Digital Bisnis Manajemen.
+   - Catat di register risiko (Zona Kepala > tab Risiko) sebagai temuan baru
+     kategori "Digital", dengan mitigasi langkah yang dijalankan.
+
+3. PULIHKAN
+   - Unduh backup terakhir yang sehat (Zona Kepala > tab Keamanan > Backup).
+   - Bila basis data rusak/dicurigai diubah: pulihkan lewat cPanel >
+     phpMyAdmin > Impor berkas .sql (setelah diekstrak dari .sql.gz).
+   - Uji situs menyeluruh: login, presensi, PPDB, portal keluarga.
+   - Jalankan ulang pemeriksaan: tab Keamanan > Jalankan Ulang Pemeriksaan;
+     skor harus kembali hijau sebelum situs dinyatakan pulih.
+
+4. BERITAHU (jujur dan tenang)
+   - Insiden yang menyentuh data anak: beri tahu keluarga terdampak
+     maksimal 3 hari kerja, jelaskan data apa yang terdampak dan langkah
+     pemulihannya. Bahasa yang menenangkan, tanpa menyalahkan pihak mana pun.
+   - Catat daftar keluarga yang telah diberi tahu (untuk audit yayasan).
+
+5. PELAJARI (dalam 7 hari setelah pulih)
+   - Tulis 1 halaman: apa yang terjadi, kapan, akar masalah, perbaikan.
+   - Perbaiki akar masalah (mis. pasang 2FA di akun yang belum aktif,
+     ganti $RA_KUNCI di config.php bila kunci dicurigai bocor).
+   - Perbarui dokumen SOP ini bila ada langkah yang kurang.
+
+D. NOMOR PENTING (ISI SEBELUM DIGUNAKAN — SIMPAN DI TEMPAT AMAN)
+----------------------------------------------------------------
+   Kepala Sekolah (penanggung jawab) : ______________________________
+   Ketua Yayasan                     : ______________________________
+   Teknis digiman.id                 : ______________________________
+   Hosting juraganwebsite.web.id     : (tiket dari cPanel akun hosting)
+
+E. TIPS PENCEGAHAN (SEBELUM INSIDEN TERJADI)
+----------------------------------------------------------------
+   - Aktifkan 2FA minimal pada akun kepala sekolah (tab Akun > Aktifkan 2FA).
+   - Hapus install.php setelah instalasi (cek Skor Keamanan harus hijau).
+   - Pastikan cron backup harian jalan (tab Keamanan > Status Layanan).
+   - Unduh satu berkas backup tiap minggu ke komputer sekolah / Google Drive
+     lewat tab Keamanan > Backup > Unduh.
+   - Jangan pernah membagikan sandi, kode 2FA, atau kode keluarga lewat grup WA.
+   - Data anak selalu lewat jalur pribadi (WA pribadi bendahara/programmer).
+
+F. KEJADIAN YANG PERNAH TERJADI & PELAJARANNYA
+----------------------------------------------------------------
+   (kosongkan baris ini; isi setiap selesai menangani insiden)
+   ____ : ____________________________________________________________

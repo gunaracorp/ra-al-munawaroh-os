@@ -279,11 +279,18 @@ function bukaFormPpdb() {
         <textarea id="ppdbCatatan" maxlength="500" style="min-height:60px" placeholder="cth: kakaknya alumni RA AL-MUNAWWAROH"></textarea>
       </div>
       <input id="ppdbSitus" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="kolom" style="background:rgba(7,89,79,.05);border:1px solid rgba(11,111,96,.25);border-radius:12px;padding:12px">
+        <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer">
+          <input id="ppdbSetuju" type="checkbox" required style="width:18px;height:18px;margin-top:2px">
+          <span style="font-size:.8rem;line-height:1.6">Saya selaku wali <b>menyetujui Kebijakan Privasi &amp; Perlindungan
+          Data Anak</b> RA AL-MUNAWWAROH — data Ananda disimpan terenkripsi, hanya untuk
+          proses PPDB dan kepentingan pendidikan, dan tidak dibagikan ke pihak luar.</span>
+        </label>
+      </div>
       <button class="tombol tombol-utama" style="width:100%" type="submit">🚀 Kirim Pendaftaran</button>
     </form>
     <p class="sub" style="margin-top:12px;margin-bottom:0;font-size:.72rem">
-      Data Ananda kami jaga sesuai kebijakan perlindungan data anak dan hanya digunakan
-      untuk proses PPDB.</p>`);
+      Baca ringkasannya di seksi <a href="#privasi" onclick="tutupModal()" style="color:var(--emerald)">Kebijakan Privasi</a> di halaman utama.</p>`);
 }
 
 async function kirimPpdb(ev) {
@@ -302,6 +309,7 @@ async function kirimPpdb(ev) {
       alamat: $("#ppdbAlamat").value.trim(),
       catatan: $("#ppdbCatatan").value.trim(),
       situs_web: $("#ppdbSitus").value,
+      setuju_privasi: $("#ppdbSetuju").checked ? 1 : 0,
     });
     bukaModal(`
       <h3>✅ Pendaftaran Tercatat</h3>
@@ -412,15 +420,54 @@ async function masukStaf(ev, peran) {
       password: $("#stafPass").value,
     });
     tutupModal();
-    if (peran === "kepala" && d.peran !== "kepala") {
-      toast("Akun ini bukan kepala sekolah — mengalihkan ke Zona Guru 👩‍🏫");
-      mulaiZona("guru");
-    } else if (peran === "guru" && d.peran === "kepala") {
-      toast("Selamat datang Kepala Sekolah — membuka Zona Kepala 👑");
-      mulaiZona("kepala");
-    } else {
-      mulaiZona(d.peran === "kepala" ? "kepala" : "guru");
+    // Fase 8 — langkah kedua bila akun memakai login berlapis (2FA)
+    if (d.butuh_kode) {
+      tampilKode2fa(d, peran);
+      return false;
     }
+    arahkanZona(d, peran);
+  } catch (e) { toast(esc(e.message), true); }
+  return false;
+}
+
+/** Fase 8 — arahkan staf ke zona yang sesuai setelah login sukses. */
+function arahkanZona(d, peran) {
+  if (peran === "kepala" && d.peran !== "kepala") {
+    toast("Akun ini bukan kepala sekolah — mengalihkan ke Zona Guru 👩‍🏫");
+    mulaiZona("guru");
+  } else if (peran === "guru" && d.peran === "kepala") {
+    toast("Selamat datang Kepala Sekolah — membuka Zona Kepala 👑");
+    mulaiZona("kepala");
+  } else {
+    mulaiZona(d.peran === "kepala" ? "kepala" : "guru");
+  }
+}
+
+/** Fase 8 — layar kode verifikasi kedua (6 digit authenticator / kode cadangan). */
+function tampilKode2fa(d, peran) {
+  bukaModal(`
+    <h3>🔐 Verifikasi Dua Langkah</h3>
+    <p class="sub">Halo ${esc(d.nama || "")} — sandi benar. Sekarang masukkan kode 6 digit
+    dari aplikasi authenticator di ponsel Anda. Kode berganti tiap 30 detik.<br>
+    <span style="font-size:.72rem">Ponsel tertinggal? Pakai salah satu <b>kode cadangan</b>
+    8 karakter (huruf besar) sebagai pengganti.</span></p>
+    <form id="frm2faKode" onsubmit="return masukStafKode(event,'${peran}')">
+      <div class="kolom">
+        <label>Kode verifikasi</label>
+        <input id="kode2fa" inputmode="numeric" maxlength="8" required autofocus
+          placeholder="000000" style="text-align:center;font-size:1.5rem;letter-spacing:.35em">
+      </div>
+      <button class="tombol tombol-utama" style="width:100%" type="submit">Masuk</button>
+    </form>
+    <button class="tombol tombol-kaca tombol-mini" style="width:100%;margin-top:12px" onclick="portalStaf('${peran}')">← Ganti akun</button>`);
+}
+
+async function masukStafKode(ev, peran) {
+  ev.preventDefault();
+  try {
+    const d = await api("login_staf_kode", { kode: $("#kode2fa").value.trim() });
+    tutupModal();
+    arahkanZona(d, peran);
   } catch (e) { toast(esc(e.message), true); }
   return false;
 }
@@ -2211,6 +2258,7 @@ function renderAkun() {
   $("#guruKonten") && ($("#guruKonten").innerHTML = htmlAkun(nama, posisi, emoji));
   const k = $("#kepalaKonten");
   if (k) k.innerHTML = htmlAkun(nama, posisi, emoji);
+  muat2fa();
 }
 
 function htmlAkun(nama, posisi, emoji) {
@@ -2251,7 +2299,115 @@ function htmlAkun(nama, posisi, emoji) {
           ✔ Data anak adalah amanah — hanya untuk kepentingan pendidikan.
         </p>
       </div>
+    </div>
+    <div class="kaca" id="kartu2fa" style="margin-top:22px">
+      <p style="color:var(--redup)">Memuat status login berlapis…</p>
     </div>`;
+}
+
+// ============================================================
+//      FASE 8 — LOGIN BERLAPIS 2FA (pengaturan akun staf)
+// ============================================================
+async function muat2fa() {
+  const el = $("#kartu2fa");
+  if (!el) return;
+  try {
+    const d = await api("2fa_status");
+    el.innerHTML = `
+      <div class="baris-atas">
+        <h3 style="font-size:.98rem">🔐 Login Berlapis (2FA) — Verifikasi Dua Langkah</h3>
+        <span class="pil ${d.aktif ? "pil-hijau" : "pil-kuning"}">${d.aktif ? "AKTIF" : "BELUM AKTIF"}</span>
+      </div>
+      <p style="font-size:.84rem;color:var(--redup);line-height:1.8;margin-bottom:14px">
+        Dengan 2FA, sandi yang benar saja tidak cukup — orang lain harus juga memegang
+        ponsel Anda untuk menghasilkan kode 6 digit yang berganti tiap 30 detik.
+        ${d.aktif ? `Aktif di akun ini · kode cadangan tersisa: <b>${d.sisa_cadangan}/10</b>.` : "Sangat disarankan untuk akun kepala sekolah dan guru."}
+      </p>
+      ${d.aktif ? `
+        <button class="tombol tombol-kaca tombol-mini" onclick="bukaMatikan2fa()">Matikan 2FA</button>` : `
+        <button class="tombol tombol-utama" onclick="mulai2fa()">🔐 Aktifkan 2FA Sekarang</button>`}`;
+  } catch (e) {
+    el.innerHTML = `<p style="color:var(--redup);font-size:.85rem">Status 2FA tidak dapat dimuat (${esc(e.message)}).</p>`;
+  }
+}
+
+async function mulai2fa() {
+  try {
+    const d = await api("2fa_mulai");
+    bukaModal(`
+      <h3>🔐 Langkah 1 dari 2 — Pasang di Ponsel</h3>
+      <p class="sub">${esc(d.langkah || "")}</p>
+      <div class="kaca" style="text-align:center;border-color:rgba(184,146,63,.5)">
+        <p style="color:var(--redup);font-size:.76rem;margin-bottom:8px">KUNCI RAHASIA (ketik manual, tanpa spasi)</p>
+        <b id="rahasia2fa" style="font-size:1.15rem;letter-spacing:.14em;color:var(--emerald);word-break:break-all">${esc(d.rahasia)}</b>
+        <br><button class="tombol tombol-kaca tombol-mini" style="margin-top:12px" onclick="salinTeks('rahasia2fa')">📋 Salin Kunci</button>
+      </div>
+      <form onsubmit="return konfirmasi2fa(event)">
+        <div class="kolom">
+          <label>Masukkan kode 6 digit yang tampil di aplikasi *</label>
+          <input id="kodeKonfirm2fa" inputmode="numeric" maxlength="6" required autofocus
+            style="text-align:center;font-size:1.4rem;letter-spacing:.35em" placeholder="000000">
+        </div>
+        <button class="tombol tombol-utama" style="width:100%" type="submit">Verifikasi &amp; Aktifkan</button>
+      </form>
+      <p class="sub" style="font-size:.72rem;margin-top:10px">Waktu ponsel harus akurat (otomatis dari jaringan).
+      Setelah aktif, Anda menerima 10 kode cadangan sekali pakai.</p>`);
+  } catch (e) { toast(esc(e.message), true); }
+  return false;
+}
+
+async function konfirmasi2fa(ev) {
+  ev.preventDefault();
+  try {
+    const d = await api("2fa_konfirmasi", { kode: $("#kodeKonfirm2fa").value.trim() });
+    bukaModal(`
+      <h3>🎉 2FA Aktif — Simpan Kode Cadangan</h3>
+      <p class="sub">Sepuluh kode di bawah masing-masing <b>sekali pakai</b> untuk masuk bila
+      ponsel tertinggal. Salin/tulis dan simpan di tempat aman.</p>
+      <div class="kaca" style="text-align:center;border-color:rgba(11,111,96,.5)">
+        <div id="daftarCadangan" style="font-family:monospace;font-size:1rem;line-height:2;color:var(--emerald)">
+          ${d.cadangan.map((k) => esc(k)).join(" · ")}
+        </div>
+        <button class="tombol tombol-kaca tombol-mini" style="margin-top:12px" onclick="salinTeks('daftarCadangan')">📋 Salin Semua</button>
+      </div>
+      <button class="tombol tombol-utama" style="width:100%" onclick="tutupModal();renderAkun()">Sudah Kusimpan — Selesai</button>`);
+  } catch (e) { toast(esc(e.message), true); }
+  return false;
+}
+
+function bukaMatikan2fa() {
+  bukaModal(`
+    <h3>⚠ Matikan 2FA?</h3>
+    <p class="sub">Masuk memerlukan konfirmasi ganda: sandi akun + kode authenticator yang berlaku.</p>
+    <form onsubmit="return matikan2fa(event)">
+      <div class="kolom"><label>Sandi akun</label><input id="m2faSandi" type="password" required></div>
+      <div class="kolom"><label>Kode authenticator sekarang</label><input id="m2faKode" inputmode="numeric" maxlength="6" required></div>
+      <button class="tombol tombol-status alpha" style="width:100%" type="submit">Matikan 2FA</button>
+    </form>
+    <button class="tombol tombol-kaca tombol-mini" style="width:100%;margin-top:12px" onclick="tutupModal()">Batal</button>`);
+}
+
+async function matikan2fa(ev) {
+  ev.preventDefault();
+  try {
+    await api("2fa_matikan", { sandi: $("#m2faSandi").value, kode: $("#m2faKode").value.trim() });
+    tutupModal();
+    toast("2FA dimatikan — pertimbangkan mengaktifkan kembali 🔓");
+    renderAkun();
+  } catch (e) { toast(esc(e.message), true); }
+  return false;
+}
+
+/** Salin teks elemen ke papan klip (fallback manual bila API tak tersedia). */
+function salinTeks(idElemen) {
+  const el = document.getElementById(idElemen);
+  if (!el) return;
+  const t = el.textContent.trim();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(() => toast("Disalin ke papan klip 📋"), () => toast("Teks: " + t));
+  } else {
+    toast("Salin manual: " + t);
+  }
 }
 
 async function ubahSandi(ev) {
@@ -3334,6 +3490,7 @@ function renderKepala() {
           <button data-t="guru" onclick="kepalaPindah('guru')">👩‍🏫 Guru</button>
           <button data-t="ai" onclick="kepalaPindah('ai')">🤖 AI Pendamping</button>
           <button data-t="audit" onclick="kepalaPindah('audit')">🛡 Audit</button>
+          <button data-t="keamanan" onclick="kepalaPindah('keamanan')">🔐 Keamanan</button>
           <button data-t="akun" onclick="kepalaPindah('akun')">⚙ Akun</button>
         </div>
         <button class="tombol tombol-kaca tombol-mini" onclick="keluar()">Keluar</button>
@@ -3447,6 +3604,8 @@ function renderKepalaTab() {
     renderRisikoKepala();
   } else if (kepalaTab === "bulanan") {
     renderBulananKepala();
+  } else if (kepalaTab === "keamanan") {
+    renderKeamanan();
   } else if (kepalaTab === "roadmap") {
     renderRoadmapKepala();
   } else if (kepalaTab === "pengumuman") {
@@ -4951,4 +5110,285 @@ pasangPendengarPublik();
 pasangChatbotFab(); // Fase 7 — Roadmap #72: tombol apung Chatbot PPDB
 
 // matikan cache lama
-window.RA_APP = { versi: "1.7.0" };
+// ============================================================
+//      FASE 8 — KEAMANAN & SKALA (Zona Kepala Sekolah)
+//      Skor uji keamanan · status layanan · backup harian ·
+//      jejak audit · persetujuan privasi · SOP insiden
+// ============================================================
+let keamananData = null;
+let auditHal = 1;
+let auditCari = "";
+
+async function renderKeamanan() {
+  const w = $("#kepalaKonten");
+  if (!w) return;
+  w.innerHTML = `<div class="kop-judul"><span class="senar">Fase 8</span>
+    <h2>🔐 Pusat Keamanan &amp; Skala</h2></div>
+    <div class="kaca"><p style="color:var(--redup)">Memeriksa seluruh lapisan keamanan…</p></div>`;
+  try {
+    const [d, aud, bk, prv] = await Promise.all([
+      api("skor_keamanan"),
+      api("audit_daftar", { halaman: auditHal, cari: auditCari }),
+      api("backup_daftar"),
+      api("privasi_status"),
+    ]);
+    keamananData = { d, aud, bk, prv };
+    const skor = d.skor.skor;
+    const warnaSkor = skor >= 80 ? "var(--emerald)" : (skor >= 50 ? "#a67c24" : "#b85446");
+    const ikonStatus = { ok: ["✔", "pil-hijau"], perhatian: ["!", "pil-kuning"], buruk: ["✕", "pil-merah"] };
+    const fmtUkuran = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+
+    w.innerHTML = `
+      <div class="kop-judul">
+        <span class="senar">Fase 8 — Roadmap #78–#88</span>
+        <h2>🔐 Pusat Keamanan &amp; Skala</h2>
+        <p>${tanggal(d.waktu.slice(0, 10))} · 11 langkah keamanan aktif melindungi data anak.</p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:22px">
+        <div class="kaca spektrum" style="text-align:center">
+          <h3 style="margin-bottom:14px">🧪 Skor Uji Keamanan Otomatis</h3>
+          <div style="display:inline-block;padding:22px 30px;border-radius:50%;border:6px solid ${warnaSkor};margin-bottom:12px">
+            <b style="font-size:2.6rem;color:${warnaSkor}">${skor}</b><span style="color:var(--redup);font-size:.85rem">/100</span>
+          </div>
+          <p style="font-size:.8rem;color:var(--redup)">${skor >= 80 ? "Tangguh — pertahankan." : skor >= 50 ? "Cukup — tuntaskan butir kuning di bawah." : "Perlu perhatian segera!"}</p>
+          <p style="font-size:.72rem;color:var(--redup);margin-top:8px">PHP ${esc(d.skor.versi_php || "?")} · OpenSSL ${d.skor.openssl ? "aktif" : "tidak ada"}</p>
+        </div>
+        <div class="kaca">
+          <h3 style="margin-bottom:12px">📡 Status Layanan</h3>
+          <div class="doa-baris"><span style="font-size:1.3rem">🗄</span><div class="info">
+            <b>Basis data</b><span>${d.kesehatan ? (d.kesehatan.db ? "Terhubung" : "GANGGUAN") : "Belum ada potret cron — jalankan tugas otomatis"}</span></div>
+            <span class="pil ${d.kesehatan && d.kesehatan.db ? "pil-hijau" : "pil-kuning"}">${d.kesehatan && d.kesehatan.db ? "OK" : "?"}</span></div>
+          <div class="doa-baris"><span style="font-size:1.3rem">⏱</span><div class="info">
+            <b>Kesehatan rutin (uptime)</b><span>${d.uptime !== null && d.uptime !== undefined ? d.uptime + "% dari 30 pemeriksaan terakhir" : "Belum ada riwayat — pasang cron harian"}</span></div>
+            <span class="pil ${d.uptime >= 90 ? "pil-hijau" : "pil-kuning"}">${d.uptime !== null && d.uptime !== undefined ? d.uptime + "%" : "—"}</span></div>
+          <div class="doa-baris"><span style="font-size:1.3rem">💾</span><div class="info">
+            <b>Backup terakhir</b><span>${d.backup ? esc(String(d.backup.dibuat_pada || "")) + " · " + fmtUkuran(d.backup.ukuran || 0) : "Belum pernah"}</span></div>
+            <span class="pil ${d.backup ? "pil-hijau" : "pil-merah"}">${d.backup ? "ADA" : "TIDAK ADA"}</span></div>
+          <div class="doa-baris"><span style="font-size:1.3rem">🩺</span><div class="info">
+            <b>Ruang disk server</b><span>${d.kesehatan && d.kesehatan.persediaan !== null ? d.kesehatan.persediaan + "% tersedia" : "—"}</span></div>
+            <span class="pil ${!d.kesehatan || d.kesehatan.persediaan === null || d.kesehatan.persediaan > 15 ? "pil-hijau" : "pil-merah"}">DISK</span></div>
+          <p style="font-size:.72rem;color:var(--redup);margin-top:10px;line-height:1.7">
+            Titik pemantauan publik untuk layanan eksternal (UptimeRobot dsb.):
+            <code style="font-size:.68rem">status.php</code> — mengembalikan status tanpa data.</p>
+        </div>
+      </div>
+
+      <div class="kaca" style="margin-bottom:22px">
+        <h3 style="margin-bottom:14px">📋 Hasil Pemeriksaan &amp; Perbaikan</h3>
+        ${d.skor.butir.map((b) => `
+          <div class="doa-baris">
+            <span class="pil ${ikonStatus[b.status][1]}">${ikonStatus[b.status][0]}</span>
+            <div class="info"><b>${esc(b.judul)}</b><span>${esc(b.catatan)}</span></div>
+            <span style="font-size:.7rem;color:var(--redup)">bobot ${b.bobot}</span>
+          </div>`).join("")}
+        <button class="tombol tombol-kaca tombol-mini" style="margin-top:14px" onclick="jalankanEnkripsi()">🔄 Jalankan Ulang Pemeriksaan + Enkripsi Kontak PPDB Tertinggal</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:22px">
+        <div class="kaca">
+          <div class="baris-atas" style="margin-bottom:12px">
+            <h3 style="font-size:.98rem">💾 Backup Harian</h3>
+            <button class="tombol tombol-status hadir" onclick="buatBackup()">＋ Buat Sekarang</button>
+          </div>
+          ${(bk.daftar || []).length ? bk.daftar.map((b) => `
+            <div class="doa-baris">
+              <span style="font-size:1.2rem">🗜</span>
+              <div class="info"><b>${esc(b.nama)}</b>
+                <span>${esc(String(b.dibuat_pada || ""))} · ${b.tabel} tabel · ${b.baris} baris · ${fmtUkuran(b.ukuran)}</span></div>
+              <div class="aksi" style="display:flex;gap:6px">
+                <button class="tombol-status izin" onclick="unduhBackup('${esc(b.id)}','${esc(b.nama)}')">Unduh</button>
+                <button class="tombol-status alpha" onclick="hapusBackup('${esc(b.id)}')">✕</button>
+              </div>
+            </div>`).join("") : `<p style="color:var(--redup);font-size:.85rem">Belum ada backup. Buat manual + pasang cron harian (PANDUAN bagian Backup Harian):<br>
+            <code style="font-size:.68rem">curl -s "https://almunawwaroh.web.id/cron.php?token=$CRON_TOKEN"</code></p>`}
+          <p style="font-size:.72rem;color:var(--redup);margin-top:10px">Otomatis: 14 berkas terakhir dipertahankan, sisanya terhapus sendiri.</p>
+        </div>
+        <div class="kaca">
+          <h3 style="margin-bottom:12px">🚨 SOP Insiden Keamanan (Ringkas)</h3>
+          <p style="font-size:.82rem;color:var(--redup);line-height:1.9">
+            <b style="color:var(--teks)">1. Amankan.</b> Ganti sandi akun terdampak, nonaktifkan akses sementara, sisihkan bukti (jejak audit).<br>
+            <b style="color:var(--teks)">2. Laporkan.</b> Kabari kepala sekolah maksimal 1×24 jam; insiden data anak dilaporkan ke yayasan.<br>
+            <b style="color:var(--teks)">3. Pulihkan.</b> Pulihkan dari backup terakhir yang bersih, uji ulang, catat di register risiko.<br>
+            <b style="color:var(--teks)">4. Beritahu.</b> Keluarga terdampak diberi tahu jujur maksimal 3 hari kerja.<br>
+            <b style="color:var(--teks)">5. Pelajari.</b> Perbaiki akar masalah, perbarui SOP-INSIDEN-KEAMANAN.txt.</p>
+          <p style="font-size:.72rem;color:var(--redup)">Runbook lengkap: berkas SOP-INSIDEN-KEAMANAN.txt di paket deploy.</p>
+        </div>
+      </div>
+
+      <div class="kaca" style="margin-bottom:22px">
+        <div class="baris-atas" style="margin-bottom:12px">
+          <h3 style="font-size:.98rem">🧾 Jejak Audit — siapa · kapan · apa</h3>
+          <span class="pil pil-biru">${aud.total} catatan</span>
+        </div>
+        <form onsubmit="return muatAuditBaru(event)" style="display:flex;gap:8px;margin-bottom:12px">
+          <input id="auditCariKotak" placeholder="Cari aksi / pengguna / objek…" value="${esc(auditCari)}" style="flex:1">
+          <button class="tombol tombol-kaca tombol-mini" type="submit">🔎 Cari</button>
+        </form>
+        ${(aud.rekap || []).length ? `<p style="font-size:.7rem;color:var(--redup);margin-bottom:10px">
+          ${(aud.rekap || []).map((r) => `<button class="tombol tombol-kaca tombol-mini" style="margin:2px" onclick="auditPil('${esc(r.aksi)}')">${esc(r.aksi)} (${r.n})</button>`).join("")}</p>` : ""}
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:.78rem">
+            <thead><tr style="color:var(--redup);text-align:left">
+              <th style="padding:8px 6px;border-bottom:1px solid var(--garis)">Waktu</th>
+              <th style="padding:8px 6px;border-bottom:1px solid var(--garis)">Pengguna</th>
+              <th style="padding:8px 6px;border-bottom:1px solid var(--garis)">Aksi</th>
+              <th style="padding:8px 6px;border-bottom:1px solid var(--garis)">Objek</th>
+              <th style="padding:8px 6px;border-bottom:1px solid var(--garis)">IP</th>
+            </tr></thead>
+            <tbody>
+              ${(aud.baris || []).map((r) => `<tr>
+                <td style="padding:7px 6px;border-bottom:1px solid var(--garis);white-space:nowrap">${esc(r.waktu)}</td>
+                <td style="padding:7px 6px;border-bottom:1px solid var(--garis)"><b>${esc(r.pengguna || "—")}</b><br><span style="font-size:.66rem;color:var(--redup)">${esc(r.peran || "")}</span></td>
+                <td style="padding:7px 6px;border-bottom:1px solid var(--garis)"><span class="pil pil-biru" style="font-size:.66rem">${esc(r.aksi)}</span></td>
+                <td style="padding:7px 6px;border-bottom:1px solid var(--garis);color:var(--redup)">${esc(r.entitas || "—")}</td>
+                <td style="padding:7px 6px;border-bottom:1px solid var(--garis);color:var(--redup)">${esc(r.ip || "—")}</td>
+              </tr>`).join("") || `<tr><td colspan="5" style="padding:14px;color:var(--redup);text-align:center">Tidak ada catatan${auditCari ? " untuk pencarian ini" : ""}.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:14px">
+          <button class="tombol tombol-kaca tombol-mini" ${auditHal <= 1 ? "disabled" : ""} onclick="auditPindah(${auditHal - 1})">← Sebelumnya</button>
+          <span style="align-self:center;font-size:.78rem;color:var(--redup)">Hal. ${aud.halaman} / ${Math.max(1, Math.ceil(aud.total / aud.per_halaman))}</span>
+          <button class="tombol tombol-kaca tombol-mini" ${auditHal >= Math.ceil(aud.total / aud.per_halaman) ? "disabled" : ""} onclick="auditPindah(${auditHal + 1})">Berikutnya →</button>
+        </div>
+      </div>
+
+      <div class="kaca">
+        <div class="baris-atas" style="margin-bottom:12px">
+          <h3 style="font-size:.98rem">🤝 Persetujuan Privasi Anak</h3>
+          <span class="pil pil-kuning">amanah keluarga</span>
+        </div>
+        <p style="font-size:.78rem;color:var(--redup);margin-bottom:14px">
+          Dua izin per anak — <b>FOTO</b>: tampil di situs publik; <b>DATA</b>: dokumentasi perkembangan via Portal Keluarga.
+          Tanpa izin, karya/foto anak tidak pernah tayang publik.</p>
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:.8rem">
+            <thead><tr style="color:var(--redup);text-align:left">
+              <th style="padding:8px 6px;border-bottom:1px solid var(--garis)">Ananda</th>
+              <th style="padding:8px 6px;border-bottom:1px solid var(--garis)">Izin Foto Publik</th>
+              <th style="padding:8px 6px;border-bottom:1px solid var(--garis)">Izin Portal Data</th>
+              <th style="padding:8px 6px;border-bottom:1px solid var(--garis)">Aksi</th>
+            </tr></thead>
+            <tbody>
+              ${(prv.siswa || []).map((s) => `<tr>
+                <td style="padding:7px 6px;border-bottom:1px solid var(--garis)"><b>${esc(s.nama)}</b><br><span style="font-size:.66rem;color:var(--redup)">Kelas ${esc(s.kelas)}</span></td>
+                <td style="padding:7px 6px;border-bottom:1px solid var(--garis)"><span class="pil ${s.foto === "SETUJU" ? "pil-hijau" : (s.foto === "TOLAK" ? "pil-merah" : "pil-kuning")}">${s.foto === "SETUJU" ? "SETUJU" : (s.foto === "TOLAK" ? "TOLAK" : "menunggu")}</span></td>
+                <td style="padding:7px 6px;border-bottom:1px solid var(--garis)"><span class="pil ${s.data === "SETUJU" ? "pil-hijau" : (s.data === "TOLAK" ? "pil-merah" : "pil-kuning")}">${s.data === "SETUJU" ? "SETUJU" : (s.data === "TOLAK" ? "TOLAK" : "menunggu")}</span></td>
+                <td style="padding:7px 6px;border-bottom:1px solid var(--garis)">
+                  <button class="tombol-status hadir" onclick="privasiUbah('${esc(s.id)}','FOTO','${s.foto === "SETUJU" ? "TOLAK" : "SETUJU"}')">${s.foto === "SETUJU" ? "Tarik Foto" : "Setujui Foto"}</button>
+                  <button class="tombol-status izin" style="margin-top:4px" onclick="privasiUbah('${esc(s.id)}','DATA','${s.data === "SETUJU" ? "TOLAK" : "SETUJU"}')">${s.data === "SETUJU" ? "Tarik Data" : "Setujui Data"}</button>
+                </td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:.72rem;color:var(--redup);margin-top:12px">
+          Hak penghapusan (anonimisasi permanen atas permintaan keluarga): pilih Ananda di tab Guru › portofolio,
+          atau langsung melalui form di bawah ini.</p>
+        <form onsubmit="return anonimSiswa(event)" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <select id="anonimPilih" style="flex:1;min-width:160px" required>
+            <option value="">— pilih Ananda… —</option>
+            ${(prv.siswa || []).map((s) => `<option value="${esc(s.id)}|${esc(s.nama)}">${esc(s.nama)} (${esc(s.kelas)})</option>`).join("")}
+          </select>
+          <input id="anonimKonfirmasi" placeholder="ketik ulang nama lengkap" style="flex:1;min-width:160px" required>
+          <button class="tombol tombol-status alpha" type="submit">Anonimkan</button>
+        </form>
+      </div>`;
+  } catch (e) {
+    w.innerHTML = `<div class="kaca"><p style="color:var(--redup)">Gagal memuat pusat keamanan: ${esc(e.message)}</p></div>`;
+  }
+}
+
+async function muatAuditBaru(ev) {
+  ev.preventDefault();
+  auditCari = $("#auditCariKotak").value.trim();
+  auditHal = 1;
+  renderKeamanan();
+  return false;
+}
+
+function auditPil(aksi) {
+  auditCari = aksi;
+  auditHal = 1;
+  renderKeamanan();
+}
+
+async function auditPindah(hal) {
+  auditHal = Math.max(1, hal);
+  renderKeamanan();
+}
+
+async function jalankanEnkripsi() {
+  try {
+    const d = await api("skor_keamanan", { enkripsi_jalan: 1 });
+    toast(d.skor.dienkripsi !== undefined ? `Enkripsi kontak selesai — ${d.skor.dienkripsi} baris diproses 🔒` : "Pemeriksaan dijalankan ulang 🔒");
+    renderKeamanan();
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function buatBackup() {
+  toast("Membuat backup… ini bisa memakan beberapa detik ⏳");
+  try {
+    const d = await api("backup_buat");
+    toast(`Backup siap: ${d.tabel} tabel · ${d.baris} baris 💾`);
+    renderKeamanan();
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function unduhBackup(id, nama) {
+  try {
+    const res = await fetch("api.php?aksi=backup_unduh", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    if (!res.ok) {
+      const j = await res.json().catch(() => null);
+      throw new Error(j && j.pesan ? j.pesan : "Unduhan gagal.");
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nama;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast("Backup diunduh 💾");
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function hapusBackup(id) {
+  if (!confirm("Hapus berkas backup ini dari server?")) return;
+  try {
+    await api("backup_hapus", { id });
+    toast("Backup dihapus 🗑");
+    renderKeamanan();
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function privasiUbah(siswaId, jenis, status) {
+  try {
+    await api("privasi_set", { siswa_id: siswaId, jenis, status });
+    toast(status === "SETUJU" ? "Persetujuan dicatat — tercatat di jejak audit 🤝" : "Persetujuan ditarik — tercatat di jejak audit");
+    renderKeamanan();
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+async function anonimSiswa(ev) {
+  ev.preventDefault();
+  const pilihan = ($("#anonimPilih") && $("#anonimPilih").value) || "";
+  if (!pilihan) return false;
+  const [siswaId] = pilihan.split("|");
+  try {
+    const d = await api("privasi_anonim", { siswa_id: siswaId, konfirmasi: $("#anonimKonfirmasi").value.trim() });
+    toast(esc(d.pesan || "Data dianonimkan."));
+    kepalaData = await api("data_kepala");
+    renderKeamanan();
+  } catch (e) { toast(esc(e.message), true); }
+  return false;
+}
+
+window.RA_APP = { versi: "1.8.0" };
