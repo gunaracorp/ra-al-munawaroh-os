@@ -123,7 +123,7 @@ function tutupModal() {
 
 function gerbangPortal() {
   bukaModal(`
-    <img class="logo-gerbang" src="assets/img/logo-mark.png" alt="Logo resmi RA Al-Munawwaroh">
+    <img class="logo-gerbang" src="assets/img/logo-mark-transparan.png" alt="Logo resmi RA Al-Munawwaroh">
     <h3>✦ Masuk Portal Cerdas</h3>
     <p class="sub">Pilih peran Ananda — setiap zona dirancang khusus untuk kenyamanan pemakainya.</p>
     <div class="pilih-anak">
@@ -306,7 +306,7 @@ async function kirimPpdb(ev) {
     bukaModal(`
       <h3>✅ Pendaftaran Tercatat</h3>
       <p class="sub">Simpan nomor ini — satu-satunya kunci melacak status pendaftaran Ananda.</p>
-      <div class="kaca" style="text-align:center;border-color:rgba(16,217,160,.45)">
+      <div class="kaca" style="text-align:center;border-color:rgba(11,111,96,.5)">
         <p style="color:var(--redup);font-size:.78rem;margin-bottom:6px">NOMOR PENDAFTARAN</p>
         <b style="font-size:1.6rem;letter-spacing:.12em;color:var(--emerald)">${esc(d.no_daftar)}</b>
         <p style="color:var(--redup);font-size:.8rem;margin-top:10px">${esc(d.nama_anak)} · Kelompok ${esc(d.kelompok)}</p>
@@ -367,7 +367,7 @@ async function lacakPpdb(ev) {
           ${langkah.map((l, i) => {
             const selesai = posisi >= i && d.status !== "DITOLAK";
             return `<span style="flex:1;text-align:center;font-size:.68rem;padding:7px 2px;border-radius:9px;
-              ${selesai ? "background:rgba(16,217,160,.14);color:var(--emerald);border:1px solid rgba(16,217,160,.4)" : "color:var(--redup);border:1px dashed var(--garis)"}">${selesai ? "✔ " : ""}${["Tercatat", "Diproses", "Hasil"][i]}</span>`;
+              ${selesai ? "background:rgba(11,111,96,.1);color:var(--emerald);border:1px solid rgba(11,111,96,.45)" : "color:var(--redup);border:1px dashed var(--garis)"}">${selesai ? "✔ " : ""}${["Tercatat", "Diproses", "Hasil"][i]}</span>`;
           }).join("")}
         </div>`}
         ${d.catatan ? `<p style="font-size:.82rem;color:var(--teks);margin-top:12px"><b>Catatan sekolah:</b><br>${esc(d.catatan)}</p>` : ""}
@@ -493,7 +493,7 @@ function renderAnak() {
     <div class="zona-top">
       <div class="konten zona-dalam">
         <a class="merek" onclick="keluar()" style="cursor:pointer">
-          <img class="logo" src="assets/img/logo-mark.png" alt="Logo resmi RA Al-Munawwaroh">
+          <img class="logo" src="assets/img/logo-mark-transparan.png" alt="Logo resmi RA Al-Munawwaroh">
           <span><b>RA AL-MUNAWWAROH</b><small>Zona Anak</small></span>
         </a>
         <div class="zona-tab">
@@ -960,7 +960,7 @@ function renderKebunAnak() {
         <h3 style="margin-bottom:10px">🌳 Tahapan Tumbuh</h3>
         ${[0, 1, 2, 3, 4].map((n) => {
           const t = tahapInfo[n] || {};
-          return `<div class="doa-baris" style="${n === tahap ? "background:rgba(52,211,153,.1);border-radius:10px" : ""}">
+          return `<div class="doa-baris" style="${n === tahap ? "background:rgba(11,111,96,.08);border-radius:10px" : ""}">
             <span style="font-size:1.5rem">${esc(t.emoji || "🌱")}</span>
             <div class="info"><b>${esc(t.label || "")}</b><span>${esc(t.pesan || "")}</span></div>
             ${n <= tahap ? '<span class="pil pil-hijau">✓</span>' : ""}
@@ -1092,7 +1092,7 @@ function bukaSertifikat(s, naikLevel = false) {
   bukaModal(`
     <div class="sertifikat" id="sertifikatCetak">
       <div class="sert-hias"></div>
-      <img class="sert-logo" src="assets/img/logo-mark.png" alt="Logo resmi RA AL-MUNAWWAROH">
+      <img class="sert-logo" src="assets/img/logo-mark-transparan.png" alt="Logo resmi RA AL-MUNAWWAROH">
       <p class="sert-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
       <p class="sert-kop">RAUDHATUL ATHFAL AL-MUNAWWAROH</p>
       <p class="sert-alamat">Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya · almunawwaroh.web.id</p>
@@ -1108,7 +1108,7 @@ function bukaSertifikat(s, naikLevel = false) {
           <p class="sert-nama-ttd">Hj. Euis Komariah, S.Pd.AUD</p>
           <p class="sert-jabatan">Kepala RA AL-MUNAWWAROH</p>
         </div>
-        <div class="sert-cap"><img src="assets/img/logo-mark.png" alt=""><span>RA AL-MUNAWWAROH</span></div>
+        <div class="sert-cap"><img src="assets/img/logo-mark-transparan.png" alt=""><span>RA AL-MUNAWWAROH</span></div>
       </div>
     </div>
     <div style="display:flex;gap:10px;margin-top:16px">
@@ -1417,7 +1417,7 @@ function renderKeluarga() {
     <div class="zona-top">
       <div class="konten zona-dalam">
         <a class="merek" onclick="keluar()" style="cursor:pointer">
-          <img class="logo" src="assets/img/logo-mark.png" alt="Logo resmi RA Al-Munawwaroh">
+          <img class="logo" src="assets/img/logo-mark-transparan.png" alt="Logo resmi RA Al-Munawwaroh">
           <span><b>RA AL-MUNAWWAROH</b><small>Zona Keluarga</small></span>
         </a>
         <div class="zona-tab">
@@ -1798,7 +1798,7 @@ function renderGuru() {
     <div class="zona-top">
       <div class="konten zona-dalam">
         <a class="merek" onclick="keluar()" style="cursor:pointer">
-          <img class="logo" src="assets/img/logo-mark.png" alt="Logo resmi RA Al-Munawwaroh">
+          <img class="logo" src="assets/img/logo-mark-transparan.png" alt="Logo resmi RA Al-Munawwaroh">
           <span><b>RA AL-MUNAWWAROH</b><small>Zona Guru</small></span>
         </a>
         <div class="zona-tab">
@@ -1877,7 +1877,7 @@ function renderGuruTab() {
             ${(d.pesan_belum || 0) ? `<button class="tombol tombol-kaca tombol-mini" onclick="guruPindah('pesan')">💬 Balas ${d.pesan_belum} Pesan Keluarga</button>` : ""}
             <button class="tombol tombol-kaca tombol-mini" onclick="guruPindah('pengumuman')">📢 Buat Pengumuman</button>
           </div>
-          <div class="kaca" style="margin-top:16px;background:rgba(16,217,160,.06)">
+          <div class="kaca" style="margin-top:16px;background:rgba(7,89,79,.05)">
             <p style="font-size:.82rem;color:var(--redup)">
               💡 Tip: observasi singkat namun spesifik lebih berharga daripada panjang namun umum.
               Tulis apa yang anak <b style="color:var(--emerald)">lakukan</b>, bukan label.
@@ -2385,7 +2385,7 @@ function renderRpphDaftar() {
         </div>
         <button class="tombol tombol-utama tombol-mini" onclick="bukaEditorBaru()">➕ Susun Minggu Baru</button>
       </div>
-      <div class="kaca" style="background:rgba(34,211,238,.05)">
+      <div class="kaca" style="background:rgba(36,120,138,.06)">
         <p style="font-size:.82rem;color:var(--redup);line-height:1.8">
           💡 <b style="color:var(--teks)">Irama harian RA:</b> pembuka ±10′ · kegiatan inti ±60′ (bermain terpusat)
           · istirahat ±30′ · penutup ±15′. Kaitkan tiap kegiatan dengan dimensi STPPA agar
@@ -2896,7 +2896,7 @@ function renderRaporTab() {
           ${["semua", "Anggur", "Melon"].map((k) => `<button class="${raporKelas === k ? "aktif" : ""}" onclick="setRaporKelas('${k}')">${k === "semua" ? "Semua" : k}</button>`).join("")}
         </div>
         <input class="kolom-input" value="${esc(raporTahun)}" placeholder="2026/2027" onchange="setRaporTahun(this.value)"
-          style="padding:9px 14px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--garis);color:var(--teks);outline:none;width:130px">
+          style="padding:9px 14px;border-radius:10px;background:#ffffff;border:1px solid var(--garis);color:var(--teks);outline:none;width:130px">
       </div>
       <p style="font-size:.84rem;color:var(--redup)">
         Semester ${esc(raporSemester)} · ${esc(raporTahun)} — <b style="color:var(--emerald)">${tersusun}/${d.siswa.length}</b> rapor tersusun ·
@@ -3228,7 +3228,7 @@ function bukaPetaSetahun() {
         <thead><tr><th>Mgg</th><th>Tema</th><th>Sub-tema</th><th>Fokus</th></tr></thead>
         <tbody>
           ${(k.peta || []).filter((p) => Number(p.semester) === semester).map((p) => `
-            <tr ${Number(p.minggu) === aktif ? 'style="background:rgba(52,211,153,.12)"' : ""}>
+            <tr ${Number(p.minggu) === aktif ? 'style="background:rgba(11,111,96,.1)"' : ""}>
               <td><b>M${p.minggu}</b>${Number(p.minggu) === aktif ? " ⬅" : ""}</td>
               <td>${esc(p.emoji)} ${esc(p.tema)}</td>
               <td style="font-size:.82rem">${esc(p.sub_tema)}</td>
@@ -3320,7 +3320,7 @@ function renderKepala() {
     <div class="zona-top">
       <div class="konten zona-dalam">
         <a class="merek" onclick="keluar()" style="cursor:pointer">
-          <img class="logo" src="assets/img/logo-mark.png" alt="Logo resmi RA Al-Munawwaroh">
+          <img class="logo" src="assets/img/logo-mark-transparan.png" alt="Logo resmi RA Al-Munawwaroh">
           <span><b>RA AL-MUNAWWAROH</b><small>Zona Kepala Sekolah</small></span>
         </a>
         <div class="zona-tab">
@@ -3373,7 +3373,7 @@ function renderKepalaTab() {
         <div class="kaca kpi spektrum"><span class="ikon">🧩</span><b>${d.kpi.aktivitas_kurasi ?? 0}</b><span>Aktivitas Terkurasi</span></div>
       </div>
       ${(d.karya_menunggu_daftar || []).length ? `
-      <div class="kaca" style="margin-bottom:22px;border-color:rgba(251,191,36,.4)">
+      <div class="kaca" style="margin-bottom:22px;border-color:rgba(184,146,63,.55)">
         <div class="baris-atas" style="margin-bottom:12px">
           <h3 style="font-size:.98rem">🎨 ${d.kpi.karya_menunggu} Karya Menunggu Persetujuan</h3>
           <span class="pil pil-kuning">gerbang mutu RAM-014</span>
@@ -3392,7 +3392,7 @@ function renderKepalaTab() {
           </div>`).join("")}
       </div>` : ""}
       ${(d.kpi.ppdb_menunggu ?? 0) > 0 ? `
-      <div class="kaca" style="margin-bottom:22px;border-color:rgba(34,211,238,.4)">
+      <div class="kaca" style="margin-bottom:22px;border-color:rgba(36,120,138,.45)">
         <div class="baris-atas" style="margin-bottom:8px">
           <h3 style="font-size:.98rem">📝 ${d.kpi.ppdb_menunggu} Pendaftar PPDB Menunggu Tindakan</h3>
           <button class="tombol-status izin" onclick="kepalaPindah('ppdb')">Buka Tab PPDB →</button>
@@ -3400,7 +3400,7 @@ function renderKepalaTab() {
         <p style="font-size:.8rem;color:var(--redup)">Verifikasi berkas dan terima calon murid baru — pendaftar diterima otomatis menjadi murid dengan kode keluarga.</p>
       </div>` : ""}
       ${(d.kpi.kurasi_menunggu ?? 0) > 0 ? `
-      <div class="kaca" style="margin-bottom:22px;border-color:rgba(167,139,250,.4)">
+      <div class="kaca" style="margin-bottom:22px;border-color:rgba(110,84,144,.45)">
         <div class="baris-atas" style="margin-bottom:8px">
           <h3 style="font-size:.98rem">🧬 ${d.kpi.kurasi_menunggu} Konten Menunggu Kurasi Pakar PAUD</h3>
           <button class="tombol-status izin" onclick="kepalaPindah('kurasi')">Buka Tab Kurasi →</button>
@@ -3408,7 +3408,7 @@ function renderKepalaTab() {
         <p style="font-size:.8rem;color:var(--redup)">Alur persetujuan dua mata RAM-014: konten baru dari guru terbit untuk anak hanya setelah kurasi kepala sekolah.</p>
       </div>` : ""}
       ${(d.kpi.risiko_kritis ?? 0) > 0 || (d.kpi.risiko_lewat ?? 0) > 0 ? `
-      <div class="kaca" style="margin-bottom:22px;border-color:rgba(251,113,133,.4)">
+      <div class="kaca" style="margin-bottom:22px;border-color:rgba(184,84,70,.45)">
         <div class="baris-atas" style="margin-bottom:8px">
           <h3 style="font-size:.98rem">⚠ ${(d.kpi.risiko_kritis ?? 0)} Risiko Kritis${(d.kpi.risiko_lewat ?? 0) > 0 ? ` · ${(d.kpi.risiko_lewat ?? 0)} Lewat Tenggat` : ""}</h3>
           <button class="tombol-status alpha" onclick="kepalaPindah('risiko')">Buka Papan Risiko →</button>
@@ -3565,7 +3565,7 @@ async function renderRoadmapKepala() {
     </div>
     <div class="baris-atas">
       <input class="kolom-input" id="cariRoadmap" placeholder="🔍 Cari langkah…" value="${esc(roadmapCari)}"
-        oninput="roadmapCari=this.value;renderDaftarRoadmap()" style="padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--garis);color:var(--teks);outline:none;min-width:220px">
+        oninput="roadmapCari=this.value;renderDaftarRoadmap()" style="padding:10px 14px;border-radius:12px;background:#ffffff;border:1px solid var(--garis);color:var(--teks);outline:none;min-width:220px">
       <div class="saring">
         ${["semua", "SELESAI", "BERJALAN", "TERJADWAL", "TERTINGGAL"].map((s) => `
           <button class="${roadmapSaring === s ? "aktif" : ""}" onclick="roadmapSaring='${s}';renderDaftarRoadmap()">${s}</button>`).join("")}
@@ -3719,7 +3719,7 @@ async function renderKurasiKepala() {
       <button class="tombol tombol-kaca tombol-mini" onclick="bukaPetaSetahun()">🗺 Lihat Peta Tematik 40 Minggu</button>
     </div>
     ${antrean.length ? antrean.map((m) => `
-      <div class="kaca" style="margin-bottom:12px;border-color:rgba(167,139,250,.35)">
+      <div class="kaca" style="margin-bottom:12px;border-color:rgba(110,84,144,.4)">
         <div class="baris-atas" style="margin-bottom:8px;gap:8px;flex-wrap:wrap">
           <h3 style="font-size:.95rem">${esc(m.emoji)} ${esc(m.judul)}</h3>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -3826,7 +3826,7 @@ function kartuPpdb(p) {
     </p>
     <p style="font-size:.8rem;color:var(--redup);margin-top:4px">📍 ${esc(p.alamat)}</p>
     ${p.catatan ? `<p style="font-size:.8rem;color:var(--teks);margin-top:8px">💬 ${esc(p.catatan)}</p>` : ""}
-    ${p.catatan_verifikasi ? `<p style="font-size:.78rem;margin-top:8px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04)">
+    ${p.catatan_verifikasi ? `<p style="font-size:.78rem;margin-top:8px;padding:10px;border-radius:10px;background:rgba(255,255,255,.55)">
       <b style="color:var(--cyan)">Catatan verifikasi</b> (${esc(p.verifikator)}):<br>${esc(p.catatan_verifikasi)}</p>` : ""}
     ${p.siswa_id ? `<p style="font-size:.75rem;color:var(--emerald);margin-top:8px">🎓 Sudah terdaftar sebagai murid</p>` : ""}
     ${aksi.length ? `<div class="aksi" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${aksi.join("")}</div>` : ""}
@@ -3854,7 +3854,7 @@ function formPutuskanPpdb(id, status) {
     <h3>${judul}</h3>
     <p class="sub">${p ? `${esc(p.nama_anak)} · ${esc(p.no_daftar)}` : ""}</p>
     ${status === "DITERIMA" ? `
-    <div class="kaca" style="border-color:rgba(16,217,160,.4);margin-bottom:14px">
+    <div class="kaca" style="border-color:rgba(11,111,96,.45);margin-bottom:14px">
       <p style="font-size:.8rem;color:var(--redup)">Pendaftar yang <b style="color:var(--emerald)">diterima</b> otomatis
       menjadi murid aktif pada kelas ${p && p.kelompok === "A" ? "Anggur" : "Melon"} beserta
       kode keluarga untuk Zona Keluarga.</p>
@@ -3945,7 +3945,7 @@ function matriksRisikoHtml(m) {
     for (let k = 1; k <= 5; k++) {
       const n = (m[k] && m[k][d]) || 0;
       const skor = k * d;
-      const warna = skor >= 15 ? "#fb7185" : skor >= 10 ? "#fb923c" : skor >= 5 ? "#fbbf24" : "#34d399";
+      const warna = skor >= 15 ? "#b85446" : skor >= 10 ? "#c07a2e" : skor >= 5 ? "#a67c24" : "#0b6f60";
       html += `<span class="mr-sel" style="background:${warna}22;border-color:${warna}66">
         <b style="color:${warna}">${n || "·"}</b></span>`;
     }
@@ -3984,7 +3984,7 @@ function kartuRisiko(x) {
         K${x.kemungkinan} × D${x.dampak} = ${x.skor} · ${esc(x.level.label)}</span>
     </div>
     <p style="font-size:.82rem;color:var(--redup)">${esc(x.deskripsi)}</p>
-    <p style="font-size:.8rem;margin-top:8px;padding:10px;border-radius:10px;background:rgba(16,217,160,.06)">
+    <p style="font-size:.8rem;margin-top:8px;padding:10px;border-radius:10px;background:rgba(7,89,79,.05)">
       <b style="color:var(--emerald)">🛡 Mitigasi:</b> ${esc(x.mitigasi)}</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center">
       <span class="pil ${pilCls}">${pilLabel}</span>
@@ -4343,17 +4343,17 @@ function grafikGaris(data) {
   const area = `${P},${H - P} ${titik} ${xs[xs.length - 1]},${H - P}`;
   const grid = [0, 25, 50, 75, 100].map((g) => {
     const y = H - P - (g / 100) * (H - P * 2);
-    return `<line x1="${P}" y1="${y}" x2="${W - P}" y2="${y}" stroke="rgba(255,255,255,.07)"/>
-      <text x="${P - 6}" y="${y + 4}" fill="#9db8ad" font-size="9" text-anchor="end">${g}%</text>`;
+    return `<line x1="${P}" y1="${y}" x2="${W - P}" y2="${y}" stroke="rgba(18,63,55,.12)"/>
+      <text x="${P - 6}" y="${y + 4}" fill="#70807a" font-size="9" text-anchor="end">${g}%</text>`;
   }).join("");
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik tren kehadiran">
     ${grid}
-    <polygon points="${area}" fill="rgba(16,217,160,.12)"/>
-    <polyline points="${titik}" fill="none" stroke="#10d9a0" stroke-width="2.5" stroke-linejoin="round"/>
+    <polygon points="${area}" fill="rgba(11,111,96,.12)"/>
+    <polyline points="${titik}" fill="none" stroke="#0b6f60" stroke-width="2.5" stroke-linejoin="round"/>
     ${xs.map((x, i) => `
-      <circle cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="4" fill="#22d3ee"/>
-      <text x="${x.toFixed(1)}" y="${H - 12}" fill="#9db8ad" font-size="8.5" text-anchor="middle">${data[i].tanggal.slice(5)}</text>
-      <text x="${x.toFixed(1)}" y="${(ys[i] - 10).toFixed(1)}" fill="#eafff6" font-size="9" text-anchor="middle" font-weight="700">${data[i].persen}%</text>`).join("")}
+      <circle cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="4" fill="#24788a"/>
+      <text x="${x.toFixed(1)}" y="${H - 12}" fill="#70807a" font-size="8.5" text-anchor="middle">${data[i].tanggal.slice(5)}</text>
+      <text x="${x.toFixed(1)}" y="${(ys[i] - 10).toFixed(1)}" fill="#123f37" font-size="9" text-anchor="middle" font-weight="700">${data[i].persen}%</text>`).join("")}
   </svg>`;
 }
 
@@ -4361,7 +4361,7 @@ function grafikBatang(data) {
   if (!data.length) return "<p style='color:var(--redup)'>Belum ada data.</p>";
   const W = 560, H = 240, P = 30;
   const maks = Math.max(...data.map((d) => d.n), 1);
-  const warna = ["#10d9a0", "#22d3ee", "#a78bfa", "#fbbf24", "#fb7185", "#f472b6"];
+  const warna = ["#0b6f60", "#24788a", "#6e5490", "#a67c24", "#b85446", "#b85c7a"];
   const bw = Math.min(64, (W - P * 2) / data.length - 14);
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik observasi per dimensi">
     ${data.map((d, i) => {
@@ -4369,8 +4369,8 @@ function grafikBatang(data) {
       const h = (d.n / maks) * (H - P * 2.4);
       return `
         <rect x="${x}" y="${H - P - h}" width="${bw}" height="${h}" rx="7" fill="${warna[i % warna.length]}" opacity="0.85"/>
-        <text x="${x + bw / 2}" y="${H - P - h - 8}" fill="#eafff6" font-size="11" text-anchor="middle" font-weight="700">${d.n}</text>
-        <text x="${x + bw / 2}" y="${H - 10}" fill="#9db8ad" font-size="8" text-anchor="middle">${esc(d.dimensi.length > 14 ? d.dimensi.slice(0, 13) + "…" : d.dimensi)}</text>`;
+        <text x="${x + bw / 2}" y="${H - P - h - 8}" fill="#123f37" font-size="11" text-anchor="middle" font-weight="700">${d.n}</text>
+        <text x="${x + bw / 2}" y="${H - 10}" fill="#70807a" font-size="8" text-anchor="middle">${esc(d.dimensi.length > 14 ? d.dimensi.slice(0, 13) + "…" : d.dimensi)}</text>`;
     }).join("")}
   </svg>`;
 }
@@ -4378,7 +4378,7 @@ function grafikBatang(data) {
 function grafikDonat(data) {
   if (!data.length) return "<p style='color:var(--redup)'>Belum ada data.</p>";
   const total = data.reduce((a, b) => a + b.n, 0) || 1;
-  const warna = ["#10d9a0", "#22d3ee", "#a78bfa", "#fbbf24", "#fb7185"];
+  const warna = ["#0b6f60", "#24788a", "#6e5490", "#a67c24", "#b85446"];
   const R = 70, C = 2 * Math.PI * R;
   let mulai = 0;
   const seg = data.map((d, i) => {
@@ -4392,8 +4392,8 @@ function grafikDonat(data) {
   return `<div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:center">
     <svg viewBox="0 0 220 200" width="220" role="img" aria-label="Sebaran kelas">
       ${seg}
-      <text x="110" y="96" fill="#eafff6" font-size="26" text-anchor="middle" font-weight="800">${total}</text>
-      <text x="110" y="118" fill="#9db8ad" font-size="10" text-anchor="middle">MURID</text>
+      <text x="110" y="96" fill="#123f37" font-size="26" text-anchor="middle" font-weight="800">${total}</text>
+      <text x="110" y="118" fill="#70807a" font-size="10" text-anchor="middle">MURID</text>
     </svg>
     <div>${data.map((d, i) => `
       <p style="font-size:.85rem;margin-bottom:6px">
@@ -4652,7 +4652,7 @@ async function susunRekomendasi() {
         <p style="font-size:.9rem">🎯 Fokus rangsangan: ${r.fokus.length ? r.fokus.map((f) => `<span class="pil pil-ungu">${esc(f)}</span>`).join(" ") : "semua aspek berjalan baik"}</p>
         <p class="ket">Minat bermain 30 hari: <b>${esc(r.minat)}</b></p>
         ${r.rekomendasi.map((a) => `
-          <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)">
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(18,63,55,.12)">
             <b>${esc(a.emoji)} ${esc(a.judul)}</b> <span class="pil pil-biru">${esc(a.tingkat_info.label)} ${esc(a.tingkat_info.emoji)}</span>
             <p class="ket" style="margin-top:4px">${esc(a.kategori)} · ${esc(a.dimensi)}</p>
             <p style="font-size:.85rem;color:var(--redup);margin-top:4px">${esc(a.langkah)}</p>
@@ -4951,4 +4951,4 @@ pasangPendengarPublik();
 pasangChatbotFab(); // Fase 7 — Roadmap #72: tombol apung Chatbot PPDB
 
 // matikan cache lama
-window.RA_APP = { versi: "1.6.1" };
+window.RA_APP = { versi: "1.7.0" };

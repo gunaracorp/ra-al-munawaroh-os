@@ -86,39 +86,39 @@ if (!$sudah_terpasang && $_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Instalasi — RA AL-MUNAWWAROH OS</title>
 <style>
-  :root { --bg:#070d0b; --panel:#0d1613; --teks:#e8fff5; --redup:#9fb8ac; --utama:#10d9a0; --aksen:#22d3ee; }
+  :root { --bg:#f7f3e9; --panel:#fffdf6; --teks:#123f37; --redup:#5c7369; --utama:#07594f; --utama2:#0b6f60; --aksen:#8a6a1f; --emas:#d4b16a; }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:
-    radial-gradient(1200px 600px at 80% -10%, rgba(16,217,160,.14), transparent 60%),
-    radial-gradient(900px 500px at 10% 110%, rgba(167,139,250,.12), transparent 60%), var(--bg);
+    radial-gradient(1200px 600px at 80% -10%, rgba(7,89,79,.08), transparent 60%),
+    radial-gradient(900px 500px at 10% 110%, rgba(212,177,106,.14), transparent 60%), var(--bg);
     color:var(--teks); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
-  .kartu { max-width:640px; width:100%; background:var(--panel); border:1px solid rgba(16,217,160,.25);
-    border-radius:20px; padding:36px; box-shadow:0 30px 80px rgba(0,0,0,.5); }
-  .logo img { width:190px; display:block; }
+  .kartu { max-width:640px; width:100%; background:var(--panel); border:1px solid rgba(184,146,63,.4);
+    border-radius:20px; padding:36px; box-shadow:0 30px 80px rgba(18,63,55,.18); }
+  .logo img { width:210px; display:block; }
   h1 { font-size:24px; margin:10px 0 4px; letter-spacing:.5px; }
-  h1 span { color:var(--utama); }
+  h1 span { color:var(--utama2); }
   .sub { color:var(--redup); font-size:14px; margin-bottom:22px; }
   .baris { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border-radius:12px;
-    background:rgba(255,255,255,.03); margin-bottom:8px; font-size:14px; }
+    background:rgba(7,89,79,.04); margin-bottom:8px; font-size:14px; }
   .baris b { color:var(--aksen); }
-  .ok { color:var(--utama); }
-  .err { color:#fb7185; }
-  button { width:100%; margin-top:18px; padding:16px; font-size:16px; font-weight:700; color:#04110b;
-    background:linear-gradient(90deg,#10d9a0,#22d3ee); border:0; border-radius:14px; cursor:pointer;
-    transition:transform .15s; }
+  .ok { color:var(--utama2); }
+  .err { color:#b85446; }
+  button { width:100%; margin-top:18px; padding:16px; font-size:16px; font-weight:700; color:#f7f3e9;
+    background:linear-gradient(90deg,#0b6f60,#07594f); border:0; border-radius:14px; cursor:pointer;
+    box-shadow:0 12px 30px rgba(7,89,79,.3); transition:transform .15s; }
   button:hover { transform:translateY(-2px); }
-  .peringatan { margin-top:18px; padding:14px; border:1px dashed rgba(251,113,133,.5); border-radius:12px;
-    color:#fecdd3; font-size:13px; line-height:1.6; }
-  .akun { margin-top:18px; padding:16px; background:rgba(16,217,160,.06); border:1px solid rgba(16,217,160,.25);
+  .peringatan { margin-top:18px; padding:14px; border:1px dashed rgba(184,84,70,.5); border-radius:12px;
+    color:#8a3a2e; font-size:13px; line-height:1.6; }
+  .akun { margin-top:18px; padding:16px; background:rgba(212,177,106,.12); border:1px solid rgba(184,146,63,.35);
     border-radius:12px; font-size:14px; line-height:1.9; }
-  .akun code { background:rgba(255,255,255,.08); padding:2px 8px; border-radius:6px; color:var(--aksen); font-size:13px; }
+  .akun code { background:rgba(7,89,79,.08); padding:2px 8px; border-radius:6px; color:var(--utama); font-size:13px; }
 </style>
 </head>
 <body>
 <div class="kartu">
   <div class="logo"><img src="assets/img/logo-resmi.png" alt="Logo resmi RA AL-MUNAWWAROH"></div>
   <h1>Instalasi <span>RA AL-MUNAWWAROH OS</span></h1>
-  <p class="sub">Wizard pemasangan supra-sistem pendidikan — v1.6.1 · PHP <?= PHP_VERSION ?></p>
+  <p class="sub">Wizard pemasangan supra-sistem pendidikan — v1.7.0 · PHP <?= PHP_VERSION ?></p>
 
   <?php if ($error): ?>
     <div class="baris err"><b>✕ Gagal:</b> <?= htmlspecialchars($error) ?></div>

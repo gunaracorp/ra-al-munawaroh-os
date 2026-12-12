@@ -75,3 +75,18 @@ A ZIP containing the original PDFs/DOCX, logo PNG exports, app icon, DJKI previe
   bukan master resmi; master vektor resmi dari desainer masih menunggu.
 - Catatan: berkas "Binary deliverables prepared locally" di atas kini sebagian sudah
   tergantikan oleh set resmi yang terkomit — daftar tetap dipertahankan untuk jejak.
+
+---
+
+## Pembaruan v1.7.0 — 13 Desember 2026: re-brand total palet resmi + master transparan
+
+- **Master logo transparan resmi** (`RA_AL-MUNAWWAROH_master_logo_transparent.png`,
+  RGBA 1648×432) diterima dan dikomit ke `21-BRAND-COMMUNICATION/03-ASSETS/logo/`,
+  bersama master ivory, logo mark, app icon, dan brand board. Brand Standards v0.1
+  (PDF) dan Master Philosophy v0.2 (PDF) dikomit ke `03-ASSETS/docs/`.
+- **Aplikasi web v1.7.0 "Taman Terang Munawwaroh"**: tema gelap futuristik diganti
+  tema terang palet resmi (Ivory #F7F3E9 / Emerald #07594F / Champagne Gold #D4B16A /
+  Sage #91B5A6) di seluruh `omnibrand.css`, `app.js`, `index.php`, `install.php`,
+  dan warna level risiko di `functions.php`.
+- Dokumen "Binary deliverables prepared locally" kini sebagian besar SUDAH terkomit
+  (lihat ASSET-REGISTER v1.7.0); daftar lama tetap dipertahankan untuk jejak.

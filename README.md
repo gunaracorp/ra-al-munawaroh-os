@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="21-BRAND-COMMUNICATION/03-ASSETS/logo/RA_AL-MUNAWWAROH_DJKI_label_preview.jpg" width="420" alt="Logo resmi RA Al-Munawwaroh — Islamic & Universal Early Childhood Education">
+<img src="21-BRAND-COMMUNICATION/03-ASSETS/logo/RA_AL-MUNAWWAROH_master_logo_transparent.png" width="440" alt="Logo resmi RA Al-Munawwaroh — Islamic & Universal Early Childhood Education">
 
 <br/>
 
@@ -201,7 +201,7 @@ Repository ini menjadi sumber utama. Dokumen yang dibuat di tempat lain harus di
 > **Repo kembar (rilis/deploy):** [gunaracorp/ra-almunawwaroh-web-id](https://github.com/gunaracorp/ra-almunawwaroh-web-id) —
 > berisi persis paket aplikasi siap-unggah dari `25-DIGITAL/app-web/` untuk domain
 > **almunawwaroh.web.id**. Rilis web-id mengikuti versi aplikasi yang tercatat di
-> `CHANGELOG.md` (saat ini v1.6.0 / Fase 7).
+> `CHANGELOG.md` (saat ini v1.7.0 / Re-Brand Palet Resmi).
 
 ### Struktur folder yang dituju
 

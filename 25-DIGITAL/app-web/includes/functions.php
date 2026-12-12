@@ -246,10 +246,10 @@ function tabel_ada(string $nama): bool
 function level_risiko(int $skor): array
 {
     return match (true) {
-        $skor >= 15 => ['kode' => 'KRITIS',  'label' => 'Kritis',  'warna' => '#fb7185'],
-        $skor >= 10 => ['kode' => 'TINGGI',  'label' => 'Tinggi',  'warna' => '#fb923c'],
-        $skor >= 5  => ['kode' => 'SEDANG',  'label' => 'Sedang',  'warna' => '#fbbf24'],
-        default     => ['kode' => 'RENDAH', 'label' => 'Rendah',  'warna' => '#34d399'],
+        $skor >= 15 => ['kode' => 'KRITIS',  'label' => 'Kritis',  'warna' => '#b85446'],
+        $skor >= 10 => ['kode' => 'TINGGI',  'label' => 'Tinggi',  'warna' => '#c07a2e'],
+        $skor >= 5  => ['kode' => 'SEDANG',  'label' => 'Sedang',  'warna' => '#a67c24'],
+        default     => ['kode' => 'RENDAH', 'label' => 'Rendah',  'warna' => '#0b6f60'],
     };
 }
 
@@ -317,9 +317,9 @@ const KATEGORI_AKTIVITAS = [
 function label_tingkat(int $tingkat): array
 {
     return match ($tingkat) {
-        3 => ['kode' => 3, 'label' => 'Menantang',  'emoji' => '🚀', 'warna' => '#fb923c'],
-        1 => ['kode' => 1, 'label' => 'Pemula',     'emoji' => '🌱', 'warna' => '#34d399'],
-        default => ['kode' => 2, 'label' => 'Sesuai Usia', 'emoji' => '⭐', 'warna' => '#60a5fa'],
+        3 => ['kode' => 3, 'label' => 'Menantang',  'emoji' => '🚀', 'warna' => '#c07a2e'],
+        1 => ['kode' => 1, 'label' => 'Pemula',     'emoji' => '🌱', 'warna' => '#0b6f60'],
+        default => ['kode' => 2, 'label' => 'Sesuai Usia', 'emoji' => '⭐', 'warna' => '#24788a'],
     };
 }
 

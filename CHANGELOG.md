@@ -4,6 +4,58 @@ Format: versi aplikasi web di `25-DIGITAL/app-web/`.
 Roadmap 99 langkah tetap menjadi sumber kebenaran penjadwalan penyempurnaan
 (1 langkah setiap 2 hari, dimulai 28 November 2026).
 
+## [1.7.0] — 13 Desember 2026 (Re-Brand Total "Taman Terang Munawwaroh")
+
+Rilis penyelarasan penuh dengan identitas resmi lembaga — palet dan logo
+mengikuti **Brand Standards v0.1 (7 Des 2026)** yang kini terkomit di
+`21-BRAND-COMMUNICATION/03-ASSETS/`.
+
+### Diubah
+- **Tema gelap futuristik → tema terang hangat "Taman Terang Munawwaroh".**
+  Latar Ivory Cream #F7F3E9 (resmi), teks tinta-emerald #123F37, aksen
+  Emerald #07594F, garis dan cahaya Champagne Gold #D4B16A/#B8923F, bidang
+  pendukung Sage #91B5A6. Sesuai standar: Emerald–Ivory 7,43:1 (aman baca);
+  emas tidak dipakai untuk teks kecil di atas ivory.
+- **`assets/css/omnibrand.css` v2 (penulisan ulang penuh, struktur & animasi
+  dipertahankan):** token inti + spektrum 7 warna mainan anak diganti ke
+  keluarga warna alami selaras brand (emerald/teal/plum/emas/percakit/rose/daun);
+  aurora jadi cahaya pagi taman; bintang jadi serpihan emas lembut; kartu
+  kaca jadi putih-hangat berambut emas; footer jadi jangkar Emerald dengan
+  garis emas dan teks ivory; gradien tombol/hero/relay/kpi jadi emerald→emas;
+  status presensi & pil disesuaikan kontras tema terang.
+- **Logo master transparan resmi** (`RA_AL-MUNAWWAROH_master_logo_transparent.png`,
+  RGBA 1648×432) kini menjadi sumber semua aset UI: `logo-resmi-transparan.png`,
+  `logo-mark-transparan.png` (navbar, orbit hero, gerbang portal, header 4 zona,
+  kop + cap sertifikat — tanpa pelat, langsung di atas ivory), `logo-resmi.png`
+  & `logo-mark.png` versi latar ivory (footer, favicon), favicon 32/192 px,
+  apple-touch-icon 180 px dari lambang transparan.
+- **`assets/js/app.js`:** 17 titik warna hardcoded + 3 grafik SVG (tren
+  kehadiran, batang observasi, donat kelas) + 2 input pencarian + garis grid
+  grafik disesuaikan tema terang; sumber logo diganti ke versi transparan.
+- **`includes/functions.php`:** warna level risiko (Kritis/Tinggi/Sedang/Rendah)
+  dan tingkat diferensiasi diganti ke palet alami (terracotta/oker/emas/emerald)
+  agar tetap terbaca di tema terang.
+- **`install.php`:** wizard pemasangan ikut bertema terang (kartu ivory,
+  tombol emerald, aksen emas).
+- **`index.php`:** panel alternasi seksi jadi cangkang emerald tipis;
+  peringatan instalasi berbingkai emas.
+- **Sertifikat & dokumen cetak:** tinta navy (#1d3148) diseragamkan ke
+  tinta emerald (#123f37 dsb.) — selaras identitas, bingkai emas dipertahankan.
+- **Dokumen:** README kedua repositori (banner logo transparan + ringkasan
+  re-brand), PANDUAN versi, ASSET-REGISTER & RELEASE-INVENTORY diperbarui.
+
+### Ditambahkan
+- **Aset brand resmi dikomit** ke `21-BRAND-COMMUNICATION/03-ASSETS/logo/`:
+  master transparan, master ivory, logo mark, app icon, brand board
+  (RA-AL-MUNAWWAROH.png); serta `docs/`: Brand Standards v0.1 (PDF) dan
+  Master Philosophy v0.2 (PDF) — melengkapi tata kelola "satu folder master"
+  standar §08.
+
+### Catatan
+- Spektrum warna mainan anak sengaja tetap 7 warna berbeda (kebutuhan
+  belajar warna & pembeda permainan), dikalibrasi agar selaras brand.
+- Ejaan wordmark dua-W dipertahankan menunggu verifikasi akta yayasan.
+
 ## [1.6.1] — 13 Desember 2026 (Integrasi Logo Resmi — pratinjau label DJKI)
 
 ### Diubah

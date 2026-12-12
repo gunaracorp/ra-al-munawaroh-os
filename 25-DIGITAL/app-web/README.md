@@ -1,8 +1,8 @@
-<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.6.1 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
+<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.7.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
 
-![Logo resmi RA AL-MUNAWWAROH](assets/img/logo-resmi.png)
+![Logo resmi RA AL-MUNAWWAROH](assets/img/logo-resmi-transparan.png)
 
-# Aplikasi Web RA AL-MUNAWWAROH OS — v1.6.1
+# Aplikasi Web RA AL-MUNAWWAROH OS — v1.7.0
 
 Aplikasi PHP + MySQL murni (tanpa composer, tanpa build step) yang menjalankan
 situs publik dan supra-sistem internal RA AL-MUNAWWAROH:
@@ -12,11 +12,13 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
 > Domain resmi: **almunawwaroh.web.id** · Nama resmi lembaga: **RA ALMUNAWWAROH**
 > Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya, Jawa Barat.
 
-## Ringkasan fitur (v1.6.1 — Fase 1-7 Roadmap 99 + logo resmi)
+## Ringkasan fitur (v1.7.0 — Fase 1-7 Roadmap 99 + re-branding palet resmi)
 
-**Logo resmi (pratinjau label DJKI) terpasang di seluruh titik branding:** navbar,
-orbit hero, gerbang portal, header 4 zona, footer, sertifikat anak, halaman
-instalasi, favicon & ikon aplikasi.
+**Re-Brand Total "Taman Terang Munawwaroh":** seluruh antarmuka kini memakai palet resmi
+Brand Standards v0.1 — Emerald #07594F, Champagne Gold #D4B16A, Sage #91B5A6,
+Ivory #F7F3E9 — menggantikan tema gelap futuristik. Logo master transparan resmi
+dipakai di semua titik (navbar, orbit, portal, 4 zona, sertifikat); footer menjadi
+jangkar Emerald dengan aksen emas.
 
 ### Zona Anak (ramah anak, tanpa sandi — pilih nama + avatar)
 - 🎮 4 permainan: Berhitung Ceria, Hijaiyah Match, Memori Cerdas, **Kuis Cerdas**
@@ -143,10 +145,10 @@ app-web/
 │   ├── functions.php          # Helper, level bintang, capaian STPPA, semester, laporan
 │   └── ai.php                 # Mesin Munawaroh AI — 100% lokal: draf jurnal, ringkasan, rekomendasi, sinyal dini, FAQ matcher, chatbot PPDB, prediksi, audit
 └── assets/
-    ├── css/omnibrand.css      # Sistem desain omnibrand (spektrum penuh, ringan)
+    ├── css/omnibrand.css      # Sistem desain "Taman Terang" v2 — palet resmi (Emerald/Gold/Sage/Ivory)
     ├── js/app.js              # Logika zona (vanilla JS, nol dependensi)
-    └── img/                   # Logo resmi (DJKI): logo-resmi.png, logo-mark.png,
-                               # favicon-32.png, favicon-192.png, apple-touch-icon-180.png
+    └── img/                   # Logo resmi: master transparan + ivory, logo mark, favicon 32/192,
+                               # apple-touch-icon 180
 ```
 
 ## Teknologi

@@ -100,7 +100,7 @@ $perluInstal = !$cobaMuat;
   <nav class="navbar">
     <div class="konten navbar-dalam">
       <a class="merek" href="#atas">
-        <img class="logo" src="assets/img/logo-mark.png" alt="Logo resmi RA Al-Munawwaroh">
+        <img class="logo" src="assets/img/logo-mark-transparan.png" alt="Logo resmi RA Al-Munawwaroh">
         <span>
           <b>RA AL-MUNAWWAROH</b>
           <small>Supra-Sistem Pendidikan</small>
@@ -120,7 +120,7 @@ $perluInstal = !$cobaMuat;
 
   <?php if ($perluInstal): ?>
   <div class="konten" style="padding-top:24px">
-    <div class="kaca" style="border-color:rgba(251,191,36,.5)">
+    <div class="kaca" style="border-color:rgba(184,146,63,.6)">
       <b style="color:var(--amber)">⚠ Sistem belum terpasang.</b>
       <p style="color:var(--redup);font-size:.9rem">Buka <a href="install.php">install.php</a> satu kali untuk memasang basis data &amp; data awal.</p>
     </div>
@@ -160,7 +160,7 @@ $perluInstal = !$cobaMuat;
             <div class="orbit-cincin"></div>
             <div class="orbit-cincin"></div>
             <div class="orbit-cincin"></div>
-            <div class="orbit-pusat"><img src="assets/img/logo-mark.png" alt="Logo resmi RA Al-Munawwaroh"></div>
+            <div class="orbit-pusat"><img src="assets/img/logo-mark-transparan.png" alt="Logo resmi RA Al-Munawwaroh"></div>
             <span class="orbit-chip oc1">😇 Zona Anak</span>
             <span class="orbit-chip oc2">👩‍🏫 Zona Guru</span>
             <span class="orbit-chip oc3">👑 Zona Kepala</span>
@@ -229,7 +229,7 @@ $perluInstal = !$cobaMuat;
     </section>
 
     <!-- ================= MESIN MUNAWAROH ================= -->
-    <section class="seksi" id="mesin" style="background:rgba(255,255,255,.015)">
+    <section class="seksi" id="mesin" style="background:rgba(7,89,79,.03)">
       <div class="konten">
         <div class="kop-judul">
           <span class="senar">Mesin Pembelajaran</span>
@@ -272,7 +272,7 @@ $perluInstal = !$cobaMuat;
     </section>
 
     <!-- ================= 10 SISTEM DUNIA ================= -->
-    <section class="seksi" id="dunia" style="background:rgba(255,255,255,.015)">
+    <section class="seksi" id="dunia" style="background:rgba(7,89,79,.03)">
       <div class="konten">
         <div class="kop-judul">
           <span class="senar">Adaptasi Global</span>
@@ -337,7 +337,7 @@ $perluInstal = !$cobaMuat;
     </section>
 
     <!-- ================= ROADMAP ================= -->
-    <section class="seksi" id="roadmap" style="background:rgba(255,255,255,.015)">
+    <section class="seksi" id="roadmap" style="background:rgba(7,89,79,.03)">
       <div class="konten">
         <div class="kop-judul">
           <span class="senar">Peta Jalan</span>
@@ -409,7 +409,7 @@ $perluInstal = !$cobaMuat;
     <?php endif; ?>
 
     <!-- ================= KONTAK / PPDB ================= -->
-    <section class="seksi" id="kontak" style="background:rgba(255,255,255,.015)">
+    <section class="seksi" id="kontak" style="background:rgba(7,89,79,.03)">
       <div class="konten">
         <div class="kop-judul">
           <span class="senar">Bergabung</span>
