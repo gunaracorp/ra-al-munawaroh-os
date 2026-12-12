@@ -1,6 +1,8 @@
-<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.6.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
+<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.6.1 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
 
-# Aplikasi Web RA AL-MUNAWWAROH OS — v1.6.0
+![Logo resmi RA AL-MUNAWWAROH](assets/img/logo-resmi.png)
+
+# Aplikasi Web RA AL-MUNAWWAROH OS — v1.6.1
 
 Aplikasi PHP + MySQL murni (tanpa composer, tanpa build step) yang menjalankan
 situs publik dan supra-sistem internal RA AL-MUNAWWAROH:
@@ -10,7 +12,11 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
 > Domain resmi: **almunawwaroh.web.id** · Nama resmi lembaga: **RA ALMUNAWWAROH**
 > Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya, Jawa Barat.
 
-## Ringkasan fitur (v1.6.0 — Fase 1 + 2 + 3 + 4 + 5 + 6 + 7 Roadmap 99)
+## Ringkasan fitur (v1.6.1 — Fase 1-7 Roadmap 99 + logo resmi)
+
+**Logo resmi (pratinjau label DJKI) terpasang di seluruh titik branding:** navbar,
+orbit hero, gerbang portal, header 4 zona, footer, sertifikat anak, halaman
+instalasi, favicon & ikon aplikasi.
 
 ### Zona Anak (ramah anak, tanpa sandi — pilih nama + avatar)
 - 🎮 4 permainan: Berhitung Ceria, Hijaiyah Match, Memori Cerdas, **Kuis Cerdas**
@@ -139,7 +145,8 @@ app-web/
 └── assets/
     ├── css/omnibrand.css      # Sistem desain omnibrand (spektrum penuh, ringan)
     ├── js/app.js              # Logika zona (vanilla JS, nol dependensi)
-    └── img/favicon.svg
+    └── img/                   # Logo resmi (DJKI): logo-resmi.png, logo-mark.png,
+                               # favicon-32.png, favicon-192.png, apple-touch-icon-180.png
 ```
 
 ## Teknologi

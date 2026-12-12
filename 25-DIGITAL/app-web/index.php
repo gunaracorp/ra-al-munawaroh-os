@@ -83,7 +83,10 @@ $perluInstal = !$cobaMuat;
 <meta property="og:title" content="RA AL-MUNAWWAROH — Supra-Sistem Pendidikan Anak Usia Dini">
 <meta property="og:description" content="Mesin belajar MUNAWAROH, arsitektur RAM-360, dan 99 langkah pembangunan — RA AL-MUNAWWAROH Tasikmalaya.">
 <meta property="og:type" content="website">
-<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<meta property="og:image" content="https://almunawwaroh.web.id/assets/img/logo-resmi.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon-180.png">
 <link rel="stylesheet" href="assets/css/omnibrand.css">
 </head>
 <body>
@@ -97,7 +100,7 @@ $perluInstal = !$cobaMuat;
   <nav class="navbar">
     <div class="konten navbar-dalam">
       <a class="merek" href="#atas">
-        <span class="logo">🕌</span>
+        <img class="logo" src="assets/img/logo-mark.png" alt="Logo resmi RA Al-Munawwaroh">
         <span>
           <b>RA AL-MUNAWWAROH</b>
           <small>Supra-Sistem Pendidikan</small>
@@ -157,7 +160,7 @@ $perluInstal = !$cobaMuat;
             <div class="orbit-cincin"></div>
             <div class="orbit-cincin"></div>
             <div class="orbit-cincin"></div>
-            <div class="orbit-pusat">🕌</div>
+            <div class="orbit-pusat"><img src="assets/img/logo-mark.png" alt="Logo resmi RA Al-Munawwaroh"></div>
             <span class="orbit-chip oc1">😇 Zona Anak</span>
             <span class="orbit-chip oc2">👩‍🏫 Zona Guru</span>
             <span class="orbit-chip oc3">👑 Zona Kepala</span>
@@ -452,6 +455,7 @@ $perluInstal = !$cobaMuat;
     <div class="konten">
       <div class="kaki-grid">
         <div>
+          <img class="kaki-logo" src="assets/img/logo-resmi.png" alt="Logo resmi RA AL-MUNAWWAROH — Islamic & Universal Early Childhood Education">
           <h4>RA AL-MUNAWWAROH</h4>
           <p>Raudhatul Athfal — ekosistem pendidikan anak usia dini berbasis Islam,
           berkelas dunia, berorientasi masa depan. Arah yang jelas, anak yang dimuliakan,

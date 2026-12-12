@@ -123,6 +123,7 @@ function tutupModal() {
 
 function gerbangPortal() {
   bukaModal(`
+    <img class="logo-gerbang" src="assets/img/logo-mark.png" alt="Logo resmi RA Al-Munawwaroh">
     <h3>✦ Masuk Portal Cerdas</h3>
     <p class="sub">Pilih peran Ananda — setiap zona dirancang khusus untuk kenyamanan pemakainya.</p>
     <div class="pilih-anak">
@@ -492,7 +493,7 @@ function renderAnak() {
     <div class="zona-top">
       <div class="konten zona-dalam">
         <a class="merek" onclick="keluar()" style="cursor:pointer">
-          <span class="logo">🕌</span>
+          <img class="logo" src="assets/img/logo-mark.png" alt="Logo resmi RA Al-Munawwaroh">
           <span><b>RA AL-MUNAWWAROH</b><small>Zona Anak</small></span>
         </a>
         <div class="zona-tab">
@@ -1091,6 +1092,7 @@ function bukaSertifikat(s, naikLevel = false) {
   bukaModal(`
     <div class="sertifikat" id="sertifikatCetak">
       <div class="sert-hias"></div>
+      <img class="sert-logo" src="assets/img/logo-mark.png" alt="Logo resmi RA AL-MUNAWWAROH">
       <p class="sert-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
       <p class="sert-kop">RAUDHATUL ATHFAL AL-MUNAWWAROH</p>
       <p class="sert-alamat">Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya · almunawwaroh.web.id</p>
@@ -1106,7 +1108,7 @@ function bukaSertifikat(s, naikLevel = false) {
           <p class="sert-nama-ttd">Hj. Euis Komariah, S.Pd.AUD</p>
           <p class="sert-jabatan">Kepala RA AL-MUNAWWAROH</p>
         </div>
-        <div class="sert-cap">🕌<span>RA AL-MUNAWWAROH</span></div>
+        <div class="sert-cap"><img src="assets/img/logo-mark.png" alt=""><span>RA AL-MUNAWWAROH</span></div>
       </div>
     </div>
     <div style="display:flex;gap:10px;margin-top:16px">
@@ -1415,7 +1417,7 @@ function renderKeluarga() {
     <div class="zona-top">
       <div class="konten zona-dalam">
         <a class="merek" onclick="keluar()" style="cursor:pointer">
-          <span class="logo">🕌</span>
+          <img class="logo" src="assets/img/logo-mark.png" alt="Logo resmi RA Al-Munawwaroh">
           <span><b>RA AL-MUNAWWAROH</b><small>Zona Keluarga</small></span>
         </a>
         <div class="zona-tab">
@@ -1796,7 +1798,7 @@ function renderGuru() {
     <div class="zona-top">
       <div class="konten zona-dalam">
         <a class="merek" onclick="keluar()" style="cursor:pointer">
-          <span class="logo">🕌</span>
+          <img class="logo" src="assets/img/logo-mark.png" alt="Logo resmi RA Al-Munawwaroh">
           <span><b>RA AL-MUNAWWAROH</b><small>Zona Guru</small></span>
         </a>
         <div class="zona-tab">
@@ -3318,7 +3320,7 @@ function renderKepala() {
     <div class="zona-top">
       <div class="konten zona-dalam">
         <a class="merek" onclick="keluar()" style="cursor:pointer">
-          <span class="logo">🕌</span>
+          <img class="logo" src="assets/img/logo-mark.png" alt="Logo resmi RA Al-Munawwaroh">
           <span><b>RA AL-MUNAWWAROH</b><small>Zona Kepala Sekolah</small></span>
         </a>
         <div class="zona-tab">
@@ -4949,4 +4951,4 @@ pasangPendengarPublik();
 pasangChatbotFab(); // Fase 7 — Roadmap #72: tombol apung Chatbot PPDB
 
 // matikan cache lama
-window.RA_APP = { versi: "1.6.0" };
+window.RA_APP = { versi: "1.6.1" };

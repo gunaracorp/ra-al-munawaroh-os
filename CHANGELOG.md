@@ -4,6 +4,39 @@ Format: versi aplikasi web di `25-DIGITAL/app-web/`.
 Roadmap 99 langkah tetap menjadi sumber kebenaran penjadwalan penyempurnaan
 (1 langkah setiap 2 hari, dimulai 28 November 2026).
 
+## [1.6.1] — 13 Desember 2026 (Integrasi Logo Resmi — pratinjau label DJKI)
+
+### Diubah
+- **Logo resmi menggantikan seluruh placeholder emoji 🕌 di titik branding** —
+  sumber: pratinjau label DJKI (JPEG 1024×512, latar krem resmi #F7F3E8) yang
+  diterima dari yayasan dan dikomit di
+  `21-BRAND-COMMUNICATION/03-ASSETS/logo/RA_AL-MUNAWWAROH_DJKI_label_preview.jpg`.
+  Latar krem resmi dipertahankan di semua titik (ditempatkan sebagai pelat krem
+  di atas UI gelap), tanpa rekolor/transparansi buatan.
+- **Aset baru** di `assets/img/`: `logo-resmi.png` (banner penuh hasil trim),
+  `logo-mark.png` (lambang persegi: kubah, tunas, bintang emas, kitab), favicon
+  32/192 px, dan apple-touch-icon 180 px. Favicon generik lama (`favicon.svg`)
+  dihapus.
+- **`index.php`**: tautan favicon PNG + apple-touch-icon, meta `og:image` baru
+  (logo resmi, URL absolut almunawwaroh.web.id), logo di navbar, logo di pusat
+  orbit hero, dan banner logo resmi di kolom pertama footer.
+- **`assets/js/app.js`**: logo di gerbang portal ("Masuk Portal Cerdas"),
+  4 header zona (Anak/Guru/Keluarga/Kepala Sekolah), kop sertifikat anak
+  (logo di atas basmalah) dan cap stempel sertifikat (menggantikan emoji).
+- **`install.php`**: kepala halaman instalasi kini memakai banner logo resmi.
+- **`assets/css/omnibrand.css`**: pelat logo `.merek .logo` krem, orbit bulat,
+  `.kaki-logo`, `.logo-gerbang`, `.sert-logo`, `.sert-cap img`, denyut cahaya
+  emas lembut (selaras aksen emas logo).
+- **Dokumen**: README kedua repositori kini berbanner logo resmi + pohon berkas
+  diperbarui; ASSET-REGISTER dan RELEASE-INVENTORY mencatat logo resmi terkomit;
+  versi wizard & seed naik ke 1.6.1.
+- Emoji 🕌 yang tersisa hanyalah **konten edukatif** (kisah nabi, adab, materi,
+  permainan) dan sengaja dipertahankan — bukan identitas brand.
+
+### Catatan
+- Master vektor resmi (SVG/PDF) dari desainer masih menunggu; set raster ini
+  memadai untuk web dan cetak kecil.
+
 ## [1.6.0] — 8 Desember 2026 (Fase 7: AI Pendamping, Roadmap #67–#77)
 
 ### Ditambahkan

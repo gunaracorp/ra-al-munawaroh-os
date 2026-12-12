@@ -557,7 +557,7 @@ function seed_semua(PDO $pdo, string $mulai, int $kadensi): void
 
     // ---------- PENGATURAN ----------
     $qP = $pdo->prepare('INSERT INTO pengaturan (kunci, nilai) VALUES (?,?)');
-    $qP->execute(['versi', '1.6.0']);
+    $qP->execute(['versi', '1.6.1']);
     $qP->execute(['terpasang', hari_ini()]);
     $qP->execute(['roadmap_mulai', $mulai]);
     $qP->execute(['roadmap_kadensi', (string)$kadensi]);

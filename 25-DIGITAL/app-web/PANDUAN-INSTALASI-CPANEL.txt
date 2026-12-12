@@ -1,6 +1,6 @@
 ════════════════════════════════════════════════════════════════
   RA AL-MUNAWWAROH OS — PANDUAN INSTALASI di CPANEL (SHARES HOSTING)
-  Khusus pemula · dibuat 28 November 2026 · v1.6.0 (Fase 7: AI Pendamping)
+  Khusus pemula · dibuat 28 November 2026 · v1.6.1 (Fase 7 + logo resmi)
 ════════════════════════════════════════════════════════════════
 
 SELAMAT DATANG, BAPAK/IBU!
@@ -165,7 +165,7 @@ UNTUK KEPALA SEKOLAH (Zona Kepala):
 • Upgrade tampilan/konten: cukup edit via File Manager.
   Label teks ada di index.php (bagian bercitra HTML),
   identitas sekolah ada di config.php.
-• Baru v1.6.0: bagi pemakai versi lama — cukup timpa file
+• Baru v1.6.1: bagi pemakai versi lama — cukup timpa file (termasuk folder assets/img baru untuk logo resmi)
   dengan versi baru; penyesuaian basis data (tabel pesan +
   kode keluarga + tabel ppdb & risiko + 8 tabel kurikulum &
   konten + 3 tabel AI Pendamping: faq, ai_keluaran, audit_ai)

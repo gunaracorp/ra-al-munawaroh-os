@@ -94,7 +94,7 @@ if (!$sudah_terpasang && $_SERVER['REQUEST_METHOD'] === 'POST') {
     color:var(--teks); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
   .kartu { max-width:640px; width:100%; background:var(--panel); border:1px solid rgba(16,217,160,.25);
     border-radius:20px; padding:36px; box-shadow:0 30px 80px rgba(0,0,0,.5); }
-  .logo { font-size:40px; }
+  .logo img { width:190px; display:block; }
   h1 { font-size:24px; margin:10px 0 4px; letter-spacing:.5px; }
   h1 span { color:var(--utama); }
   .sub { color:var(--redup); font-size:14px; margin-bottom:22px; }
@@ -116,9 +116,9 @@ if (!$sudah_terpasang && $_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 <div class="kartu">
-  <div class="logo">🕌✨</div>
+  <div class="logo"><img src="assets/img/logo-resmi.png" alt="Logo resmi RA AL-MUNAWWAROH"></div>
   <h1>Instalasi <span>RA AL-MUNAWWAROH OS</span></h1>
-  <p class="sub">Wizard pemasangan supra-sistem pendidikan — v1.6.0 · PHP <?= PHP_VERSION ?></p>
+  <p class="sub">Wizard pemasangan supra-sistem pendidikan — v1.6.1 · PHP <?= PHP_VERSION ?></p>
 
   <?php if ($error): ?>
     <div class="baris err"><b>✕ Gagal:</b> <?= htmlspecialchars($error) ?></div>

@@ -60,3 +60,18 @@ Generated contact sheets and page-render PNGs are QA previews of the PDFs, not a
 ## Consolidated local archive
 
 A ZIP containing the original PDFs/DOCX, logo PNG exports, app icon, DJKI preview, original brand-kit and release bundles, first-round concept images, original user-provided reference image, README, and SHA-256 manifest has been prepared locally as `RA_AL-MUNAWWAROH_COMPLETE_ARCHIVE_v0.3.zip`. It is validated as a readable ZIP archive, but it is **not uploaded to GitHub**; it is supplied as a download to transfer through a binary-capable Git workflow.
+
+---
+
+## Pembaruan v1.6.1 — 13 Desember 2026: logo resmi diterima dan diterapkan
+
+- Logo resmi lembaga (pratinjau label DJKI, JPEG 1024×512) **diterima dan dikomit** ke
+  `21-BRAND-COMMUNICATION/03-ASSETS/logo/RA_AL-MUNAWWAROH_DJKI_label_preview.jpg`.
+- Derivat siap-aplikasi (banner `logo-resmi.png`, lambang `logo-mark.png`, favicon 32/192,
+  apple-touch-icon 180) dikomit di `25-DIGITAL/app-web/assets/img/` dan dipasang di
+  seluruh titik branding aplikasi web (navbar, orbit hero, gerbang portal, header 4 zona,
+  footer, sertifikat anak, halaman instalasi, README) — rilis aplikasi v1.6.1.
+- SVG yang sudah terkomit di folder `assets/` tetap berstatus **rekonstruksi konsep**,
+  bukan master resmi; master vektor resmi dari desainer masih menunggu.
+- Catatan: berkas "Binary deliverables prepared locally" di atas kini sebagian sudah
+  tergantikan oleh set resmi yang terkomit — daftar tetap dipertahankan untuk jejak.

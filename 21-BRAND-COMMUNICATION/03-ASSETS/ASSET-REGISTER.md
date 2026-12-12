@@ -1,19 +1,42 @@
 # Visual Asset Register — RA Al-Munawwaroh
 
-> Status: DRAFT | Asset register tracks the working files prepared for this identity. It does not imply that all files have been committed to this repository.
+> Status: DIPERBARUI 13 Desember 2026 | Logo resmi (pratinjau label DJKI) kini terkomit dan
+> diterapkan pada aplikasi web v1.6.1. Master vektor masih menunggu.
 
-| Asset | Prepared file | Format | Intended use | Repository status |
+## Logo resmi — terkomit
+
+| Aset | File terkomit | Format | Penggunaan | Status |
 |---|---|---|---|---|
-| Primary horizontal logo | `RA_AL-MUNAWWAROH_master_logo_transparent.png` | PNG | Web header and general identity | Prepared locally; not uploaded |
-| Logo mark | `RA_AL-MUNAWWAROH_logo_mark.png` | PNG | App/profile/favicons after size testing | Prepared locally; not uploaded |
-| App icon | `RA_AL-MUNAWWAROH_app_icon.png` | PNG | Digital icon preview | Prepared locally; not uploaded |
-| Philosophy master | `RA_AL-MUNAWWAROH_Master_Philosophy_Architecture_v0.2.pdf/.docx` | PDF/DOCX | Reading and editable review | Conversation deliverables; not uploaded |
-| Brand standards | `RA_AL-MUNAWWAROH_brand_standards_v0.1.pdf` | PDF | Visual brand reference | Conversation deliverable; not uploaded |
+| Logo resmi (sesuai diterima) | `03-ASSETS/logo/RA_AL-MUNAWWAROH_DJKI_label_preview.jpg` | JPEG 1024×512 | Sumber catatan — jangan disunting | **Dikomit 13 Des 2026** |
+| Banner penuh (trim rapi) | `25-DIGITAL/app-web/assets/img/logo-resmi.png` | PNG | Footer situs, halaman instalasi, banner README, og:image | Diterapkan di v1.6.1 |
+| Lambang persegi (kubah+tunas+bintang+kitab) | `25-DIGITAL/app-web/assets/img/logo-mark.png` | PNG | Navbar, orbit hero, gerbang portal, header 4 zona, sertifikat anak | Diterapkan di v1.6.1 |
+| Favicon & ikon aplikasi | `favicon-32.png` · `favicon-192.png` · `apple-touch-icon-180.png` | PNG | Tab browser, ikon layar utama | Diterapkan di v1.6.1 |
 
-## Production gap
+Titik integrasi (v1.6.1): `index.php` (link favicon, og:image, navbar, orbit hero,
+footer), `assets/js/app.js` (gerbang portal, 4 header zona, kop + cap sertifikat anak),
+`install.php` (kepala halaman), `README.md` (banner). Latar krem resmi (#F7F3E8)
+dipertahankan di semua titik — logo ditempatkan di atas pelat krem pada UI gelap,
+tanpa rekolor dan tanpa transparansi buatan, agar identitas resmi tetap utuh.
 
-A production master is still required in editable SVG and vector PDF, with approved horizontal, stacked, monochrome, reversed, and small-size variants. Current PNG previews are not a substitute for a vector source in large-format printing, embroidery, or trademark filing.
+## Berkas kerja yang masih lokal
 
-## Naming and legal status
+| Aset | Berkas tersiap | Format | Kegunaan | Status repositori |
+|---|---|---|---|---|
+| Master transparan | `RA_AL-MUNAWWAROH_master_logo_transparent.png` | PNG | Produksi varian | Tersiap lokal; belum diunggah |
+| Ikon aplikasi (ekspor) | `RA_AL-MUNAWWAROH_app_icon.png` | PNG | Pratinjau ikon digital | Tersiap lokal; belum diunggah |
+| Master filosofi | `RA_AL-MUNAWWAROH_Master_Philosophy_Architecture_v0.2.pdf/.docx` | PDF/DOCX | Bacaan & tinjauan | Hasil percakapan; belum diunggah |
+| Standar brand | `RA_AL-MUNAWWAROH_brand_standards_v0.1.pdf` | PDF | Rujukan visual brand | Hasil percakapan; belum diunggah |
 
-The visual wordmark uses **RA AL-MUNAWWAROH** (two W) as requested. Confirm spelling against the foundation deed, operating permit, and official documents before legal adoption. No DJKI registration is claimed.
+## Kesenjangan produksi
+
+Master produksi dalam SVG yang dapat disunting dan PDF vektor tetap diperlukan, lengkap
+dengan varian horizontal, susun (stacked), monokrom, terbalik (reversed), dan ukuran kecil
+yang disetujui. Rangkaian raster terkomit (derivat pratinjau label DJKI) memadai untuk
+situs web dan cetak kecil, tetapi bukan pengganti sumber vektor untuk cetak format besar,
+sulam, atau pengurusan merek.
+
+## Penamaan dan status hukum
+
+Wordmark visual memakai **RA AL-MUNAWWAROH** (dua W). Logo yang diterima 13 Desember 2026
+berjudul "DJKI label preview" — pastikan status pendaftaran/pengurusan serta ejaan legal
+terhadap akta yayasan dan izin operasional sebelum adopsi hukum.

@@ -2,6 +2,10 @@
 
 <div align="center">
 
+<img src="21-BRAND-COMMUNICATION/03-ASSETS/logo/RA_AL-MUNAWWAROH_DJKI_label_preview.jpg" width="420" alt="Logo resmi RA Al-Munawwaroh — Islamic & Universal Early Childhood Education">
+
+<br/>
+
 # ✦ RA AL-MUNAWAROH OS ✦
 ### The Islamic & Universal Early Childhood Education Operating System
 
