@@ -1,34 +1,25 @@
 # RAM-021 — Brand, Communication & Storytelling OS
 
-**Status:** DRAFT  
-**Version:** 0.2 (philosophy) / 0.1 (visual standards)  
-**Review:** Menunggu pemeriksaan ejaan legal yayasan, penelaah bahasa Arab/keislaman, dan persetujuan pemilik berwenang.
+**Status:** Logo design locked at v1.0; institutional/legal approval remains a separate gate.
 
-Folder ini menjadi rumah kerja identitas merek RA Al-Munawwaroh. Ia menghubungkan nama, nilai, filosofi simbol, sistem visual, komunikasi, pengalaman layanan, dan penerapan digital/fisik.
+This module is the controlled home for the RA Al Munawwaroh identity. The selected master is the circular emerald-and-gold seal: curved **RA AL MUNAWWAROH**, central open book, paired green-and-gold ornaments, and **TUNAS ISLAMI**.
 
-## Dokumen kanonis
-- [Master Philosophy & Identity Architecture v0.2](01-PHILOSOPHY/MASTER-PHILOSOPHY-IDENTITY-ARCHITECTURE-v0.2.md)
-- [Visual Brand Standards v0.1](02-VISUAL-IDENTITY/BRAND-STANDARDS-v0.1.md)
-- [Asset Register](03-ASSETS/ASSET-REGISTER.md)
+## Canonical documents
+- [Logo Master Philosophy v1.0](01-PHILOSOPHY/LOGO-MASTER-PHILOSOPHY-v1.0.md) — element-by-element philosophy and 100-lens virtual review framework.
+- [Visual Brand Standards v1.0](02-VISUAL-IDENTITY/BRAND-STANDARDS-v1.0.md) — locked composition, colour, reproduction, and usage rules.
+- [Asset Register v1.0](03-ASSETS/ASSET-REGISTER.md) — canonical master and derivative file paths.
+- [RAM-021 operational governance](../21-BRAND-COMMUNICATION-STORYTELLING/RAM-021_BRAND_COMMUNICATION_STORYTELLING_OS.md).
 
-## Keputusan dan batas
-1. Ejaan visual yang diminta untuk diuji adalah **RA AL-MUNAWWAROH** (dua W). README utama repository saat ini menggunakan **RA AL-MUNAWAROH** (satu W). Jangan menyamakan nama merek dengan nama legal sebelum akta, SK, dan dokumen yayasan diperiksa.
-2. Bentuk Arab konseptual **المُنَوَّرَة** serta frasa **رَوْضَةٌ مُنَوَّرَةٌ** merupakan kajian bahasa dan konstruksi filosofi; bukan klaim nama Arab resmi lembaga.
-3. Kerangka 7 cakrawala nilai × 7 lapisan penerapan adalah perangkat refleksi organisasi yang terinspirasi angka tujuh. Ia bukan tafsir QS At-Talaq 65:12 atau pemetaan kosmologi.
-4. “100 dewan pakar” berarti 100 perspektif/lensa evaluasi virtual, bukan klaim keterlibatan atau pengesahan 100 orang nyata.
-5. Logo yang tersedia adalah aset raster/WebP untuk pratinjau dan pemakaian digital. Master SVG/PDF vector yang editable belum tersedia.
-6. Tidak ada klaim merek telah terdaftar di DJKI. Jangan gunakan simbol ® sebelum pendaftaran sah dan statusnya diverifikasi.
+## Locked design decisions
+1. The primary silhouette is the circular school seal.
+2. The visual wording is exactly **RA AL MUNAWWAROH** (double W) and **TUNAS ISLAMI**.
+3. The central book and paired green-and-gold ornaments remain as selected.
+4. Do not introduce the retired arch/gate concept or additional symbols and text.
+5. The 100-lens review model is a virtual quality framework, not a claim of participation or endorsement by 100 real people.
+6. The 100-year horizon refers to long-term durability and stewardship, not a claim that any reviewer has 100 years of personal experience.
 
-## Tata kelola
-- Perubahan nama, simbol, palet, tipografi, atau tagline harus dicatat dalam change log dan disetujui pemilik berwenang.
-- Kutipan ayat/hadis harus diperiksa teks, konteks, terjemahan, kualitas riwayat, dan adab penggunaannya oleh penelaah kompeten.
-- Jangan menyimpan data pribadi anak/keluarga, foto anak tanpa dasar izin yang sesuai, atau dokumen rahasia pada repository publik.
-- Status DRAFT tidak sama dengan APPROVED atau ACTIVE.
+## Legal and source boundaries
+The selected visual spelling must still be checked against the foundation deed, amendments, school licence, and authorised governing-body decision. No trademark registration or exclusive ownership is claimed by this design document or a Git commit. Arabic wording and religious references require competent review before public theological use.
 
-## Urutan penyempurnaan
-1. Cocokkan ejaan legal dan pemilik merek dengan dokumen yayasan.
-2. Review bahasa Arab, Qur'an, hadis, dan narasi Bahasa Indonesia.
-3. Bangun master vector dan varian resmi dari satu sumber.
-4. Uji kontras, aksesibilitas, ukuran kecil, bordir, cetak, dan signage.
-5. Sahkan brand governance, pemilik aset, approver, versi, dan mekanisme perubahan.
-6. Lakukan pencarian merek dan proses pendaftaran melalui jalur hukum yang sesuai.
+## Change control
+Any future alteration to the circle, wording, book, paired ornaments, hierarchy, or colour family requires a new written design decision, before/after comparison, asset inventory update, approval record, and rollback plan. Preserve the source artwork and release history.

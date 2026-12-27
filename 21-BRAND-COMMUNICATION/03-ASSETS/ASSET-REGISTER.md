@@ -1,50 +1,39 @@
-# Visual Asset Register — RA Al-Munawwaroh
+# RA AL MUNAWWAROH — LOGO ASSET REGISTER v1.0
 
-> Status: DIPERBARUI 13 Desember 2026 (v1.7.0) | Logo resmi, master transparan, dan
-> dokumen standar kini TERKOMIT di repositori ini; aplikasi web memakai palet resmi penuh.
+**Status:** Locked selected design; legal/institutional approval is a separate gate.  
+**Primary logo:** circular emerald-and-gold seal, exact wording RA AL MUNAWWAROH / TUNAS ISLAMI.
 
-## Logo resmi — terkomit
+## Canonical master and derivatives
 
-| Aset | File terkomit | Format | Penggunaan | Status |
-|---|---|---|---|---|
-| Logo sesuai diterima | `03-ASSETS/logo/RA_AL-MUNAWWAROH_DJKI_label_preview.jpg` | JPEG 1024×512 | Sumber catatan — jangan disunting | **Dikomit 13 Des 2026** |
-| **Master transparan (utama)** | `03-ASSETS/logo/RA_AL-MUNAWWAROH_master_logo_transparent.png` | PNG RGBA 1648×432 | Sumber semua derivat UI | **Dikomit 13 Des 2026** |
-| Master ivory | `03-ASSETS/logo/RA_AL-MUNAWWAROH_master_logo_ivory.png` | PNG 1648×432 | Referensi tampilan di atas ivory | **Dikomit 13 Des 2026** |
-| Logo mark (ivory) | `03-ASSETS/logo/RA_AL-MUNAWWAROH_logo_mark.png` | PNG 425×385 | Referensi lambang | **Dikomit 13 Des 2026** |
-| App icon | `03-ASSETS/logo/RA_AL-MUNAWWAROH_app_icon.png` | PNG RGBA 512×512 | Ikon aplikasi digital | **Dikomit 13 Des 2026** |
-| Brand board | `03-ASSETS/logo/RA-AL-MUNAWWAROH.png` | PNG | Papan identitas (varian, palet, tipografi, mockup) | **Dikomit 13 Des 2026** |
-| Brand standards | `03-ASSETS/docs/RA_AL-MUNAWWAROH_brand_standards_v0.1.pdf` | PDF | Standar penggunaan identitas | **Dikomit 13 Des 2026** |
-| Master philosophy | `03-ASSETS/docs/RA_AL-MUNAWWAROH_Master_Philosophy_Architecture_v0.2.pdf` | PDF | Kajian filosofi & tata kelola | **Dikomit 13 Des 2026** |
-| Banner transparan siap-UI | `25-DIGITAL/app-web/assets/img/logo-resmi-transparan.png` | PNG RGBA | README, footer terang | Derivat v1.7.0 |
-| Lambang transparan siap-UI | `25-DIGITAL/app-web/assets/img/logo-mark-transparan.png` | PNG RGBA | Navbar, orbit, portal, 4 zona, sertifikat | Derivat v1.7.0 |
-| Banner ivory siap-UI | `25-DIGITAL/app-web/assets/img/logo-resmi.png` | PNG | Footer emerald (pelat ivory), og:image | Derivat v1.7.0 |
-| Favicon & ikon | `favicon-32.png` · `favicon-192.png` · `apple-touch-icon-180.png` | PNG | Tab browser, ikon layar utama | Derivat v1.7.0 |
+| Asset | Use | Authority |
+|---|---|---|
+| `logo/RA_AL-MUNAWWAROH_master_logo_transparent.png` | Canonical repository master used by README | Digital master reference |
+| `logo/RA_AL-MUNAWWAROH_master_logo_ivory.png` | Ivory/background derivative | Controlled derivative |
+| `logo/RA_AL-MUNAWWAROH_logo_mark.png` | Compact full-seal derivative | Controlled derivative |
+| `logo/RA_AL-MUNAWWAROH_app_icon.png` | App icon source | Controlled derivative |
+| `app-web/assets/img/logo-resmi*.png` | App and website main logo placements | Controlled derivative |
+| `app-web/assets/img/logo-mark*.png` | Navbar and compact placements | Controlled derivative |
+| `app-web/assets/img/favicon-*.png` | Browser and PWA icons | Size derivative |
+| `app-web/assets/img/apple-touch-icon-180.png` | Apple home-screen icon | Size derivative |
 
-Titik integrasi (v1.7.0): sama dengan v1.6.1, kini di atas **tema terang palet resmi**
-"Taman Terang Munawwaroh" (Ivory #F7F3E9, Emerald #07594F, Gold #D4B16A, Sage #91B5A6).
-Footer menjadi jangkar Emerald; logo di footer memakai banner ivory sesuai standar
-(logo horizontal berwarna di atas latar Ivory/putih).
+The deployment repository mirrors the application image paths under `assets/img/`.
 
-## Berkas kerja yang masih lokal
+## Colour tokens
 
-| Aset | Berkas tersiap | Format | Kegunaan | Status repositori |
-|---|---|---|---|---|
-| Master filosofi (versi sunting) | `RA_AL-MUNAWWAROH_Master_Philosophy_Architecture_v0.2.docx` | DOCX | Tinjauan dapat-diedit | Hasil percakapan; belum diunggah |
-| Arsip lengkap v0.3 | `RA_AL-MUNAWWAROH_COMPLETE_ARCHIVE_v0.3.zip` | ZIP | Bundel transfer biner | Tersiap lokal; belum diunggah |
+| Token | HEX |
+|---|---|
+| Forest Emerald | `#034C35` |
+| Deep Botanical Green | `#075B3F` |
+| Living Leaf Green | `#519A42` |
+| Warm Gold | `#E3A31D` |
+| Highlight Gold | `#F2B62C` |
+| White | `#FFFFFF` |
+| Ivory Cream (surface only) | `#F7F3E9` |
 
-(Semua berkas lain yang sebelumnya "lokal" — master transparan/ivory, logo mark,
-app icon, brand board, PDF standar brand, PDF filosofi — kini terkomit, lihat tabel di atas.)
+## Retired draft concept
 
-## Kesenjangan produksi
+The former arch/gate-and-seedling concept, duplicate brand boards, old concept previews, prior draft SVG marks, and old draft PDFs are retired and removed from active brand folders. The circular seal is the only primary logo.
 
-Master produksi dalam SVG yang dapat disunting dan PDF vektor tetap diperlukan, lengkap
-dengan varian horizontal, susun (stacked), monokrom, terbalik (reversed), dan ukuran kecil
-yang disetujui. Rangkaian raster terkomit (master transparan resmi + derivatnya) memadai
-untuk situs web dan cetak kecil, tetapi bukan pengganti sumber vektor untuk cetak format
-besar, sulam, atau pengurusan merek.
+## Production limitation
 
-## Penamaan dan status hukum
-
-Wordmark visual memakai **RA AL-MUNAWWAROH** (dua W). Logo yang diterima 13 Desember 2026
-berjudul "DJKI label preview" — pastikan status pendaftaran/pengurusan serta ejaan legal
-terhadap akta yayasan dan izin operasional sebelum adopsi hukum.
+The committed digital master is raster artwork. It is suitable for web and screen use at the supplied dimensions but is not a true vector source. Before large signage, embroidery, or precision print, prepare and inspect an editable SVG/PDF vector derived from this approved reference. Do not label a PNG as vector artwork.

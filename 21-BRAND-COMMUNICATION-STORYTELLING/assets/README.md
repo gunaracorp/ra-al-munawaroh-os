@@ -1,20 +1,28 @@
-# Brand assets — RAM-021
+# Approved logo assets — RAM-021 v1.0
 
-## Editable source
+## Canonical mark
+The primary mark is the selected circular emerald-and-gold seal:
+- upper wording: **RA AL MUNAWWAROH**
+- central symbol: open book
+- side symbols: symmetrical green-and-gold ornaments
+- lower wording: **TUNAS ISLAMI**
 
-- ra-al-munawwaroh-master.svg — editable vector concept for review.
+The primary logo is the PNG master in 21-BRAND-COMMUNICATION/03-ASSETS/logo/RA_AL-MUNAWWAROH_master_logo_transparent.png. The application and deployment repositories use the same image design at established image paths.
 
-## Colour tokens
+## Usage
+Do not use the retired arch/gate-and-seedling SVG concept. Do not add extra words, religious calligraphy, verses, hadith, stars, or other decorative symbols. Small app and favicon files are size derivatives of the same seal, not alternative master marks.
 
-- Emerald Green: #07594F
-- Champagne Gold: #D4B16A
-- Sage Green: #91B5A6
-- Ivory Cream: #F7F3E9
+## Colour family
+- Forest Emerald #034C35
+- Deep Botanical Green #075B3F
+- Living Leaf Green #519A42
+- Warm Gold #E3A31D
+- Highlight Gold #F2B62C
+- White #FFFFFF
 
-## Use notes
+Gold is an accent; use dark green for small text. Preserve sufficient clear space and do not stretch or crop the circle.
 
-The SVG contains editable text. Its rendering depends on available fonts; verify font substitution and Arabic shaping before production. Export raster variants from the approved vector master only after the legal spelling and design are approved.
+## Production limitation
+The current committed master is raster artwork for digital use. A true editable vector master still needs to be prepared and verified against the approved reference before large-format printing, embroidery, or precision signage. Never call the PNG an SVG/vector file.
 
-This is a draft concept. It is not proof of trademark availability, legal registration, or institutional approval. Do not add a registered mark (®) before registration is confirmed. Do not place this logo into application production before a separate UI and accessibility review.
-
-Do not commit personal, child, family, employee, health, safeguarding, or credential data to this public repository.
+Do not commit child/family/staff personal data, health or safeguarding records, credentials, or private keys to this public repository.
