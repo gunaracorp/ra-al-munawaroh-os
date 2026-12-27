@@ -1,8 +1,8 @@
-<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.9.3 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
+<!-- Aplikasi Web RA AL-MUNAWWAROH OS v2.0.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
 
 ![Logo resmi RA AL-MUNAWWAROH](assets/img/logo-resmi-transparan.png)
 
-# Aplikasi Web RA AL-MUNAWWAROH OS — v1.9.3
+# Aplikasi Web RA AL-MUNAWWAROH OS — v2.0.0
 
 Aplikasi PHP + MySQL murni (tanpa composer, tanpa build step) yang menjalankan
 situs publik dan supra-sistem internal RA AL-MUNAWWAROH:
@@ -11,6 +11,30 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
 
 > Domain resmi: **almunawwaroh.web.id** · Nama resmi lembaga: **RA ALMUNAWWAROH**
 > Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya, Jawa Barat.
+
+## Fase 9 — Warisan & Replikasi (v2.0.0, Roadmap #89–#99)
+
+**Sebelas modul penjaga warisan** kini hidup di tab 🏛 **Warisan** Zona Kepala Sekolah:
+
+| # | Modul | Pintu |
+| --- | --- | --- |
+| #89 | 📦 **Ekspor & Portabilitas Data** — JSON 36 tabel inti + CSV per tabel, tanpa kredensial, tiap unduhan teraudit | Tab Warisan |
+| #90 | 🏛 **Arsip Institusi Digital** — garis waktu memori 100 tahun; momen publik tayang di landing | Tab Warisan |
+| #91 | 📜 **Piagam Warisan Digital** — 7 pasal lintas generasi, bisa disunting & dicetak | Tab Warisan + landing |
+| #92 | 🧳 **Mode Replikasi Sekolah** — paket installer JSON untuk RA lain, nol data anak/staf | Tab Warisan |
+| #93 | 📈 **Laporan Dampak Tahunan** — snapshot statistik otomatis + narasi jujur, siap cetak | Tab Warisan |
+| #94 | 🎓 **Jejaring Alumni** — daftar publik, kontak terenkripsi AES-256, verifikasi kepala | Landing + Tab Warisan |
+| #95 | 🔌 **Open API Mitra** — token hash SHA-256 (tampil sekali), rate limit 120/jam, tanpa PII anak | Tab Warisan |
+| #96 | 🏅 **Sertifikasi Mutu Digital** — 8 kriteria + skor keamanan otomatis (80:20), riwayat kuartal | Tab Warisan |
+| #97 | 🌍 **Benchmark Internasional** — 10 kartu rujukan selektif + catatan temuan/tindak lanjut | Tab Warisan |
+| #98 | 🧠 **Dewan Penasihat Digital** — anggota + notulen rapat ber-rekomendasi | Tab Warisan |
+| #99 | 🎯 **Tinjauan Strategis & v2.0** — refleksi tahunan menuju generasi kedua | Tab Warisan |
+
+Endpoint mitra (baca-publik, tanpa data pribadi):
+~~~
+GET api.php?aksi=mitra_publik
+Header: X-Mitra-Token: <token dari Zona Kepala → tab Warisan → API Mitra>
+~~~
 
 ## Ringkasan fitur (v1.9.0 — Re-Brand Omnibrand v3 "Seal Emerald-Gold")
 
@@ -171,11 +195,13 @@ app-web/
 ├── SOP-INSIDEN-KEAMANAN.txt   # Runbook respons insiden keamanan (Fase 8)
 ├── includes/
 │   ├── db.php                 # PDO dual-driver (MySQL / SQLite demo)
-│   ├── schema.php             # 35 tabel + indeks + migrasi otomatis Fase 4-8 (MySQL & SQLite)
+│   ├── schema.php             # 46 tabel + indeks + migrasi otomatis Fase 4-9 (MySQL & SQLite)
 │   ├── seed.php               # Data awal: guru, siswa, 99 roadmap, materi, doa, karya, RPPH, rapor, pesan, PPDB, risiko, peta tema, 108 aktivitas, kisah & adab, sains, e-book, lagu, FAQ, persetujuan privasi
 │   ├── functions.php          # Helper, level bintang, capaian STPPA, semester, laporan
 │   ├── keamanan.php           # Fase 8: TOTP 2FA, enkripsi AES-256, jejak audit, rate limit, backup, kesehatan, skor keamanan, privasi anak
 │   └── ai.php                 # Mesin Munawaroh AI — 100% lokal: draf jurnal, ringkasan, rekomendasi, sinyal dini, FAQ matcher, chatbot PPDB, prediksi, audit
+│   # v2.0.0 (Fase 9): +11 tabel warisan & 20 endpoint — arsip, piagam, alumni,
+│   # mitra, mutu, benchmark, dampak, dewan, tinjauan, ekspor, replikasi
 └── assets/
     ├── css/omnibrand.css      # Sistem desain "Taman Terang" v3 — palet resmi Brand Standards v1.0
     │                          #   (Forest Emerald/Botanical/Leaf/Warm Gold/Ivory) + font self-hosted
@@ -221,13 +247,17 @@ dihapus. Panduan lengkap: `PANDUAN-DEPLOY-cPanel.txt`.
 3. Masuk portal: `kepala / munawwaroh26` · `rina / rina2026` · `fitri / fitri2026`.
 4. Zona Keluarga (demo): pilih **Aisyah Putri** + kode `MUNA26`, atau
    **Maryam Azka** + kode `AZKA63`.
+5. Tab 🏛 **Warisan** di Zona Kepala: ekspor data, arsip institusi, piagam,
+   paket replikasi, laporan dampak, alumni, API mitra, mutu, benchmark,
+   dewan, dan tinjauan v2.0.
 
-> **Upgrade dari v1.2.0–v1.7.0?** Cukup timpa file — migrasi skema (tabel `pesan` +
+> **Upgrade dari v1.2.0–v1.9.3?** Cukup timpa file — migrasi skema (tabel `pesan` +
 > kolom `kode_keluarga` + tabel `ppdb` & `risiko` + 8 tabel Fase 6 + 3 tabel
 > Fase 7: `faq`, `ai_keluaran`, `audit_ai` + 5 tabel Fase 8: `dua_faktor`,
 > `jejak_audit`, `pembatas_rate`, `catatan_backup`, `persetujuan_privasi` +
-> enkripsi otomatis kontak PPDB lama) berjalan otomatis saat situs dibuka,
-> data lama aman. Lalu pasang 2FA + cron backup (PANDUAN bagian Keamanan Lanjutan).
+> 11 tabel Fase 9 Warisan & Replikasi + sinkronisasi status Roadmap 99 #1–#88
+> menjadi SELESAI + enkripsi otomatis kontak PPDB lama) berjalan otomatis saat
+> situs dibuka, data lama aman. Lalu pasang 2FA + cron backup (PANDUAN bagian Keamanan Lanjutan).
 
 Panduan lengkap bahasa Indonesia: `PANDUAN-INSTALASI-CPANEL.txt`.
 

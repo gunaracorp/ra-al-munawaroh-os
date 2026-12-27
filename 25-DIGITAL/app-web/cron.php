@@ -42,7 +42,7 @@ try {
 
     // migrasi ringan utk instalasi lama (idempoten)
     if (tabel_ada('pengaturan')) {
-        try { pastikan_fase8(); } catch (Throwable $e) { /* dilewati */ }
+        try { pastikan_fase8(); pastikan_fase9(); } catch (Throwable $e) { /* dilewati */ }
     }
 
     // 1) backup harian (utama)

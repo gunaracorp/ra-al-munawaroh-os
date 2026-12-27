@@ -1,0 +1,10 @@
+# Governance — jangan pernah commit data sekolah & kredensial
+# (README: "Jangan commit password, API key, token, data kesehatan, identitas anak")
+25-DIGITAL/app-web/data/*.sqlite
+25-DIGITAL/app-web/data/*.sqlite-journal
+25-DIGITAL/app-web/data/*.sqlite-wal
+25-DIGITAL/app-web/data/*.sqlite-shm
+25-DIGITAL/app-web/data/backup/
+25-DIGITAL/app-web/data/*.sql.gz
+25-DIGITAL/app-web/data/*.log
+.cpanel/.last-*

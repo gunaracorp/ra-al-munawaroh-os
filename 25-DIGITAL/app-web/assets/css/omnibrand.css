@@ -1201,3 +1201,49 @@ body.mode-zona .chat-fab { display: none; }
   .chat-fab { right: 12px; bottom: 12px; padding: 10px 14px; font-size: 0.82rem; }
   .chat-bbl { max-width: 94%; }
 }
+
+/* ============================================================
+   FASE 9 — WARISAN & REPLIKASI (Roadmap #89–#99)
+   Palet resmi Brand Standards v1.0 — emerald/gold/ivory.
+   ============================================================ */
+.pil-abu { background: rgba(90, 110, 103, 0.12); color: var(--redup); border: 1px solid rgba(90, 110, 103, 0.3); }
+.pilihan-warisan { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.pilihan-warisan .tombol-status { border-radius: 999px; padding: 7px 13px; }
+.form-warisan { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 12px 0 16px; }
+.form-warisan input,
+.form-warisan select,
+.form-warisan textarea {
+  width: 100%; padding: 10px 13px; border-radius: 11px;
+  border: 1px solid rgba(120, 150, 140, 0.4); background: #fffdf6;
+  color: var(--teks); font-size: 0.88rem; font-family: inherit;
+}
+.form-warisan textarea { min-height: 70px; resize: vertical; }
+.form-warisan .tombol { justify-self: start; }
+.baris-2 { grid-template-columns: repeat(2, 1fr); }
+.cek-kecil { font-size: 0.82rem; color: var(--redup); display: inline-flex; gap: 8px; align-items: center; }
+.cek-kecil input { width: auto; }
+.kotak-kecil {
+  margin-top: 12px; padding: 10px 14px; border-radius: 12px;
+  background: rgba(81, 154, 66, 0.08); border: 1px dashed rgba(81, 154, 66, 0.45);
+  font-size: 0.82rem; color: var(--redup);
+}
+.garis-waktu { position: relative; margin-top: 18px; padding-left: 26px; }
+.garis-waktu::before {
+  content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px;
+  background: linear-gradient(180deg, var(--leaf), var(--gold)); border-radius: 2px;
+}
+.gw-baris { position: relative; padding: 0 0 18px; }
+.gw-titik {
+  position: absolute; left: -26px; top: 6px; width: 16px; height: 16px; border-radius: 50%;
+  background: radial-gradient(circle, var(--gold) 30%, var(--emerald) 33%, var(--emerald) 100%);
+  border: 2px solid #fffdf6; box-shadow: 0 0 0 2px rgba(227, 163, 29, 0.4);
+}
+.gw-isi {
+  background: rgba(255, 253, 246, 0.75); border: 1px solid rgba(120, 150, 140, 0.28);
+  border-radius: 14px; padding: 12px 16px;
+}
+@media (max-width: 620px) {
+  .baris-2 { grid-template-columns: 1fr; }
+  .garis-waktu { padding-left: 20px; }
+  .gw-titik { left: -20px; width: 12px; height: 12px; }
+}

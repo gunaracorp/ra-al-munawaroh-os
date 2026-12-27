@@ -26,6 +26,7 @@ try {
         pastikan_fase6();
         pastikan_fase7();
         pastikan_fase8();
+        pastikan_fase9(); // Fase 9 — Warisan & Replikasi (Roadmap #89–#99)
     }
 } catch (Throwable $e) {
     // dibiarkan: keluhan muncul alami di endpoint yang memakai db()
@@ -131,6 +132,122 @@ function ringkas_roadmap(): array
         'selesai' => $selesaiTotal,
         'berikutnya' => $berikutnya,
     ];
+}
+
+// =====================================================
+//     FASE 9 — WARISAN & REPLIKASI (Roadmap #89–#99)
+// =====================================================
+
+/** Jenis arsip institusi yang sah (#90). */
+const JENIS_ARSIP = ['Rilis', 'Keamanan', 'Brand', 'Prestasi', 'Acara', 'Keputusan', 'Lainnya'];
+
+/** Kriteria mutu digital 8 butir (#96) — label + keterangan. */
+const BUTIR_MUTU = [
+    'backup'  => 'Backup harian berjalan & arsip terbaru tersedia',
+    'audit'   => 'Jejak audit aktif dan ditinjau berkala',
+    'privasi' => 'Persetujuan privasi keluarga tercatat per anak',
+    'kurasi'  => 'Gerbang kurasi dua mata berjalan (konten & AI)',
+    'akses'   => 'Antarmuka nyaman di ponsel & koneksi lemah desa',
+    'sandi'   => 'Sandi kuat + 2FA aktif untuk seluruh staf',
+    'ekspor'  => 'Data sekolah bisa diekspor & dibawa kapan saja',
+    'dampak'  => 'Laporan dampak tersusun jujur setiap tahun',
+];
+
+/** Tabel inti yang boleh diekspor (#89) — tanpa kredensial staf. */
+const TABEL_EKSPOR = [
+    'siswa', 'absensi', 'observasi', 'karya', 'prestasi', 'doa', 'materi',
+    'pengumuman', 'rppm', 'rpph', 'laporan', 'pesan', 'ppdb', 'risiko',
+    'aktivitas', 'konten_islami', 'sains_mini', 'ebook_cerita', 'bank_lagu',
+    'capaian_bermain', 'kebun', 'peta_tema', 'faq', 'persetujuan_privasi',
+    'arsip_kejadian', 'piagam_pasal', 'alumni', 'dampak_tahunan',
+    'dewan_penasihat', 'dewan_notulen', 'mutu_kuartal', 'benchmark_negara',
+    'benchmark_catatan', 'tinjauan_strategis', 'roadmap_99', 'sistem_dunia',
+];
+
+/** Kolom dekripsi saat ekspor (data milik sekolah, dibaca pemiliknya). */
+const KOLOM_DEKRIPSI = [
+    'ppdb'   => ['telepon', 'alamat'],
+    'alumni' => ['telepon'],
+];
+
+/** Statistik dampak untuk periode tertentu (#93) — hanya angka agregat. */
+function dampak_statistik(PDO $pdo, string $tahunAjaran, int $semester): array
+{
+    $r = $semester >= 1
+        ? rentang_semester($tahunAjaran, $semester)
+        : ['mulai' => substr($tahunAjaran, 0, 4) . '-07-01', 'selesai' => tambah_hari(substr($tahunAjaran, 0, 4) . '-07-01', 364)];
+
+    $out = ['periode' => ['tahun_ajaran' => $tahunAjaran, 'semester' => $semester, 'mulai' => $r['mulai'], 'selesai' => $r['selesai']]];
+
+    $q = $pdo->prepare('SELECT status, COUNT(*) n FROM absensi WHERE tanggal BETWEEN ? AND ? GROUP BY status');
+    $q->execute([$r['mulai'], $r['selesai']]);
+    $hadir = ['HADIR' => 0, 'SAKIT' => 0, 'IZIN' => 0, 'ALPHA' => 0];
+    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $row) $hadir[$row['status']] = (int)$row['n'];
+    $total = array_sum($hadir);
+    $out['kehadiran'] = $hadir + ['total' => $total, 'persen' => $total > 0 ? round($hadir['HADIR'] * 100 / $total, 1) : 0.0];
+
+    $q = $pdo->prepare('SELECT dimensi, COUNT(*) n FROM observasi WHERE tanggal BETWEEN ? AND ? AND dimensi NOT IN (\'Bermain Zona Anak\') GROUP BY dimensi');
+    $q->execute([$r['mulai'], $r['selesai']]);
+    $out['observasi_dimensi'] = $q->fetchAll(PDO::FETCH_ASSOC);
+
+    $out['murid_aktif'] = (int)$pdo->query('SELECT COUNT(*) FROM siswa WHERE aktif=1')->fetchColumn();
+    $out['staf'] = (int)$pdo->query('SELECT COUNT(*) FROM guru WHERE aktif=1')->fetchColumn();
+    $out['bintang_total'] = (int)$pdo->query('SELECT COALESCE(SUM(bintang),0) FROM siswa')->fetchColumn();
+    $out['karya_terbit'] = (int)$pdo->query("SELECT COUNT(*) FROM karya WHERE status = 'DISETUJUI'")->fetchColumn();
+    $q = $pdo->prepare('SELECT COUNT(*) FROM prestasi WHERE tanggal BETWEEN ? AND ?');
+    $q->execute([$r['mulai'], $r['selesai']]);
+    $out['prestasi'] = (int)$q->fetchColumn();
+    $q = $pdo->prepare('SELECT COUNT(*) FROM rppm WHERE minggu_mulai >= ? AND minggu_mulai <= ?');
+    $q->execute([$r['mulai'], $r['selesai']]);
+    $out['rpph_disusun'] = (int)$q->fetchColumn();
+    $q = $pdo->prepare('SELECT COUNT(*) FROM pesan WHERE dibuat_pada >= ? AND dibuat_pada <= ?');
+    $q->execute([$r['mulai'] . ' 00:00:00', $r['selesai'] . ' 23:59:59']);
+    $out['pesan_keluarga'] = (int)$q->fetchColumn();
+    $q = $pdo->prepare('SELECT COUNT(*) FROM ppdb WHERE status = \'DITERIMA\' AND dibuat_pada >= ?');
+    $q->execute([$r['mulai'] . ' 00:00:00']);
+    $out['ppdb_diterima'] = (int)$q->fetchColumn();
+
+    try {
+        $out['alumni_terkonfirmasi'] = (int)$pdo->query("SELECT COUNT(*) FROM alumni WHERE status = 'TERKONFIRMASI'")->fetchColumn();
+    } catch (Throwable $e) {
+        $out['alumni_terkonfirmasi'] = 0;
+    }
+    try {
+        $q = $pdo->prepare('SELECT COUNT(*) FROM capaian_bermain WHERE tanggal BETWEEN ? AND ?');
+        $q->execute([$r['mulai'], $r['selesai']]);
+        $out['capaian_bermain'] = (int)$q->fetchColumn();
+    } catch (Throwable $e) {
+        $out['capaian_bermain'] = 0;
+    }
+    return $out;
+}
+
+/** Narasi otomatis laporan dampak — jujur, tanpa klaim tanpa bukti (#93). */
+function dampak_narasi(array $s): string
+{
+    $sem = $s['periode']['semester'] >= 1 ? 'Semester ' . $s['periode']['semester'] : 'Setahun penuh';
+    $k = $s['kehadiran'];
+    $dimTeratas = '';
+    if ($s['observasi_dimensi']) {
+        $atas = $s['observasi_dimensi'];
+        usort($atas, fn($a, $b) => $b['n'] <=> $a['n']);
+        $dimTeratas = 'Aktivitas observasi paling banyak berlangsung pada dimensi ' . $atas[0]['dimensi'] . ' (' . $atas[0]['n'] . ' catatan). ';
+    }
+    return sprintf(
+        'Pada %s tahun ajaran %s, RA AL-MUNAWWAROH mendampingi %d murid bersama %d staf. ' .
+        'Kehadiran tercatat %s%% dari %d hari presensi (HADIR %d · SAKIT %d · IZIN %d · ALPHA %d). ' .
+        $dimTeratas .
+        'Tercatat %d karya anak terbit, %d prestasi, dan %d RPPH tersusun, dengan %s percakapan dua arah keluarga–guru. ' .
+        'Kumpulan bintang bermain mencapai %d. PPDB diterima %d anak baru; alumni terkonfirmasi %d. ' .
+        'Angka di atas berasal langsung dari basis data sekolah dan dapat diverifikasi melalui jejak audit — ' .
+        'laporan ini disusun tanpa klaim yang tidak dapat diperiksa.',
+        $sem, $s['periode']['tahun_ajaran'],
+        $s['murid_aktif'], $s['staf'],
+        number_format((float)$k['persen'], 1, ',', '.'), $k['total'], $k['HADIR'], $k['SAKIT'], $k['IZIN'], $k['ALPHA'],
+        $s['karya_terbit'], $s['prestasi'], $s['rpph_disusun'],
+        number_format((int)$s['pesan_keluarga'], 0, ',', '.'),
+        $s['bintang_total'], $s['ppdb_diterima'], $s['alumni_terkonfirmasi']
+    );
 }
 
 // =====================================================
@@ -1339,6 +1456,23 @@ case 'data_kepala': {
         // tabel Fase 6 belum termigrasi — KPI tetap tampil
     }
 
+    // Fase 9 — KPI Warisan & Replikasi (alumni menunggu, arsip, dewan aktif).
+    // Dijaga try-catch demi instalasi pra-migrasi.
+    $alumniMenunggu = 0;
+    $alumniTerkonfirmasi = 0;
+    $arsipJumlah = 0;
+    $dewanAktif = 0;
+    $mitraAktif = 0;
+    try {
+        $alumniMenunggu = (int)$pdo->query("SELECT COUNT(*) FROM alumni WHERE status = 'MENUNGGU'")->fetchColumn();
+        $alumniTerkonfirmasi = (int)$pdo->query("SELECT COUNT(*) FROM alumni WHERE status = 'TERKONFIRMASI'")->fetchColumn();
+        $arsipJumlah = (int)$pdo->query('SELECT COUNT(*) FROM arsip_kejadian')->fetchColumn();
+        $dewanAktif = (int)$pdo->query('SELECT COUNT(*) FROM dewan_penasihat WHERE aktif = 1')->fetchColumn();
+        $mitraAktif = (int)$pdo->query('SELECT COUNT(*) FROM mitra_api WHERE aktif = 1')->fetchColumn();
+    } catch (Throwable $e) {
+        // tabel Fase 9 belum termigrasi — KPI tetap tampil
+    }
+
     // Fase 4 — Manajemen Guru (Roadmap #51): rekap aktivitas staf 30 hari terakhir.
     $batas30 = tambah_hari($hari, -30);
     $staf = $pdo->query('SELECT id, nama, peran, posisi, emoji, aktif FROM guru')->fetchAll(PDO::FETCH_ASSOC);
@@ -1377,6 +1511,8 @@ case 'data_kepala': {
             'ppdb_total' => $ppdbTotal, 'ppdb_menunggu' => $ppdbMenunggu, 'ppdb_diterima' => $ppdbDiterima,
             'risiko_aktif' => $risikoAktif, 'risiko_kritis' => $risikoKritis, 'risiko_lewat' => $risikoLewat,
             'kurasi_menunggu' => $kurasiMenunggu, 'aktivitas_kurasi' => $aktivitasKurasi,
+            'alumni_menunggu' => $alumniMenunggu, 'alumni_terkonfirmasi' => $alumniTerkonfirmasi,
+            'arsip_jumlah' => $arsipJumlah, 'dewan_aktif' => $dewanAktif, 'mitra_aktif' => $mitraAktif,
         ],
         'tema_minggu' => $temaMinggu,
         'staf' => $staf,
@@ -2589,6 +2725,527 @@ case 'privasi_anonim': {
         gagal('Tulis ulang nama lengkap Ananda persis sebagai konfirmasi.');
     }
     sukses(anonim_siswa(db(), $siswaId, $g['nama']));
+}
+
+// ---------- PUBLIK: alumni daftar (#94) ----------
+case 'alumni_daftar': {
+    rate_cegat('alumni_daftar', 5, 3600, 'Terlalu banyak pendaftaran alumni dari perangkat ini. Coba lagi satu jam lagi, ya.');
+    $b = body_json();
+    $namaAnak = trim((string)($b['nama_anak'] ?? ''));
+    $tahun = trim((string)($b['tahun_lulus'] ?? ''));
+    $wali = trim((string)($b['nama_wali'] ?? ''));
+    $telepon = trim((string)($b['telepon'] ?? ''));
+    $pesan = mb_substr(trim((string)($b['pesan'] ?? '')), 0, 500);
+    if (mb_strlen($namaAnak) < 2 || mb_strlen($namaAnak) > 100) gagal('Nama alumni wajib diisi (2–100 karakter).');
+    if (!preg_match('/^(19|20)\d{2}$/', $tahun)) gagal('Tahun lulus diisi empat digit, misalnya 2024.');
+    if ((int)$tahun > (int)zona_wib()->format('Y')) gagal('Tahun lulus tidak mungkin di masa depan.');
+    if (mb_strlen($wali) < 2 || mb_strlen($wali) > 100) gagal('Nama wali wajib diisi.');
+    if ($telepon !== '' && !preg_match('/^[0-9+\-\s()]{8,25}$/', $telepon)) gagal('Nomor telepon tidak sah.');
+    $pdo = db();
+    $pdo->prepare('INSERT INTO alumni (id, nama_anak, tahun_lulus, nama_wali, telepon, pesan, status) VALUES (?,?,?,?,?,?,?)')
+        ->execute([uid(), $namaAnak, $tahun, $wali, $telepon !== '' ? ra_enc($telepon) : '', $pesan, 'MENUNGGU']);
+    catat_audit('alumni_daftar', mb_substr($namaAnak, 0, 60));
+    sukses(['pesan' => 'Terima kasih! Data alumni Anda masuk antrean — kepala sekolah akan memverifikasi sebaik-baiknya.']);
+}
+
+// ---------- PUBLIK: open API mitra (#95) ----------
+case 'mitra_publik': {
+    $token = (string)($_SERVER['HTTP_X_MITRA_TOKEN'] ?? $_GET['token'] ?? '');
+    if ($token === '') gagal('Token mitra wajib di header X-Mitra-Token.', 401);
+    rate_cegat('mitra_api', 120, 3600, 'Batas permintaan API mitra tercapai (120/jam).');
+    $pdo = db();
+    $hash = hash('sha256', $token);
+    $q = $pdo->prepare('SELECT id, nama FROM mitra_api WHERE token_hash = ? AND aktif = 1');
+    $q->execute([$hash]);
+    $m = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$m) gagal('Token mitra tidak dikenal atau sudah nonaktif.', 403);
+    $pdo->prepare('UPDATE mitra_api SET terakhir_pakai = ? WHERE id = ?')
+        ->execute([zona_wib()->format('Y-m-d H:i:s'), $m['id']]);
+    // hanya statistik agregat publik — tidak ada data pribadi anak
+    $stat = [
+        'murid_aktif' => (int)$pdo->query('SELECT COUNT(*) FROM siswa WHERE aktif=1')->fetchColumn(),
+        'staf'        => (int)$pdo->query('SELECT COUNT(*) FROM guru WHERE aktif=1')->fetchColumn(),
+        'karya_terbit' => (int)$pdo->query("SELECT COUNT(*) FROM karya WHERE status = 'DISETUJUI'")->fetchColumn(),
+        'bintang_total' => (int)$pdo->query('SELECT COALESCE(SUM(bintang),0) FROM siswa')->fetchColumn(),
+        'materi'      => (int)$pdo->query('SELECT COUNT(*) FROM materi')->fetchColumn(),
+    ];
+    $arsipPublik = [];
+    try {
+        $arsipPublik = $pdo->query('SELECT tanggal, jenis, judul FROM arsip_kejadian WHERE publik = 1 ORDER BY tanggal DESC LIMIT 10')->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+        // tabel Fase 9 belum ada — kirim tanpa arsip
+    }
+    sukses([
+        'lembaga' => ['nama' => 'RA AL-MUNAWWAROH', 'domain' => 'almunawwaroh.web.id'],
+        'mitra'   => $m['nama'],
+        'versi'   => versi_aplikasi(),
+        'statistik' => $stat,
+        'roadmap' => ringkas_roadmap(),
+        'arsip_publik' => $arsipPublik,
+        'waktu'   => zona_wib()->format('Y-m-d H:i:s'),
+    ]);
+}
+
+// ---------- KEPALA: data lengkap tab Warisan ----------
+case 'data_warisan': {
+    $g = butuh_staf('kepala');
+    $pdo = db();
+
+    $arsip = $pdo->query('SELECT * FROM arsip_kejadian ORDER BY tanggal DESC, dibuat_pada DESC LIMIT 100')->fetchAll(PDO::FETCH_ASSOC);
+    $piagam = $pdo->query('SELECT id, nomor, judul, isi, diubah_oleh FROM piagam_pasal ORDER BY nomor')->fetchAll(PDO::FETCH_ASSOC);
+    $alumni = $pdo->query('SELECT id, nama_anak, tahun_lulus, nama_wali, pesan, status, verifikator, dibuat_pada FROM alumni ORDER BY dibuat_pada DESC LIMIT 200')->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($alumni as &$a) {
+        // telepon tidak diikutkan di daftar — hanya lewat ekspor resmi
+        unset($a['telepon']);
+    }
+    unset($a);
+    $mitra = $pdo->query('SELECT id, nama, aktif, terakhir_pakai, dibuat_pada FROM mitra_api ORDER BY dibuat_pada DESC')->fetchAll(PDO::FETCH_ASSOC);
+    $mutu = $pdo->query('SELECT id, kuartal, tahun, butir, skor, catatan, penilai, dibuat_pada FROM mutu_kuartal ORDER BY dibuat_pada DESC LIMIT 12')->fetchAll(PDO::FETCH_ASSOC);
+    $benchmark = $pdo->query('SELECT kode, negara, bendera, praktik, pertanyaan, urutan FROM benchmark_negara ORDER BY urutan')->fetchAll(PDO::FETCH_ASSOC);
+    $benchCatatan = $pdo->query('SELECT c.id, c.kode_negara, n.negara, n.bendera, c.tanggal, c.temuan, c.tindak_lanjut, c.pembuat FROM benchmark_catatan c LEFT JOIN benchmark_negara n ON n.kode = c.kode_negara ORDER BY c.tanggal DESC LIMIT 100')->fetchAll(PDO::FETCH_ASSOC);
+    $dewan = $pdo->query('SELECT * FROM dewan_penasihat ORDER BY aktif DESC, nama')->fetchAll(PDO::FETCH_ASSOC);
+    $notulen = $pdo->query('SELECT * FROM dewan_notulen ORDER BY tanggal DESC LIMIT 50')->fetchAll(PDO::FETCH_ASSOC);
+    $dampak = $pdo->query('SELECT id, tahun_ajaran, semester, narasi, penyusun, dibuat_pada FROM dampak_tahunan ORDER BY dibuat_pada DESC LIMIT 12')->fetchAll(PDO::FETCH_ASSOC);
+    $tinjauan = $pdo->query('SELECT id, tahun, refleksi, pelajaran, arah_v2, penyusun, dibuat_pada FROM tinjauan_strategis ORDER BY tahun DESC, dibuat_pada DESC LIMIT 5')->fetchAll(PDO::FETCH_ASSOC);
+
+    // jumlah baris per tabel inti — pratinjau sebelum ekspor (#89)
+    $statistikEkspor = [];
+    foreach (TABEL_EKSPOR as $t) {
+        try {
+            $statistikEkspor[$t] = (int)$pdo->query("SELECT COUNT(*) FROM {$t}")->fetchColumn();
+        } catch (Throwable $e) {
+            $statistikEkspor[$t] = null; // tabel tidak ada (instalasi lama) — dilewati saat ekspor
+        }
+    }
+
+    sukses([
+        'kepala' => ['nama' => $g['nama']],
+        'hari_ini' => hari_ini(),
+        'arsip' => $arsip,
+        'piagam' => $piagam,
+        'alumni' => $alumni,
+        'mitra' => $mitra,
+        'mutu' => $mutu,
+        'butir_mutu' => BUTIR_MUTU,
+        'benchmark' => $benchmark,
+        'benchmark_catatan' => $benchCatatan,
+        'dewan' => $dewan,
+        'notulen' => $notulen,
+        'dampak' => $dampak,
+        'tinjauan' => $tinjauan,
+        'statistik_ekspor' => $statistikEkspor,
+        'skor_keamanan' => skor_keamanan($pdo)['skor'] ?? null,
+        'versi' => versi_aplikasi(),
+    ]);
+}
+
+// ---------- KEPALA: arsip institusi (#90) ----------
+case 'arsip_tambah': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $tanggal = trim((string)($b['tanggal'] ?? ''));
+    $jenis = trim((string)($b['jenis'] ?? 'Lainnya'));
+    $judul = trim((string)($b['judul'] ?? ''));
+    $narasi = trim((string)($b['narasi'] ?? ''));
+    $publik = !empty($b['publik']) ? 1 : 0;
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) gagal('Tanggal tidak sah.');
+    if (!in_array($jenis, JENIS_ARSIP, true)) $jenis = 'Lainnya';
+    if (mb_strlen($judul) < 3 || mb_strlen($judul) > 150) gagal('Judul momen wajib 3–150 karakter.');
+    if (mb_strlen($narasi) < 3 || mb_strlen($narasi) > 2000) gagal('Narasi wajib 3–2000 karakter.');
+    db()->prepare('INSERT INTO arsip_kejadian (id, tanggal, jenis, judul, narasi, publik, pemilik) VALUES (?,?,?,?,?,?,?)')
+        ->execute([uid(), $tanggal, $jenis, $judul, $narasi, $publik, $g['nama']]);
+    catat_audit('arsip_tambah', mb_substr($judul, 0, 80));
+    sukses(['pesan' => 'Momen arsip tersimpan di memori institusi.']);
+}
+
+case 'arsip_publik': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $id = (string)($b['id'] ?? '');
+    $q = db()->prepare('SELECT publik FROM arsip_kejadian WHERE id = ?');
+    $q->execute([$id]);
+    $cur = $q->fetchColumn();
+    if ($cur === false) gagal('Momen arsip tidak ditemukan.', 404);
+    $baru = (int)$cur === 1 ? 0 : 1;
+    db()->prepare('UPDATE arsip_kejadian SET publik = ? WHERE id = ?')->execute([$baru, $id]);
+    catat_audit('arsip_publik', $id, ['publik' => $baru]);
+    sukses(['publik' => $baru]);
+}
+
+case 'arsip_hapus': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    db()->prepare('DELETE FROM arsip_kejadian WHERE id = ?')->execute([(string)($b['id'] ?? '')]);
+    catat_audit('arsip_hapus', (string)($b['id'] ?? ''));
+    sukses([]);
+}
+
+// ---------- KEPALA: piagam warisan (#91) ----------
+case 'piagam_simpan': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $pasal = $b['pasal'] ?? [];
+    if (!is_array($pasal) || !$pasal) gagal('Tidak ada pasal yang dikirim.');
+    $q = db()->prepare('UPDATE piagam_pasal SET judul = ?, isi = ?, diubah_oleh = ? WHERE id = ? AND nomor = ?');
+    $n = 0;
+    foreach ($pasal as $p) {
+        $judul = trim((string)($p['judul'] ?? ''));
+        $isi = trim((string)($p['isi'] ?? ''));
+        $nomor = (int)($p['nomor'] ?? 0);
+        if ($nomor < 1 || mb_strlen($judul) < 2 || mb_strlen($isi) < 2) continue;
+        $q->execute([mb_substr($judul, 0, 120), mb_substr($isi, 0, 1000), $g['nama'], (string)($p['id'] ?? ''), $nomor]);
+        $n++;
+    }
+    catat_audit('piagam_simpan', '', ['pasal' => $n]);
+    sukses(['pesan' => "Piagam Warisan Digital disunting ($n pasal)."]);
+}
+
+// ---------- KEPALA: jejaring alumni (#94) ----------
+case 'alumni_putuskan': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $id = (string)($b['id'] ?? '');
+    $status = strtoupper(trim((string)($b['status'] ?? '')));
+    if (!in_array($status, ['TERKONFIRMASI', 'DITOLAK'], true)) gagal('Keputusan alumni tidak sah.');
+    db()->prepare('UPDATE alumni SET status = ?, verifikator = ? WHERE id = ?')->execute([$status, $g['nama'], $id]);
+    catat_audit('alumni_' . strtolower($status), $id);
+    sukses([]);
+}
+
+case 'alumni_hapus': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    db()->prepare('DELETE FROM alumni WHERE id = ?')->execute([(string)($b['id'] ?? '')]);
+    catat_audit('alumni_hapus', (string)($b['id'] ?? ''));
+    sukses([]);
+}
+
+// ---------- KEPALA: open API mitra (#95) ----------
+case 'mitra_buat': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $nama = trim((string)($b['nama'] ?? ''));
+    if (mb_strlen($nama) < 3 || mb_strlen($nama) > 100) gagal('Nama mitra wajib 3–100 karakter.');
+    $pdo = db();
+    $token = 'ram_' . bin2hex(random_bytes(16));
+    $pdo->prepare('INSERT INTO mitra_api (id, nama, token_hash) VALUES (?,?,?)')
+        ->execute([uid(), $nama, hash('sha256', $token)]);
+    catat_audit('mitra_buat', mb_substr($nama, 0, 80));
+    sukses(['token' => $token, 'pesan' => 'Token dibuat. Simpan sekarang — token hanya tampil sekali ini saja.']);
+}
+
+case 'mitra_toggle': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $id = (string)($b['id'] ?? '');
+    $q = db()->prepare('SELECT aktif FROM mitra_api WHERE id = ?');
+    $q->execute([$id]);
+    $cur = $q->fetchColumn();
+    if ($cur === false) gagal('Mitra tidak ditemukan.', 404);
+    $baru = (int)$cur === 1 ? 0 : 1;
+    db()->prepare('UPDATE mitra_api SET aktif = ? WHERE id = ?')->execute([$baru, $id]);
+    catat_audit('mitra_toggle', $id, ['aktif' => $baru]);
+    sukses(['aktif' => $baru]);
+}
+
+case 'mitra_hapus': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    db()->prepare('DELETE FROM mitra_api WHERE id = ?')->execute([(string)($b['id'] ?? '')]);
+    catat_audit('mitra_hapus', (string)($b['id'] ?? ''));
+    sukses([]);
+}
+
+// ---------- KEPALA: sertifikasi mutu digital (#96) ----------
+case 'mutu_simpan': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $kuartal = strtoupper(trim((string)($b['kuartal'] ?? '')));
+    $tahun = (int)($b['tahun'] ?? 0);
+    $isi = $b['butir'] ?? [];
+    $catatan = mb_substr(trim((string)($b['catatan'] ?? '')), 0, 1000);
+    if (!preg_match('/^K[1-4]$/', $kuartal)) gagal('Kuartal diisi K1–K4.');
+    if ($tahun < 2024 || $tahun > 2100) gagal('Tahun tidak sah.');
+    if (!is_array($isi)) gagal('Butir penilaian tidak sah.');
+    $kotor = 0;
+    foreach (BUTIR_MUTU as $k => $label) {
+        if (!empty($isi[$k])) $kotor++;
+    }
+    $skorKeamanan = (int)(skor_keamanan(db())['skor'] ?? 0);
+    $skor = (int)min(100, round($kotor * 80 / count(BUTIR_MUTU) + $skorKeamanan * 20 / 100));
+    db()->prepare('INSERT INTO mutu_kuartal (id, kuartal, tahun, butir, skor, catatan, penilai) VALUES (?,?,?,?,?,?,?)')
+        ->execute([uid(), $kuartal, $tahun, json_encode($isi, JSON_UNESCAPED_UNICODE), $skor, $catatan, $g['nama']]);
+    catat_audit('mutu_simpan', $kuartal . ' ' . $tahun, ['skor' => $skor]);
+    sukses(['skor' => $skor, 'pesan' => 'Penilaian mutu kuartal tersimpan — skor ' . $skor . '/100.']);
+}
+
+// ---------- KEPALA: benchmark internasional (#97) ----------
+case 'benchmark_catat_tambah': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $kode = strtoupper(trim((string)($b['kode_negara'] ?? '')));
+    $temuan = trim((string)($b['temuan'] ?? ''));
+    $tindak = trim((string)($b['tindak_lanjut'] ?? ''));
+    $tanggal = trim((string)($b['tanggal'] ?? '')) ?: hari_ini();
+    $q = db()->prepare('SELECT COUNT(*) FROM benchmark_negara WHERE kode = ?');
+    $q->execute([$kode]);
+    if (!(int)$q->fetchColumn()) gagal('Kode negara tidak dikenal.');
+    if (mb_strlen($temuan) < 3 || mb_strlen($temuan) > 1000) gagal('Temuan wajib 3–1000 karakter.');
+    if (mb_strlen($tindak) < 3 || mb_strlen($tindak) > 1000) gagal('Tindak lanjut wajib 3–1000 karakter.');
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) $tanggal = hari_ini();
+    db()->prepare('INSERT INTO benchmark_catatan (id, kode_negara, tanggal, temuan, tindak_lanjut, pembuat) VALUES (?,?,?,?,?,?)')
+        ->execute([uid(), $kode, $tanggal, $temuan, $tindak, $g['nama']]);
+    catat_audit('benchmark_catat', $kode);
+    sukses(['pesan' => 'Catatan benchmark tersimpan.']);
+}
+
+case 'benchmark_catatan_hapus': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    db()->prepare('DELETE FROM benchmark_catatan WHERE id = ?')->execute([(string)($b['id'] ?? '')]);
+    catat_audit('benchmark_catatan_hapus', (string)($b['id'] ?? ''));
+    sukses([]);
+}
+
+// ---------- KEPALA: laporan dampak tahunan (#93) ----------
+case 'dampak_susun': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $ta = trim((string)($b['tahun_ajaran'] ?? ''));
+    $sem = (int)($b['semester'] ?? 0);
+    if (!preg_match('/^\d{4}\/\d{4}$/', $ta)) gagal('Format tahun ajaran: 2026/2027.');
+    if ($sem < 0 || $sem > 2) $sem = 0;
+    $stat = dampak_statistik(db(), $ta, $sem);
+    sukses(['stat' => $stat, 'narasi' => dampak_narasi($stat)]);
+}
+
+case 'dampak_simpan': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $ta = trim((string)($b['tahun_ajaran'] ?? ''));
+    $sem = (int)($b['semester'] ?? 0);
+    if (!preg_match('/^\d{4}\/\d{4}$/', $ta)) gagal('Format tahun ajaran: 2026/2027.');
+    if ($sem < 0 || $sem > 2) $sem = 0;
+    $stat = dampak_statistik(db(), $ta, $sem);
+    $narasi = mb_substr(trim((string)($b['narasi'] ?? '')) ?: dampak_narasi($stat), 0, 4000);
+    db()->prepare('INSERT INTO dampak_tahunan (id, tahun_ajaran, semester, data_json, narasi, penyusun) VALUES (?,?,?,?,?,?)')
+        ->execute([uid(), $ta, $sem, json_encode($stat, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $narasi, $g['nama']]);
+    catat_audit('dampak_simpan', $ta . ($sem ? ' S' . $sem : ''));
+    sukses(['pesan' => 'Laporan dampak tersimpan sebagai snapshot teraudit.']);
+}
+
+case 'dampak_hapus': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    db()->prepare('DELETE FROM dampak_tahunan WHERE id = ?')->execute([(string)($b['id'] ?? '')]);
+    catat_audit('dampak_hapus', (string)($b['id'] ?? ''));
+    sukses([]);
+}
+
+// ---------- KEPALA: dewan penasihat digital (#98) ----------
+case 'dewan_tambah': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $nama = trim((string)($b['nama'] ?? ''));
+    $keahlian = trim((string)($b['keahlian'] ?? ''));
+    $afiliasi = mb_substr(trim((string)($b['afiliasi'] ?? '')), 0, 120);
+    $peran = mb_substr(trim((string)($b['peran'] ?? '')), 0, 120);
+    if (mb_strlen($nama) < 2 || mb_strlen($nama) > 100) gagal('Nama anggota wajib 2–100 karakter.');
+    if (mb_strlen($keahlian) < 2 || mb_strlen($keahlian) > 120) gagal('Bidang keahlian wajib 2–120 karakter.');
+    db()->prepare('INSERT INTO dewan_penasihat (id, nama, keahlian, afiliasi, peran) VALUES (?,?,?,?,?)')
+        ->execute([uid(), $nama, $keahlian, $afiliasi, $peran]);
+    catat_audit('dewan_tambah', mb_substr($nama, 0, 80));
+    sukses(['pesan' => 'Anggota dewan penasihat ditambahkan.']);
+}
+
+case 'dewan_toggle': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $id = (string)($b['id'] ?? '');
+    $q = db()->prepare('SELECT aktif FROM dewan_penasihat WHERE id = ?');
+    $q->execute([$id]);
+    $cur = $q->fetchColumn();
+    if ($cur === false) gagal('Anggota tidak ditemukan.', 404);
+    $baru = (int)$cur === 1 ? 0 : 1;
+    db()->prepare('UPDATE dewan_penasihat SET aktif = ? WHERE id = ?')->execute([$baru, $id]);
+    catat_audit('dewan_toggle', $id, ['aktif' => $baru]);
+    sukses(['aktif' => $baru]);
+}
+
+case 'dewan_hapus': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    db()->prepare('DELETE FROM dewan_penasihat WHERE id = ?')->execute([(string)($b['id'] ?? '')]);
+    catat_audit('dewan_hapus', (string)($b['id'] ?? ''));
+    sukses([]);
+}
+
+case 'notulen_tambah': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $tanggal = trim((string)($b['tanggal'] ?? '')) ?: hari_ini();
+    $agenda = trim((string)($b['agenda'] ?? ''));
+    $ringkasan = trim((string)($b['ringkasan'] ?? ''));
+    $rekomendasi = mb_substr(trim((string)($b['rekomendasi'] ?? '')), 0, 2000);
+    if (mb_strlen($agenda) < 3 || mb_strlen($agenda) > 150) gagal('Agenda wajib 3–150 karakter.');
+    if (mb_strlen($ringkasan) < 3 || mb_strlen($ringkasan) > 2000) gagal('Ringkasan wajib 3–2000 karakter.');
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) $tanggal = hari_ini();
+    db()->prepare('INSERT INTO dewan_notulen (id, tanggal, agenda, ringkasan, rekomendasi, pembuat) VALUES (?,?,?,?,?,?)')
+        ->execute([uid(), $tanggal, $agenda, $ringkasan, $rekomendasi, $g['nama']]);
+    catat_audit('notulen_tambah', mb_substr($agenda, 0, 80));
+    sukses(['pesan' => 'Notulen rapat dewan tersimpan.']);
+}
+
+case 'notulen_hapus': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    db()->prepare('DELETE FROM dewan_notulen WHERE id = ?')->execute([(string)($b['id'] ?? '')]);
+    catat_audit('notulen_hapus', (string)($b['id'] ?? ''));
+    sukses([]);
+}
+
+// ---------- KEPALA: tinjauan strategis v2.0 (#99) ----------
+case 'tinjauan_simpan': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $tahun = (int)($b['tahun'] ?? 0);
+    $refleksi = trim((string)($b['refleksi'] ?? ''));
+    $pelajaran = mb_substr(trim((string)($b['pelajaran'] ?? '')), 0, 2000);
+    $arah = mb_substr(trim((string)($b['arah_v2'] ?? '')), 0, 2000);
+    if ($tahun < 2024 || $tahun > 2100) gagal('Tahun tinjauan tidak sah.');
+    if (mb_strlen($refleksi) < 10 || mb_strlen($refleksi) > 3000) gagal('Refleksi wajib 10–3000 karakter.');
+    db()->prepare('INSERT INTO tinjauan_strategis (id, tahun, refleksi, pelajaran, arah_v2, penyusun) VALUES (?,?,?,?,?,?)')
+        ->execute([uid(), $tahun, $refleksi, $pelajaran, $arah, $g['nama']]);
+    catat_audit('tinjauan_simpan', (string)$tahun);
+    sukses(['pesan' => 'Tinjauan strategis tersimpan — satu langkah menuju generasi kedua.']);
+}
+
+// ---------- KEPALA: ekspor data (#89) ----------
+case 'ekspor_data': {
+    $g = butuh_staf('kepala');
+    $pdo = db();
+    $hasil = [];
+    foreach (TABEL_EKSPOR as $t) {
+        if (!tabel_ada($t)) continue;
+        try {
+            $baris = $pdo->query("SELECT * FROM {$t}")->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            continue;
+        }
+        foreach (KOLOM_DEKRIPSI[$t] ?? [] as $kol) {
+            foreach ($baris as &$r) {
+                if (isset($r[$kol])) $r[$kol] = ra_dek((string)$r[$kol]);
+            }
+            unset($r);
+        }
+        $hasil[$t] = $baris;
+    }
+    $paket = [
+        'meta' => [
+            'lembaga' => 'RA AL-MUNAWWAROH',
+            'domain' => 'almunawwaroh.web.id',
+            'versi_aplikasi' => versi_aplikasi(),
+            'diekspor_pada' => zona_wib()->format('Y-m-d H:i:s'),
+            'diekspor_oleh' => $g['nama'],
+            'format' => 'JSON v1',
+            'kebijakan' => 'Data milik sekolah — simpan aman, jangan dibagikan tanpa keputusan resmi.',
+        ],
+        'tabel' => $hasil,
+    ];
+    $nama = 'ekspor-ra-almunawwaroh-' . hari_ini() . '.json';
+    $isi = json_encode($paket, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    catat_audit('ekspor_data', $nama, ['tabel' => count($hasil)]);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="' . $nama . '"');
+    header('Cache-Control: no-store');
+    echo $isi;
+    exit;
+}
+
+case 'ekspor_csv': {
+    $g = butuh_staf('kepala');
+    $b = body_json();
+    $tabel = strtolower(trim((string)($b['tabel'] ?? '')));
+    if (!in_array($tabel, TABEL_EKSPOR, true)) gagal('Tabel tidak termasuk daftar ekspor resmi.');
+    $pdo = db();
+    if (!tabel_ada($tabel)) gagal('Tabel belum tersedia di instalasi ini.');
+    $baris = $pdo->query("SELECT * FROM {$tabel}")->fetchAll(PDO::FETCH_ASSOC);
+    foreach (KOLOM_DEKRIPSI[$tabel] ?? [] as $kol) {
+        foreach ($baris as &$r) {
+            if (isset($r[$kol])) $r[$kol] = ra_dek((string)$r[$kol]);
+        }
+        unset($r);
+    }
+    $nama = 'ekspor-' . $tabel . '-' . hari_ini() . '.csv';
+    catat_audit('ekspor_csv', $nama, ['baris' => count($baris)]);
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="' . $nama . '"');
+    header('Cache-Control: no-store');
+    $out = fopen('php://output', 'w');
+    fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF)); // BOM agar Excel membaca UTF-8
+    if ($baris) {
+        fputcsv($out, array_keys($baris[0]), ';');
+        foreach ($baris as $r) {
+            fputcsv($out, array_map(fn($v) => $v === null ? '' : (string)$v, $r), ';');
+        }
+    } else {
+        fputcsv($out, ['(kosong — belum ada data)'], ';');
+    }
+    fclose($out);
+    exit;
+}
+
+// ---------- KEPALA: paket replikasi sekolah (#92) ----------
+case 'replikasi_paket': {
+    $g = butuh_staf('kepala');
+    $pdo = db();
+    // Paket berisi KESEPAKATAN & KONTEN TERKURASI saja — nol data anak/staf.
+    $pilih = ['peta_tema', 'faq', 'doa', 'benchmark_negara', 'piagam_pasal'];
+    $konten = [];
+    foreach ($pilih as $t) {
+        if (!tabel_ada($t)) continue;
+        try {
+            $konten[$t] = $pdo->query("SELECT * FROM {$t}")->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            $konten[$t] = [];
+        }
+    }
+    // konten anak hanya yang SUDAH DIKURASI (gerbang dua mata tetap dihormati)
+    foreach (['aktivitas', 'konten_islami', 'sains_mini', 'ebook_cerita', 'bank_lagu'] as $t) {
+        if (!tabel_ada($t)) continue;
+        try {
+            $q = $pdo->prepare("SELECT * FROM {$t} WHERE kurasi = 'DIKURASI'");
+            $q->execute();
+            $konten[$t] = $q->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            $konten[$t] = [];
+        }
+    }
+    $paket = [
+        'meta' => [
+            'paket' => 'Mode Replikasi Sekolah — RA AL-MUNAWWAROH OS',
+            'versi' => versi_aplikasi(),
+            'dibuat' => zona_wib()->format('Y-m-d H:i:s'),
+            'oleh' => $g['nama'],
+            'kebijakan' => 'Tanpa data anak, tanpa data staf, tanpa kredensial. Konten hanya yang terkurasi.',
+        ],
+        'konten' => $konten,
+        'petunjuk' => [
+            '1. Unduh paket ini dan simpan bersama paket aplikasi (25-DIGITAL/app-web).',
+            '2. Instal aplikasi di hosting sekolah replika (lihat PANDUAN-INSTALASI-CPANEL.txt).',
+            '3. Isi identitas sekolah replika di config.php — bukan menyalin identitas RA AL-MUNAWWAROH.',
+            '4. Baca Piagam Warisan Digital di paket — nilai tidak boleh ditawar saat mereplikasi.',
+            '5. Kurasi ulang seluruh konten sesuai konteks lokal sebelum ditayangkan kepada anak.',
+            '6. Sebutkan asal sistem dengan hormat; berbagi kembali perbaikan Anda adalah bagian dari piagam pasal 7.',
+        ],
+    ];
+    $nama = 'paket-replikasi-ra-almunawwaroh-' . hari_ini() . '.json';
+    catat_audit('replikasi_paket', $nama);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="' . $nama . '"');
+    header('Cache-Control: no-store');
+    echo json_encode($paket, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
 }
 
 default:

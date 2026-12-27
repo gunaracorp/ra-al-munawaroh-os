@@ -9,14 +9,14 @@ declare(strict_types=1);
 
 /**
  * Satu-satunya sumber kebenaran versi aplikasi (v1.9.2).
- * Dipakai: seed (instalasi baru), migrasi versi (pastikan_fase8),
+ * Dipakai: seed (instalasi baru), migrasi versi (pastikan_fase8/fase9),
  * status.php (fallback), dan tampilan installer.
  * Saat naik versi, cukup ubah angka di sini — pengaturan.versi di database
  * otomatis disinkronkan saat situs dibuka.
  */
 function versi_aplikasi(): string
 {
-    return '1.9.3';
+    return '2.0.0';
 }
 
 /** Kolom waktu pembuatan per driver. */
@@ -517,6 +517,151 @@ function skema_tabel(): array
             catatan VARCHAR(200) DEFAULT ''
         )
         ; CREATE INDEX idx_privasi_siswa ON persetujuan_privasi (siswa_id, jenis)",
+
+        // ===== FASE 9 — WARISAN & REPLIKASI (Roadmap #89–#99) =====
+
+        // #89 Ekspor & Portabilitas Data — tanpa tabel: ekspor dibangun
+        // langsung dari tabel inti (lihat aksi ekspor_data/ekspor_csv).
+
+        // #90 Arsip Institusi Digital — memori kelembagaan 100 tahun.
+        // publik=1 tampil di landing (momen yang boleh dibaca umum).
+        'arsip_kejadian' => "CREATE TABLE arsip_kejadian (
+            id VARCHAR(32) PRIMARY KEY,
+            tanggal DATE NOT NULL,
+            jenis VARCHAR(30) NOT NULL,
+            judul VARCHAR(150) NOT NULL,
+            narasi TEXT NOT NULL,
+            publik INTEGER DEFAULT 0,
+            pemilik VARCHAR(100) DEFAULT '',
+            {$w('dibuat_pada')}
+        )
+        ; CREATE INDEX idx_arsip_tanggal ON arsip_kejadian (tanggal)
+        ; CREATE INDEX idx_arsip_publik ON arsip_kejadian (publik, tanggal)",
+
+        // #91 Piagam Warisan Digital — nilai yang wajib dijaga lintas
+        // generasi pengelola; pasal dapat disunting kepala sekolah.
+        'piagam_pasal' => "CREATE TABLE piagam_pasal (
+            id VARCHAR(32) PRIMARY KEY,
+            nomor INTEGER NOT NULL,
+            judul VARCHAR(120) NOT NULL,
+            isi TEXT NOT NULL,
+            diubah_oleh VARCHAR(100) DEFAULT '',
+            {$w('dibuat_pada')}
+        )",
+
+        // #94 Jejaring Alumni — kontak wali tersimpan TERENKRIPSI (AES-256,
+        // pola sama dengan PPDB). status: MENUNGGU → TERKONFIRMASI / DITOLAK.
+        // Hanya nama + tahun alumni TERKONFIRMASI yang tampil publik.
+        'alumni' => "CREATE TABLE alumni (
+            id VARCHAR(32) PRIMARY KEY,
+            nama_anak VARCHAR(100) NOT NULL,
+            tahun_lulus VARCHAR(9) NOT NULL,
+            nama_wali VARCHAR(100) NOT NULL,
+            telepon VARCHAR(255) DEFAULT '',
+            pesan TEXT DEFAULT '',
+            status VARCHAR(16) DEFAULT 'MENUNGGU',
+            verifikator VARCHAR(100) DEFAULT '',
+            {$w('dibuat_pada')}
+        )
+        ; CREATE INDEX idx_alumni_status ON alumni (status, tahun_lulus)",
+
+        // #95 Open API Mitra — token integrasi aman untuk mitra terpilih.
+        // Token asli hanya tampil SEKALI saat dibuat; database menyimpan hash.
+        'mitra_api' => "CREATE TABLE mitra_api (
+            id VARCHAR(32) PRIMARY KEY,
+            nama VARCHAR(100) NOT NULL,
+            token_hash VARCHAR(64) NOT NULL,
+            aktif INTEGER DEFAULT 1,
+            terakhir_pakai VARCHAR(19) DEFAULT '',
+            {$w('dibuat_pada')}
+        )",
+
+        // #96 Sertifikasi Mutu Digital — penilaian mandiri 8 butir tiap
+        // kuartal; skor otomatis digabung dengan skor keamanan sistem.
+        'mutu_kuartal' => "CREATE TABLE mutu_kuartal (
+            id VARCHAR(32) PRIMARY KEY,
+            kuartal VARCHAR(12) NOT NULL,
+            tahun INTEGER NOT NULL,
+            butir TEXT NOT NULL,
+            skor INTEGER DEFAULT 0,
+            catatan TEXT DEFAULT '',
+            penilai VARCHAR(100) DEFAULT '',
+            {$w('dibuat_pada')}
+        )
+        ; CREATE INDEX idx_mutu_kuartal ON mutu_kuartal (tahun, kuartal)",
+
+        // #97 Benchmark Internasional — kartu praktik terbaik 10 negara +
+        // catatan refleksi & tindak lanjut kepala sekolah.
+        'benchmark_negara' => "CREATE TABLE benchmark_negara (
+            id VARCHAR(32) PRIMARY KEY,
+            kode VARCHAR(4) NOT NULL,
+            negara VARCHAR(50) NOT NULL,
+            bendera VARCHAR(8) DEFAULT '',
+            praktik TEXT NOT NULL,
+            pertanyaan TEXT NOT NULL,
+            urutan INTEGER DEFAULT 0,
+            {$w('dibuat_pada')}
+        )",
+
+        'benchmark_catatan' => "CREATE TABLE benchmark_catatan (
+            id VARCHAR(32) PRIMARY KEY,
+            kode_negara VARCHAR(4) NOT NULL,
+            tanggal DATE NOT NULL,
+            temuan TEXT NOT NULL,
+            tindak_lanjut TEXT NOT NULL,
+            pembuat VARCHAR(100) DEFAULT '',
+            {$w('dibuat_pada')}
+        )
+        ; CREATE INDEX idx_bench_negara ON benchmark_catatan (kode_negara, tanggal)",
+
+        // #93 Laporan Dampak Tahunan — snapshot statistik otomatis per
+        // tahun ajaran (disimpan sebagai JSON agar jujur & teraudit).
+        'dampak_tahunan' => "CREATE TABLE dampak_tahunan (
+            id VARCHAR(32) PRIMARY KEY,
+            tahun_ajaran VARCHAR(9) NOT NULL,
+            semester INTEGER NOT NULL DEFAULT 0,
+            data_json TEXT NOT NULL,
+            narasi TEXT DEFAULT '',
+            penyusun VARCHAR(100) DEFAULT '',
+            {$w('dibuat_pada')}
+        )
+        ; CREATE INDEX idx_dampak_ajaran ON dampak_tahunan (tahun_ajaran)",
+
+        // #98 Dewan Penasihat Digital — pakar lintas bidang yang mendampingi
+        // lembaga; aktif=0 berarti selesai masa bakti (bukan dihapus).
+        'dewan_penasihat' => "CREATE TABLE dewan_penasihat (
+            id VARCHAR(32) PRIMARY KEY,
+            nama VARCHAR(100) NOT NULL,
+            keahlian VARCHAR(120) NOT NULL,
+            afiliasi VARCHAR(120) DEFAULT '',
+            peran VARCHAR(120) DEFAULT '',
+            aktif INTEGER DEFAULT 1,
+            {$w('dibuat_pada')}
+        )",
+
+        'dewan_notulen' => "CREATE TABLE dewan_notulen (
+            id VARCHAR(32) PRIMARY KEY,
+            tanggal DATE NOT NULL,
+            agenda VARCHAR(150) NOT NULL,
+            ringkasan TEXT NOT NULL,
+            rekomendasi TEXT DEFAULT '',
+            pembuat VARCHAR(100) DEFAULT '',
+            {$w('dibuat_pada')}
+        )
+        ; CREATE INDEX idx_notulen_tanggal ON dewan_notulen (tanggal)",
+
+        // #99 Tinjauan Strategis & v2.0 — refleksi tahunan menuju generasi
+        // kedua supra-sistem (satu baris aktif: terbaru).
+        'tinjauan_strategis' => "CREATE TABLE tinjauan_strategis (
+            id VARCHAR(32) PRIMARY KEY,
+            tahun INTEGER NOT NULL,
+            refleksi TEXT NOT NULL,
+            pelajaran TEXT DEFAULT '',
+            arah_v2 TEXT DEFAULT '',
+            penyusun VARCHAR(100) DEFAULT '',
+            {$w('dibuat_pada')}
+        )
+        ; CREATE INDEX idx_tinjauan_tahun ON tinjauan_strategis (tahun)",
     ];
 }
 
@@ -809,5 +954,73 @@ function pastikan_fase4(): void
             $dipakai[] = $kode;
             $qIsi->execute([$kode, $idSiswa]);
         }
+    }
+}
+
+/**
+ * Fase 9 — migrasi tambahan yang aman untuk instalasi lama (v2.0.0).
+ * Aditif & idempoten: sepuluh tabel Warisan & Replikasi (arsip_kejadian,
+ * piagam_pasal, alumni, mitra_api, mutu_kuartal, benchmark_negara,
+ * benchmark_catatan, dampak_tahunan, dewan_penasihat, dewan_notulen,
+ * tinjauan_strategis) dibuat bila belum ada; konten statis (7 pasal
+ * piagam, 10 kartu benchmark, arsip momen faktual) diisi bila masih
+ * kosong. Data lama tidak pernah diubah/dihapus. Dipanggil dari
+ * api.php & index.php — sekali per proses.
+ */
+function pastikan_fase9(): void
+{
+    static $sudah = false;
+    if ($sudah) return;
+    $sudah = true;
+
+    $pdo = db();
+
+    if (!tabel_ada('siswa')) {
+        return; // belum terpasang sama sekali — install.php yang mengurus
+    }
+
+    // Satu tabel penanda: bila `piagam_pasal` ada dan berisi, seluruh Fase 9
+    // (tabel + konten statis) sudah terpasang — biaya nol per proses berikutnya.
+    if (tabel_ada('piagam_pasal')) {
+        $n = (int)$pdo->query('SELECT COUNT(*) FROM piagam_pasal')->fetchColumn();
+        if ($n > 0) {
+            fasen9_sinkron_roadmap($pdo);
+            return;
+        }
+    }
+
+    // Definisi CREATE TABLE Fase 9 diambil langsung dari skema resmi.
+    require_once __DIR__ . '/seed.php'; // agar seed_fase9() tersedia
+    $tabelFase9 = ['arsip_kejadian', 'piagam_pasal', 'alumni', 'mitra_api',
+        'mutu_kuartal', 'benchmark_negara', 'benchmark_catatan',
+        'dampak_tahunan', 'dewan_penasihat', 'dewan_notulen', 'tinjauan_strategis'];
+    foreach ($tabelFase9 as $nama) {
+        if (tabel_ada($nama)) continue;
+        // satu entri bisa berisi beberapa perintah (tabel + indeks) — pisah aman
+        foreach (array_filter(array_map('trim', explode(';', skema_tabel()[$nama]))) as $perintah) {
+            if ($perintah !== '') {
+                $pdo->exec($perintah);
+            }
+        }
+    }
+
+    seed_fase9($pdo);
+    fasen9_sinkron_roadmap($pdo);
+}
+
+/**
+ * Sinkronisasi status pelacak Roadmap 99 dengan keadaan aplikasi v2.0.0:
+ * langkah #1–#88 (Fase 1–8) kini benar-benar hidup dalam kode, sehingga
+ * statusnya dinaikkan menjadi SELESAI; langkah #89 (Fase 9) BERJALAN.
+ * Idempoten & tidak pernah menurunkan status SELESAI yang ditandai manual.
+ */
+function fasen9_sinkron_roadmap(PDO $pdo): void
+{
+    try {
+        if (!tabel_ada('roadmap_99')) return;
+        $pdo->exec("UPDATE roadmap_99 SET status = 'SELESAI' WHERE id <= 88 AND status <> 'SELESAI'");
+        $pdo->exec("UPDATE roadmap_99 SET status = 'BERJALAN' WHERE id = 89 AND status <> 'SELESAI'");
+    } catch (Throwable $e) {
+        // pelacak tidak boleh memutus halaman
     }
 }

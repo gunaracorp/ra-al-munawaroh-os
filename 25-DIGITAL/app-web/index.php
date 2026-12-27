@@ -31,6 +31,7 @@ try {
             pastikan_fase6();
             pastikan_fase7();
             pastikan_fase8();
+            pastikan_fase9(); // Fase 9 — Warisan & Replikasi (Roadmap #89–#99)
         } catch (Throwable $e) {
             // dibiarkan diam — halaman tetap tampil
         }
@@ -75,6 +76,21 @@ try {
     $cobaMuat = false;
 }
 $perluInstal = !$cobaMuat;
+
+// Fase 9 — data publik Warisan & Replikasi (arsip publik, alumni terkonfirmasi,
+// piagam). Tanpa data pribadi anak: alumni hanya nama + tahun terkonfirmasi.
+$arsipPublik = [];
+$alumniPublik = [];
+$piagamPublik = [];
+try {
+    if (tabel_ada('arsip_kejadian')) {
+        $arsipPublik = db()->query('SELECT tanggal, jenis, judul, narasi FROM arsip_kejadian WHERE publik = 1 ORDER BY tanggal DESC LIMIT 5')->fetchAll(PDO::FETCH_ASSOC);
+        $alumniPublik = db()->query("SELECT nama_anak, tahun_lulus FROM alumni WHERE status = 'TERKONFIRMASI' ORDER BY tahun_lulus DESC, nama_anak LIMIT 24")->fetchAll(PDO::FETCH_ASSOC);
+        $piagamPublik = db()->query('SELECT nomor, judul, isi FROM piagam_pasal ORDER BY nomor')->fetchAll(PDO::FETCH_ASSOC);
+    }
+} catch (Throwable $e) {
+    // tabel Fase 9 belum termigrasi — seksi tetap tampil dengan konten statis
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -136,6 +152,7 @@ $perluInstal = !$cobaMuat;
         <a href="#dunia">10 Sistem Dunia</a>
         <a href="#program">Program</a>
         <a href="#roadmap">Roadmap 99</a>
+        <a href="#warisan">Warisan</a>
         <a href="#kontak">Kontak</a>
       </div>
       <button class="tombol tombol-utama tombol-mini" id="btnPortal">✦ Masuk Portal</button>
@@ -435,6 +452,83 @@ $perluInstal = !$cobaMuat;
     </section>
     <?php endif; ?>
 
+    <!-- ================= WARISAN & REPLIKASI (Fase 9 — Roadmap #89–#99) ================= -->
+    <section class="seksi" id="warisan">
+      <div class="konten">
+        <div class="kop-judul">
+          <span class="senar">Warisan &amp; Replikasi</span>
+          <h2>Arah yang Jelas, Warisan yang Nyata</h2>
+          <p>Nilai yang kami jaga lintas generasi, memori lembaga yang terdokumentasi,
+          dan berbagi berkualitas bagi RA lain yang ingin meniru — dengan izin dan adab.</p>
+        </div>
+        <div class="grid-2">
+          <div class="kaca spektrum">
+            <h3 style="margin-bottom:12px">📜 Piagam Warisan Digital</h3>
+            <p style="color:var(--redup);font-size:.86rem;margin-bottom:12px">
+              Tujuh pasal yang wajib dijaga setiap generasi pengelola — dari <i>Anak Utama</i>
+              hingga <i>Berbagi &amp; Mewariskan</i>. Dokumen lengkap tersedia di sekolah.
+            </p>
+            <?php if ($piagamPublik): ?>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <?php foreach (array_slice($piagamPublik, 0, 3) as $p): ?>
+              <div style="padding:10px 14px;border-radius:12px;background:rgba(7,91,63,.06);border:1px solid rgba(7,91,63,.18)">
+                <b style="color:var(--amber);font-size:.85rem">Pasal <?= (int)$p['nomor'] ?> — <?= e($p['judul']) ?></b>
+                <p style="color:var(--redup);font-size:.8rem;margin-top:4px"><?= e(mb_substr($p['isi'], 0, 110)) ?>…</p>
+              </div>
+              <?php endforeach; ?>
+            </div>
+            <p style="color:var(--redup);font-size:.78rem;margin-top:8px">+ <?= max(0, count($piagamPublik) - 3) ?> pasal lainnya dalam dokumen lengkap.</p>
+            <?php endif; ?>
+          </div>
+          <div class="kaca spektrum">
+            <h3 style="margin-bottom:12px">🏛 Memori Institusi — Momen Terpilih</h3>
+            <?php if ($arsipPublik): ?>
+              <?php foreach ($arsipPublik as $a): ?>
+              <div style="padding:9px 0;border-bottom:1px dashed rgba(120,150,140,.3)">
+                <b style="font-size:.87rem"><?= e($a['judul']) ?></b>
+                <p style="color:var(--redup);font-size:.8rem;margin-top:3px">📅 <?= tanggal_indo($a['tanggal'], false) ?> · <?= e($a['jenis']) ?></p>
+              </div>
+              <?php endforeach; ?>
+            <?php else: ?>
+              <p style="color:var(--redup);font-size:.85rem">Arsip momen institusi sedang disusun — catatan publik akan tayang di sini.</p>
+            <?php endif; ?>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top:22px">
+          <div class="kaca">
+            <h3 style="margin-bottom:10px">🎓 Jejaring Alumni</h3>
+            <?php if ($alumniPublik): ?>
+            <p style="color:var(--redup);font-size:.85rem;line-height:2">
+              <?= implode(' · ', array_map(fn($a) => e($a['nama_anak']) . ' (' . e($a['tahun_lulus']) . ')', array_slice($alumniPublik, 0, 8))) ?><?= count($alumniPublik) > 8 ? ' …' : '' ?>
+            </p>
+            <p style="color:var(--redup);font-size:.78rem;margin-top:8px">Hanya alumni terverifikasi yang tayang — tanpa kontak pribadi.</p>
+            <?php else: ?>
+            <p style="color:var(--redup);font-size:.85rem">Keluarga besar kami sedang dibangun. Alumni RA AL-MUNAWWAROH dipersilakan mendaftar — hanya nama &amp; tahun yang tampil publik setelah diverifikasi sekolah.</p>
+            <?php endif; ?>
+            <button class="tombol tombol-utama tombol-mini" id="btnAlumniDaftar" style="margin-top:14px">🎓 Daftar Alumni</button>
+          </div>
+          <div class="kaca">
+            <h3 style="margin-bottom:10px">🧳 Replikasi Berkualitas</h3>
+            <p style="color:var(--redup);font-size:.85rem">
+              RA lain yang ingin meniru sistem ini dapat meminta <b>paket replikasi</b>:
+              peta kurikulum, bank aktivitas terkurasi, FAQ, doa, dan Piagam Warisan —
+              tanpa data anak. Sistem ini punya arsitektur RAM-360 dan buku-buku induknya
+              di dokumentasi terbuka.
+            </p>
+            <p style="color:var(--cyan);font-size:.8rem;margin-top:8px">Hubungi sekolah untuk pendampingan adopsi.</p>
+          </div>
+          <div class="kaca">
+            <h3 style="margin-bottom:10px">🔒 Amanah Data</h3>
+            <p style="color:var(--redup);font-size:.85rem">
+              Data milik sekolah: bisa diekspor penuh kapan saja (Roadmap #89),
+              dijaga enkripsi AES-256, jejak audit penuh, dan penilaian mutu kuartalan (Roadmap #96).
+              Statistik agregat untuk mitra terpilih tersedia lewat API resmi (#95).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= KONTAK / PPDB ================= -->
     <section class="seksi" id="kontak" style="background:rgba(3,76,53,.035)">
       <div class="konten">
@@ -552,6 +646,7 @@ $perluInstal = !$cobaMuat;
             <li><a href="#mesin">Mesin Munawaroh</a></li>
             <li><a href="#program">Program &amp; Kelas</a></li>
             <li><a href="#roadmap">Roadmap 99</a></li>
+            <li><a href="#warisan">Warisan &amp; Replikasi</a></li>
             <li><a href="#kontak">PPDB &amp; Kontak</a></li>
             <li><a href="#privasi">Kebijakan Privasi</a></li>
           </ul>

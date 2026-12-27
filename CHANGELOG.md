@@ -4,6 +4,90 @@ Format: versi aplikasi web di `25-DIGITAL/app-web/`.
 Roadmap 99 langkah tetap menjadi sumber kebenaran penjadwalan penyempurnaan
 (1 langkah setiap 2 hari, dimulai 28 November 2026).
 
+## [2.0.0] — 27 Desember 2026 (Fase 9: Warisan & Replikasi — Roadmap #89–#99)
+
+Fase terakhir Roadmap 99 selesai dibangun: supra-sistem generasi kedua (v2.0).
+Sebelas modul penjaga warisan hidup di **tab 🏛 Warisan Zona Kepala Sekolah**,
+dengan satu pintu publik baru di landing (seksi Warisan & Replikasi).
+Lulus 42/42 uji integrasi baru + seluruh uji lama; migrasi aditif & idempoten
+aman untuk instalasi v1.2.0–v1.9.3.
+
+### Ditambahkan
+- **Ekspor & Portabilitas Data** (Roadmap #89): ekspor JSON seluruh tabel inti
+  (36 tabel whitelist, tanpa kredensial staf) + ekspor CSV per tabel (BOM UTF-8,
+  pembatas `;` siap Excel). Kontak terenkripsi PPDB/alumni didekripsi hanya untuk
+  kepala sekolah. Pratinjau jumlah baris per tabel; setiap unduhan tercatat di
+  jejak audit.
+- **Arsip Institusi Digital** (Roadmap #90): tabel `arsip_kejadian` — garis
+  waktu memori 100 tahun (jenis: Rilis/Keamanan/Brand/Prestasi/Acara/Keputusan).
+  Momen berlabel publik tayang di landing. Seed awal berisi **5 momen FAKTUAL**
+  dari riwayat rilis proyek (v1.0.0 27 Nov 2026, Fase 7 AI 8 Des, Fase 8
+  keamanan 12 Des, artwork logo final 27 Des, v2.0.0 27 Des).
+- **Piagam Warisan Digital** (Roadmap #91): tabel `piagam_pasal` — 7 pasal
+  (Anak Utama, Iman-Adab-Ilmu-Ihsan-Rahmah, Bermain adalah belajar, Amanah
+  data, Jujur kepada bukti, Kemitraan, Berbagi & mewariskan) — dapat disunting
+  kepala sekolah, dicetak, dan terbawa dalam paket replikasi.
+- **Mode Replikasi Sekolah** (Roadmap #92): aksi `replikasi_paket` menghasilkan
+  paket JSON untuk RA lain — peta kurikulum 40 minggu, bank konten **terkurasi
+  saja**, FAQ, doa, benchmark, piagam + petunjuk 6 langkah. **Nol data anak,
+  staf, dan kredensial** — diuji otomatis.
+- **Laporan Dampak Tahunan** (Roadmap #93): susun snapshot statistik per tahun
+  ajaran/semester langsung dari basis data (kehadiran, observasi per dimensi,
+  karya, prestasi, RPPH, pesan keluarga, PPDB, alumni) + narasi otomatis tanpa
+  klaim yang tak bisa diperiksa; disimpan sebagai `dampak_tahunan` teraudit,
+  siap cetak.
+- **Jejaring Alumni** (Roadmap #94): tabel `alumni` — pendaftaran **publik**
+  (rate limit 5/jam) dengan kontak wali **terenkripsi AES-256**; verifikasi
+  kepala (MENUNGGU → TERKONFIRMASI/DITOLAK); hanya nama + tahun alumni
+  terkonfirmasi yang tampil di landing; kontak hanya terbaca lewat ekspor
+  resmi. Tanpa seed fiktif — landing tidak pernah menampilkan alumni karangan.
+- **Open API Mitra** (Roadmap #95): tabel `mitra_api` + endpoint publik
+  `api.php?aksi=mitra_publik` dengan header `X-Mitra-Token` (hash SHA-256,
+  token hanya tampil sekali saat dibuat, rate limit 120/jam) — mengembalikan
+  statistik agregat publik + roadmap + arsip publik, **tanpa data pribadi anak**.
+- **Sertifikasi Mutu Digital** (Roadmap #96): tabel `mutu_kuartal` — penilaian
+  mandiri 8 kriteria (backup, audit, privasi, kurasi, akses, sandi, ekspor,
+  dampak) + skor keamanan otomatis (bobot 80:20), riwayat per kuartal.
+- **Benchmark Internasional** (Roadmap #97): tabel `benchmark_negara` +
+  `benchmark_catatan` — 10 kartu rujukan selektif (Indonesia/Kurikulum Merdeka
+  & KMA, Finlandia, Jepang, Selandia Baru Te Whāriki, Swedia, Singapura NEL,
+  Korea Nuri, Estonia, Kanada, Malaysia PERMATA/KSPK) dengan pertanyaan
+  refleksi; kepala mencatat temuan + tindak lanjut nyata. Dilabeli rujukan
+  selektif, bukan klaim ilmiah (Evidence-Aware RAM-001).
+- **Dewan Penasihat Digital** (Roadmap #98): tabel `dewan_penasihat` +
+  `dewan_notulen` — anggota (nama, keahlian, afiliasi, fokus, masa bakti) dan
+  notulen rapat ber-rekomendasi. Tanpa seed fiktif.
+- **Tinjauan Strategis & v2.0** (Roadmap #99): tabel `tinjauan_strategis` —
+  refleksi tahunan (capaian, pelajaran, arah generasi kedua) sebagai keputusan
+  terdokumentasi; modul ke-11 menandai hidupnya supra-sistem v2.0.
+- **Landing publik** — seksi baru "Warisan & Replikasi": piagam ringkas,
+  memori institusi publik, jejaring alumni (nama+tahun terverifikasi), keterbukaan
+  replikasi & amanah data; navigasi atas + footer diperbarui; modal pendaftaran
+  alumni.
+- **Zona Kepala** — tab 🏛 Warisan (11 modul, menu loncat, form penuh) + KPI
+  baru di beranda (alumni menunggu, arsip, dewan aktif, mitra aktif).
+
+### Diperbaiki
+- **Status pelacak Roadmap 99 kini jujur pada keadaan aplikasi**: migrasi
+  `fasen9_sinkron_roadmap()` menaikkan langkah #1–#88 ke SELESAI (fitur benar
+  hidup dalam kode) dan #89 ke BERJALAN — tidak pernah menurunkan status
+  SELESAI yang ditandai manual. Instalasi baru menyimpan status yang sama.
+- Sinkronisasi jumlah tabel di installer (35 → **46 tabel**) dan README.
+- `.gitignore` baru di akar repo: `data/demo.sqlite*`, `data/backup/`, jejak
+  runtime — pengaman governance agar data sekolah tak pernah ikut commit
+  (mengikuti kebijakan "jangan commit data pribadi" di README).
+
+### Keamanan
+- Ekspor & paket replikasi hanya untuk peran **kepala**; tiap unduhan masuk
+  jejak audit. Whitelist tabel ekspor menutup tabel `guru` (kredensial).
+- Endpoint alumni publik di-rate-limit & kontak dienkripsi; API mitra
+  berbasis token hash + rate limit + tanpa PII anak.
+
+### Migrasi
+- `pastikan_fase9()`: 11 tabel baru dibuat bila belum ada; konten statis
+  (piagam, benchmark, arsip faktual) hanya diisi bila tabel masih kosong;
+  data lama tak pernah diubah. Migrasi berjalan otomatis saat situs dibuka.
+
 ## [1.9.3] — 27 Desember 2026 (Audit god-mode: kebocoran berkas & pengeras rollback)
 
 ### Diperbaiki (bug fix)

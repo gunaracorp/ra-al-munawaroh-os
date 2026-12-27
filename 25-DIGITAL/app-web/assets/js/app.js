@@ -506,6 +506,9 @@ function pasangPendengarPublik() {
   if (pDaftar) pDaftar.onclick = bukaFormPpdb;
   const pLacak = $("#btnPpdbLacak");
   if (pLacak) pLacak.onclick = () => bukaLacakPpdb("");
+  // Fase 9 — pintu Jejaring Alumni dari seksi Warisan
+  const btnAlumni = $("#btnAlumniDaftar");
+  if (btnAlumni) btnAlumni.onclick = bukaAlumni;
 }
 
 async function mulaiZona(peran) {
@@ -3490,6 +3493,7 @@ function renderKepala() {
           <button data-t="guru" onclick="kepalaPindah('guru')">👩‍🏫 Guru</button>
           <button data-t="ai" onclick="kepalaPindah('ai')">🤖 AI Pendamping</button>
           <button data-t="audit" onclick="kepalaPindah('audit')">🛡 Audit</button>
+          <button data-t="warisan" onclick="kepalaPindah('warisan')">🏛 Warisan</button>
           <button data-t="keamanan" onclick="kepalaPindah('keamanan')">🔐 Keamanan</button>
           <button data-t="akun" onclick="kepalaPindah('akun')">⚙ Akun</button>
         </div>
@@ -3606,6 +3610,8 @@ function renderKepalaTab() {
     renderBulananKepala();
   } else if (kepalaTab === "keamanan") {
     renderKeamanan();
+  } else if (kepalaTab === "warisan") {
+    renderWarisan();
   } else if (kepalaTab === "roadmap") {
     renderRoadmapKepala();
   } else if (kepalaTab === "pengumuman") {
@@ -5391,4 +5397,566 @@ async function anonimSiswa(ev) {
   return false;
 }
 
-window.RA_APP = { versi: "1.8.0" };
+window.RA_APP = { versi: "2.0.0" };
+
+// ============================================================
+//   FASE 9 — WARISAN & REPLIKASI (Roadmap #89–#99) · Zona Kepala
+// ============================================================
+let warisanData = null;
+const JENIS_ARSIP_UI = ["Rilis", "Keamanan", "Brand", "Prestasi", "Acara", "Keputusan", "Lainnya"];
+
+async function renderWarisan(paksa = false) {
+  const w = $("#kepalaKonten");
+  if (!warisanData || paksa) {
+    w.innerHTML = `<div class="kop-judul"><span class="senar">Generasi Kedua</span><h2>🏛 Warisan &amp; Replikasi</h2><p>Memuat memori lembaga…</p></div>`;
+    try {
+      warisanData = await api("data_warisan");
+    } catch (e) {
+      w.innerHTML = `<div class="kaca" style="border-color:rgba(184,84,70,.5)"><b>⚠</b> ${esc(e.message)}</div>`;
+      return;
+    }
+  }
+  const d = warisanData;
+  w.innerHTML = `
+    <div class="kop-judul">
+      <span class="senar">Generasi Kedua</span>
+      <h2>🏛 Warisan &amp; Replikasi — Roadmap #89–#99</h2>
+      <p>Sebelas modul penjaga warisan: data milik sekolah, nilai yang dijaga lintas generasi, dan berbagi berkualitas ke RA lain.</p>
+    </div>
+    <div class="pilihan-warisan">
+      ${[["w89","📦 Ekspor"],["w90","🏛 Arsip"],["w91","📜 Piagam"],["w92","🧳 Replikasi"],["w93","📈 Dampak"],["w94","🎓 Alumni"],["w95","🔌 API Mitra"],["w96","🏅 Mutu"],["w97","🌍 Benchmark"],["w98","🧠 Dewan"],["w99","🎯 v2.0"]]
+        .map(([id, label]) => `<button class="tombol-status izin" onclick="document.getElementById('${id}').scrollIntoView({behavior:'smooth'})">${label}</button>`).join("")}
+    </div>
+    ${renderWarisanEkspor(d)}
+    ${renderWarisanArsip(d)}
+    ${renderWarisanPiagam(d)}
+    ${renderWarisanReplikasi(d)}
+    ${renderWarisanDampak(d)}
+    ${renderWarisanAlumni(d)}
+    ${renderWarisanMitra(d)}
+    ${renderWarisanMutu(d)}
+    ${renderWarisanBenchmark(d)}
+    ${renderWarisanDewan(d)}
+    ${renderWarisanTinjauan(d)}
+  `;
+}
+
+function ikonPublik(pub) { return pub === 1 ? `<span class="pil pil-hijau">publik</span>` : `<span class="pil pil-abu">internal</span>`; }
+
+// ---------- #89 Ekspor & Portabilitas Data ----------
+function renderWarisanEkspor(d) {
+  const stat = d.statistik_ekspor || {};
+  const baris = Object.entries(stat).filter(([, n]) => n !== null);
+  const totalBaris = baris.reduce((s, [, n]) => s + n, 0);
+  return `
+  <section class="kaca spektrum" id="w89" style="margin-bottom:22px">
+    <div class="baris-atas"><h3>📦 #89 Ekspor &amp; Portabilitas Data</h3><span class="pil pil-biru">${baris.length} tabel · ${totalBaris.toLocaleString("id-ID")} baris</span></div>
+    <p style="font-size:.85rem;color:var(--redup)">Data sepenuhnya milik sekolah. Ekspor JSON membawa seluruh tabel inti; CSV per tabel untuk Excel/Sheets. Tanpa kredensial staf; kontak terenkripsi didekripsi hanya untuk kepala sekolah.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
+      <button class="tombol tombol-utama tombol-mini" onclick="eksporJSON()">⬇ Unduh Ekspor JSON</button>
+      <select id="pilihTabelCsv" style="padding:9px 12px;border-radius:10px;border:1px solid rgba(120,150,140,.4);background:#fffdf6;color:var(--teks);font-size:.86rem">
+        ${baris.map(([t, n]) => `<option value="${t}">${t} (${n})</option>`).join("")}
+      </select>
+      <button class="tombol tombol-kaca tombol-mini" onclick="eksporCSV(document.getElementById('pilihTabelCsv').value)">⬇ Unduh CSV</button>
+    </div>
+    <div class="kotak-kecil">Tiap unduhan tercatat di jejak audit — siapa, kapan, berapa baris. 🛡</div>
+  </section>`;
+}
+
+async function unduhBerkas(aksi, isi, nama) {
+  try {
+    const res = await fetch("api.php?aksi=" + encodeURIComponent(aksi), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(isi || {}) });
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({}));
+      throw new Error(j.pesan || "Unduhan gagal.");
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = nama || "unduhan.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    toast("Unduhan dimulai — tercatat di jejak audit 🛡");
+  } catch (e) { toast(esc(e.message), true); }
+}
+
+function eksporJSON() { unduhBerkas("ekspor_data", {}, "ekspor-ra-almunawwaroh.json"); }
+function eksporCSV(tabel) { if (tabel) unduhBerkas("ekspor_csv", { tabel }, "ekspor-" + tabel + ".csv"); }
+
+// ---------- #90 Arsip Institusi ----------
+function renderWarisanArsip(d) {
+  const arsip = d.arsip || [];
+  return `
+  <section class="kaca" id="w90" style="margin-bottom:22px">
+    <div class="baris-atas"><h3>🏛 #90 Arsip Institusi Digital</h3><span class="pil pil-kuning">memori 100 tahun</span></div>
+    <p style="font-size:.85rem;color:var(--redup)">Momen keputusan, prestasi, dan sejarah lembaga. Momen berlabel <b>publik</b> tampil di halaman depan; momen internal hanya untuk pengelola.</p>
+    <form class="form-warisan" onsubmit="return arsipSimpan(event)">
+      <input type="date" id="arsipTanggal" value="${d.hari_ini || ""}" required>
+      <select id="arsipJenis">${JENIS_ARSIP_UI.map((j) => `<option>${j}</option>`).join("")}</select>
+      <input type="text" id="arsipJudul" placeholder="Judul momen (mis. Pondasi aula bermain dimulai)" maxlength="150" required>
+      <textarea id="arsipNarasi" placeholder="Narasi singkat apa yang terjadi dan kenapa penting…" maxlength="2000" required></textarea>
+      <label class="cek-kecil"><input type="checkbox" id="arsipPublik" checked> Tampilkan di halaman publik</label>
+      <button class="tombol tombol-utama tombol-mini" type="submit">＋ Catat Momen</button>
+    </form>
+    <div class="garis-waktu">
+      ${arsip.map((a) => `
+      <div class="gw-baris">
+        <div class="gw-titik"></div>
+        <div class="gw-isi">
+          <div class="baris-atas">
+            <b>${esc(a.judul)}</b>
+            <span style="display:flex;gap:6px;align-items:center">
+              ${ikonPublik(a.publik)}
+              <button class="tombol-status hadir" onclick="arsipToggle('${esc(a.id)}')">${a.publik === 1 ? "Sembunyikan" : "Publikkan"}</button>
+              <button class="tombol-status alpha" onclick="arsipHapus('${esc(a.id)}')">Hapus</button>
+            </span>
+          </div>
+          <p style="font-size:.85rem;color:var(--redup)">${esc(a.narasi)}</p>
+          <p class="ket">📅 ${tanggal(a.tanggal, false)} · ${esc(a.jenis)} · ${esc(a.pemilik || "—")}</p>
+        </div>
+      </div>`).join("") || `<p style="color:var(--redup);font-size:.85rem">Belum ada momen arsip.</p>`}
+    </div>
+  </section>`;
+}
+
+async function arsipSimpan(ev) {
+  ev.preventDefault();
+  try {
+    const d = await api("arsip_tambah", {
+      tanggal: $("#arsipTanggal").value,
+      jenis: $("#arsipJenis").value,
+      judul: $("#arsipJudul").value.trim(),
+      narasi: $("#arsipNarasi").value.trim(),
+      publik: $("#arsipPublik").checked ? 1 : 0,
+    });
+    toast(esc(d.pesan || "Momen tersimpan."));
+    await renderWarisan(true);
+  } catch (e) { toast(esc(e.message), true); }
+  return false;
+}
+async function arsipToggle(id) { try { await api("arsip_publik", { id }); await renderWarisan(true); } catch (e) { toast(esc(e.message), true); } }
+async function arsipHapus(id) { if (!confirm("Hapus momen arsip ini dari memori institusi?")) return; try { await api("arsip_hapus", { id }); toast("Momen dihapus."); await renderWarisan(true); } catch (e) { toast(esc(e.message), true); } }
+
+// ---------- #91 Piagam Warisan ----------
+function renderWarisanPiagam(d) {
+  const piagam = d.piagam || [];
+  return `
+  <section class="kaca spektrum" id="w91" style="margin-bottom:22px">
+    <div class="baris-atas"><h3>📜 #91 Piagam Warisan Digital</h3><span class="pil pil-hijau">7 pasal · lintas generasi</span></div>
+    <p style="font-size:.85rem;color:var(--redup)">Nilai yang wajib dijaga setiap generasi pengelola. Kepala sekolah menyunting; pasal ini pula yang terbawa dalam paket replikasi (#92).</p>
+    <div class="grid-2">
+      ${piagam.map((p, i) => `
+      <div class="kaca" style="padding:14px 16px">
+        <div class="baris-atas"><b style="color:var(--amber)">Pasal ${p.nomor}</b><span class="ket">diedit: ${esc(p.diubah_oleh || "—")}</span></div>
+        <input type="text" id="piagamJudul${i}" value="${esc(p.judul)}" maxlength="120" style="width:100%;margin:8px 0;padding:9px 12px;border-radius:10px;border:1px solid rgba(120,150,140,.4);font-weight:700">
+        <textarea id="piagamIsi${i}" maxlength="1000" style="width:100%;min-height:74px;padding:9px 12px;border-radius:10px;border:1px solid rgba(120,150,140,.4);font-size:.85rem">${esc(p.isi)}</textarea>
+        <input type="hidden" id="piagamId${i}" value="${esc(p.id)}"><input type="hidden" id="piagamNomor${i}" value="${p.nomor}">
+      </div>`).join("")}
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button class="tombol tombol-utama tombol-mini" onclick="piagamSimpan()">💾 Simpan Piagam</button>
+      <button class="tombol tombol-kaca tombol-mini" onclick="cetakPiagam()">🖨 Cetak Piagam</button>
+    </div>
+  </section>`;
+}
+
+async function piagamSimpan() {
+  const pasal = [];
+  (warisanData.piagam || []).forEach((p, i) => {
+    pasal.push({ id: $("#piagamId" + i).value, nomor: Number($("#piagamNomor" + i).value), judul: $("#piagamJudul" + i).value.trim(), isi: $("#piagamIsi" + i).value.trim() });
+  });
+  try {
+    const d = await api("piagam_simpan", { pasal });
+    toast(esc(d.pesan || "Piagam disimpan."));
+    await renderWarisan(true);
+  } catch (e) { toast(esc(e.message), true); }
+}
+function cetakPiagam() { cetakDokumen(); }
+
+// ---------- #92 Mode Replikasi ----------
+function renderWarisanReplikasi(d) {
+  return `
+  <section class="kaca" id="w92" style="margin-bottom:22px">
+    <div class="baris-atas"><h3>🧳 #92 Mode Replikasi Sekolah</h3><span class="pil pil-biru">berbagi berkualitas</span></div>
+    <p style="font-size:.85rem;color:var(--redup)">Paket installer untuk RA lain: peta kurikulum 40 minggu, bank konten <b>terkurasi</b>, FAQ, doa, benchmark, dan Piagam Warisan — <b>nol data anak/staf</b>. Sekolah replika wajib menyunting identitas dan mengurasi ulang konten sesuai konteksnya.</p>
+    <button class="tombol tombol-utama tombol-mini" onclick="unduhBerkas('replikasi_paket', {}, 'paket-replikasi-ra-almunawwaroh.json')">⬇ Unduh Paket Replikasi</button>
+    <div class="kotak-kecil">🛡 Pasal 7 Piagam: “Berbagi &amp; mewariskan” — warisan diukur dari manfaat bagi anak di tempat lain.</div>
+  </section>`;
+}
+
+// ---------- #93 Laporan Dampak ----------
+function renderWarisanDampak(d) {
+  const tahun = tahunAjaranSekarang();
+  const dampak = d.dampak || [];
+  return `
+  <section class="kaca spektrum" id="w93" style="margin-bottom:22px">
+    <div class="baris-atas"><h3>📈 #93 Laporan Dampak Tahunan</h3><span class="pil pil-kuning">jujur &amp; teraudit</span></div>
+    <p style="font-size:.85rem;color:var(--redup)">Satu klik menyusun statistik dampak dari basis data nyata — kehadiran, observasi, karya, prestasi, pesan keluarga, PPDB. Narasi otomatis tanpa klaim yang tidak bisa diperiksa.</p>
+    <form class="form-warisan baris-2" onsubmit="return false">
+      <label class="cek-kecil">Tahun ajaran <input type="text" id="dampakTA" value="${tahun}" pattern="\d{4}/\d{4}" placeholder="2026/2027"></label>
+      <label class="cek-kecil">Periode
+        <select id="dampakSem">
+          <option value="0">Setahun penuh</option>
+          <option value="1">Semester 1 (Jul–Des)</option>
+          <option value="2">Semester 2 (Jan–Jun)</option>
+        </select>
+      </label>
+      <button class="tombol tombol-kaca tombol-mini" onclick="dampakSusun()">🔎 Susun Statistik</button>
+    </form>
+    <div id="dampakPratinjau"></div>
+    ${dampak.length ? `<h4 style="margin:16px 0 8px;font-size:.9rem">🗂 Snapshot tersimpan</h4>
+      ${dampak.map((k) => `
+      <div class="langkah-baris">
+        <span class="no">📈</span>
+        <div class="isi"><b>${esc(k.tahun_ajaran)}${k.semester >= 1 ? " · Semester " + k.semester : " · Setahun"}</b>
+          <p style="font-size:.82rem;color:var(--redup)">${esc((k.narasi || "").slice(0, 180))}…</p>
+          <p class="ket">Disusun ${esc(k.penyusun)} · ${tanggal((k.dibuat_pada || "").slice(0, 10), false)}</p></div>
+        <div class="meta"><button class="tombol-status alpha" onclick="dampakHapus('${esc(k.id)}')">Hapus</button></div>
+      </div>`).join("")}` : ""}
+  </section>`;
+}
+
+function tahunAjaranSekarang() {
+  const t = new Date();
+  const y = t.getFullYear();
+  return t.getMonth() + 1 >= 7 ? `${y}/${y + 1}` : `${y - 1}/${y}`;
+}
+
+async function dampakSusun() {
+  try {
+    const d = await api("dampak_susun", { tahun_ajaran: $("#dampakTA").value.trim(), semester: Number($("#dampakSem").value) });
+    const s = d.stat;
+    $("#dampakPratinjau").innerHTML = `
+      <div class="kaca" style="margin-top:12px">
+        <h4 style="font-size:.92rem;margin-bottom:10px">🧮 Pratinjau ${esc(s.periode.tahun_ajaran)}${s.periode.semester ? " · Semester " + s.periode.semester : " · Setahun"}</h4>
+        <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
+          <div class="kaca kpi"><span class="ikon">🧒</span><b>${s.murid_aktif}</b><span>Murid aktif</span></div>
+          <div class="kaca kpi"><span class="ikon">✅</span><b>${s.kehadiran.persen}%</b><span>Kehadiran</span></div>
+          <div class="kaca kpi"><span class="ikon">🎨</span><b>${s.karya_terbit}</b><span>Karya terbit</span></div>
+          <div class="kaca kpi"><span class="ikon">🏅</span><b>${s.prestasi}</b><span>Prestasi</span></div>
+          <div class="kaca kpi"><span class="ikon">🗓</span><b>${s.rpph_disusun}</b><span>RPPH</span></div>
+          <div class="kaca kpi"><span class="ikon">💬</span><b>${s.pesan_keluarga}</b><span>Pesan keluarga</span></div>
+          <div class="kaca kpi"><span class="ikon">📝</span><b>${s.ppdb_diterima}</b><span>PPDB diterima</span></div>
+          <div class="kaca kpi"><span class="ikon">🎓</span><b>${s.alumni_terkonfirmasi}</b><span>Alumni</span></div>
+        </div>
+        <textarea id="dampakNarasi" style="width:100%;min-height:110px;margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid rgba(120,150,140,.4);font-size:.85rem">${esc(d.narasi)}</textarea>
+        <button class="tombol tombol-utama tombol-mini" style="margin-top:10px" onclick="dampakSimpan()">💾 Simpan Snapshot</button>
+        <button class="tombol tombol-kaca tombol-mini" style="margin-top:10px" onclick="cetakDokumen()">🖨 Cetak Laporan</button>
+      </div>`;
+  } catch (e) { toast(esc(e.message), true); }
+}
+async function dampakSimpan() {
+  try {
+    const d = await api("dampak_simpan", { tahun_ajaran: $("#dampakTA").value.trim(), semester: Number($("#dampakSem").value), narasi: $("#dampakNarasi").value });
+    toast(esc(d.pesan || "Snapshot tersimpan."));
+    await renderWarisan(true);
+  } catch (e) { toast(esc(e.message), true); }
+}
+async function dampakHapus(id) { if (!confirm("Hapus snapshot laporan dampak?")) return; try { await api("dampak_hapus", { id }); await renderWarisan(true); } catch (e) { toast(esc(e.message), true); } }
+
+// ---------- #94 Jejaring Alumni ----------
+function renderWarisanAlumni(d) {
+  const alumni = d.alumni || [];
+  const menunggu = alumni.filter((a) => a.status === "MENUNGGU");
+  const lain = alumni.filter((a) => a.status !== "MENUNGGU");
+  return `
+  <section class="kaca" id="w94" style="margin-bottom:22px">
+    <div class="baris-atas"><h3>🎓 #94 Jejaring Alumni</h3><span class="pil pil-merah">${menunggu.length} menunggu verifikasi</span></div>
+    <p style="font-size:.85rem;color:var(--redup)">Keluarga besar RA AL-MUNAWWAROH. Kontak wali tersimpan terenkripsi &amp; hanya terbaca lewat ekspor resmi; yang tampil publik hanya nama + tahun alumni terkonfirmasi.</p>
+    ${menunggu.length ? `<h4 style="font-size:.9rem;margin:10px 0 8px">⏳ Antrean verifikasi</h4>
+      ${menunggu.map((a) => `
+      <div class="langkah-baris">
+        <span class="no">🎓</span>
+        <div class="isi"><b>${esc(a.nama_anak)} · Lulus ${esc(a.tahun_lulus)}</b>
+          <p style="font-size:.82rem;color:var(--redup)">Wali: ${esc(a.nama_wali)}${a.pesan ? " · “" + esc(a.pesan.slice(0, 120)) + "”" : ""}</p>
+          <p class="ket">Terdaftar ${tanggal((a.dibuat_pada || "").slice(0, 10), false)}</p></div>
+        <div class="meta">
+          <button class="tombol-status hadir" onclick="alumniSetuju('${esc(a.id)}','TERKONFIRMASI')">✔ Konfirmasi</button>
+          <button class="tombol-status izin" onclick="alumniSetuju('${esc(a.id)}','DITOLAK')">✕ Tolak</button>
+        </div>
+      </div>`).join("")}` : `<div class="kotak-kecil">✅ Tidak ada pendaftaran alumni menunggu verifikasi.</div>`}
+    ${lain.length ? `<h4 style="font-size:.9rem;margin:14px 0 8px">🗂 Terkonfirmasi / ditolak</h4>
+      ${lain.map((a) => `
+      <div class="langkah-baris">
+        <span class="no">${a.status === "TERKONFIRMASI" ? "🎓" : "✕"}</span>
+        <div class="isi"><b>${esc(a.nama_anak)} · ${esc(a.tahun_lulus)}</b><p class="ket">${esc(a.verifikator || "—")}</p></div>
+        <div class="meta"><span class="pil ${a.status === "TERKONFIRMASI" ? "pil-hijau" : "pil-abu"}">${a.status === "TERKONFIRMASI" ? "terkonfirmasi" : "ditolak"}</span>
+          <button class="tombol-status alpha" onclick="alumniHapus('${esc(a.id)}')">Hapus</button></div>
+      </div>`).join("")}` : ""}
+  </section>`;
+}
+async function alumniSetuju(id, status) { try { await api("alumni_putuskan", { id, status }); toast(status === "TERKONFIRMASI" ? "Alumni terkonfirmasi — kini tampil di halaman publik." : "Pendaftaran alumni ditolak."); await renderWarisan(true); } catch (e) { toast(esc(e.message), true); } }
+async function alumniHapus(id) { if (!confirm("Hapus data alumni ini?")) return; try { await api("alumni_hapus", { id }); await renderWarisan(true); } catch (e) { toast(esc(e.message), true); } }
+
+// ---------- #95 Open API Mitra ----------
+function renderWarisanMitra(d) {
+  const mitra = d.mitra || [];
+  return `
+  <section class="kaca spektrum" id="w95" style="margin-bottom:22px">
+    <div class="baris-atas"><h3>🔌 #95 Open API Mitra</h3><span class="pil pil-biru">${mitra.filter((m) => m.aktif === 1).length} aktif</span></div>
+    <p style="font-size:.85rem;color:var(--redup)">Integrasi aman untuk mitra terpilih: statistik agregat publik (murid, staf, karya, bintang, roadmap) lewat <code>api.php?aksi=mitra_publik</code> + header <code>X-Mitra-Token</code>. Rate limit 120 permintaan/jam. Tanpa data pribadi anak.</p>
+    <form class="form-warisan" onsubmit="return mitraBuat(event)">
+      <input type="text" id="mitraNama" placeholder="Nama mitra (mis. Forum RA Kabupaten)" maxlength="100" required>
+      <button class="tombol tombol-utama tombol-mini" type="submit">＋ Buat Token</button>
+    </form>
+    ${mitra.map((m) => `
+    <div class="langkah-baris">
+      <span class="no">${m.aktif === 1 ? "🔌" : "⏸"}</span>
+      <div class="isi"><b>${esc(m.nama)}</b>
+        <p class="ket">Terakhir dipakai: ${esc(m.terakhir_pakai || "belum pernah")} · dibuat ${(m.dibuat_pada || "").slice(0, 10)}</p></div>
+      <div class="meta">
+        <span class="pil ${m.aktif === 1 ? "pil-hijau" : "pil-abu"}">${m.aktif === 1 ? "aktif" : "nonaktif"}</span>
+        <button class="tombol-status izin" onclick="mitraToggle('${esc(m.id)}')">${m.aktif === 1 ? "Nonaktifkan" : "Aktifkan"}</button>
+        <button class="tombol-status alpha" onclick="mitraHapus('${esc(m.id)}')">Hapus</button>
+      </div>
+    </div>`).join("")}
+  </section>`;
+}
+async function mitraBuat(ev) {
+  ev.preventDefault();
+  try {
+    const d = await api("mitra_buat", { nama: $("#mitraNama").value.trim() });
+    bukaModal(`
+      <h3 style="margin-bottom:10px">🔐 Token Mitra Dibuat</h3>
+      <p style="font-size:.85rem;color:var(--redup)">Salin dan simpan sekarang — token hanya tampil sekali ini:</p>
+      <div class="kotak-kecil" style="font-family:monospace;user-select:all;font-size:.95rem">${esc(d.token)}</div>
+      <p style="font-size:.8rem;color:var(--redup);margin-top:10px">Contoh pemakaian: <code>GET api.php?aksi=mitra_publik</code> dengan header <code>X-Mitra-Token: &lt;token&gt;</code></p>
+      <div style="text-align:center;margin-top:14px"><button class="tombol tombol-utama" onclick="tutupModal()">Sudah Disimpan</button></div>`);
+    $("#mitraNama").value = "";
+    await renderWarisan(true);
+  } catch (e) { toast(esc(e.message), true); }
+  return false;
+}
+async function mitraToggle(id) { try { await api("mitra_toggle", { id }); await renderWarisan(true); } catch (e) { toast(esc(e.message), true); } }
+async function mitraHapus(id) { if (!confirm("Hapus token mitra? Integrasi terkait langsung berhenti.")) return; try { await api("mitra_hapus", { id }); await renderWarisan(true); } catch (e) { toast(esc(e.message), true); } }
+
+// ---------- #96 Sertifikasi Mutu ----------
+function renderWarisanMutu(d) {
+  const mutu = d.mutu || [];
+  const butir = d.butir_mutu || {};
+  const kuartalSekarang = "K" + (Math.floor(new Date().getMonth() / 3) + 1);
+  return `
+  <section class="kaca" id="w96" style="margin-bottom:22px">
+    <div class="baris-atas"><h3>🏅 #96 Sertifikasi Mutu Digital</h3><span class="pil pil-kuning">penilaian mandiri kuartalan</span></div>
+    <p style="font-size:.85rem;color:var(--redup)">Delapan kriteria mutu + skor keamanan otomatis (bobot 80 : 20). Skor terakhir sistem: <b>${d.skor_keamanan ?? "—"}/100</b>. Riwayat kuartal menjadi bukti perbaikan berkelanjutan.</p>
+    <form onsubmit="return mutuSimpan(event)">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+        <select id="mutuKuartal" style="padding:9px 12px;border-radius:10px;border:1px solid rgba(120,150,140,.4)">${["K1","K2","K3","K4"].map((k) => `<option ${k === kuartalSekarang ? "selected" : ""}>${k}</option>`).join("")}</select>
+        <input type="number" id="mutuTahun" value="${new Date().getFullYear()}" min="2024" max="2100" style="width:110px;padding:9px 12px;border-radius:10px;border:1px solid rgba(120,150,140,.4)">
+      </div>
+      ${Object.entries(butir).map(([k, label]) => `
+      <label class="cek-kecil" style="display:flex;gap:8px;align-items:flex-start;padding:7px 0"><input type="checkbox" class="mutuButir" data-k="${k}" style="margin-top:3px"> <span style="font-size:.85rem">${esc(label)}</span></label>`).join("")}
+      <textarea id="mutuCatatan" placeholder="Catatan temuan / rencana perbaikan kuartal ini…" maxlength="1000" style="width:100%;min-height:70px;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(120,150,140,.4);font-size:.85rem"></textarea>
+      <button class="tombol tombol-utama tombol-mini" style="margin-top:10px" type="submit">💾 Simpan Penilaian Kuartal</button>
+    </form>
+    ${mutu.length ? `<h4 style="font-size:.9rem;margin:14px 0 8px">🗂 Riwayat kuartal</h4>
+      ${mutu.map((m) => `
+      <div class="langkah-baris">
+        <span class="no">🏅</span>
+        <div class="isi"><b>${esc(m.kuartal)} ${m.tahun} — skor ${m.skor}/100</b>
+          <p class="ket">Penilai ${esc(m.penilai)} · ${tanggal((m.dibuat_pada || "").slice(0, 10), false)}${m.catatan ? " · " + esc(m.catatan.slice(0, 90)) : ""}</p></div>
+      </div>`).join("")}` : ""}
+  </section>`;
+}
+async function mutuSimpan(ev) {
+  ev.preventDefault();
+  const butir = {};
+  $$(".mutuButir").forEach((c) => { if (c.checked) butir[c.dataset.k] = 1; });
+  try {
+    const d = await api("mutu_simpan", { kuartal: $("#mutuKuartal").value, tahun: Number($("#mutuTahun").value), butir, catatan: $("#mutuCatatan").value.trim() });
+    toast(esc(d.pesan || "Penilaian tersimpan."));
+    await renderWarisan(true);
+  } catch (e) { toast(esc(e.message), true); }
+  return false;
+}
+
+// ---------- #97 Benchmark Internasional ----------
+function renderWarisanBenchmark(d) {
+  const negara = d.benchmark || [];
+  const catatan = d.benchmark_catatan || [];
+  return `
+  <section class="kaca spektrum" id="w97" style="margin-bottom:22px">
+    <div class="baris-atas"><h3>🌍 #97 Benchmark Internasional</h3><span class="pil pil-biru">rujukan selektif — bukan klaim ilmiah</span></div>
+    <p style="font-size:.85rem;color:var(--redup)">Belajar lintas negara dengan pertanyaan refleksi yang jelas (Evidence-Aware RAM-001). Kepala sekolah mencatat temuan &amp; tindak lanjut nyata — bukti budaya perbaikan.</p>
+    <div class="grid-2">
+      ${negara.map((n) => `
+      <div class="kaca" style="padding:14px 16px">
+        <div class="baris-atas"><b>${esc(n.bendera)} ${esc(n.negara)}</b><span class="pil pil-abu">${esc(n.kode)}</span></div>
+        <p style="font-size:.82rem;color:var(--redup);margin:8px 0">${esc(n.praktik)}</p>
+        <p style="font-size:.84rem;color:var(--cyan);font-style:italic">❓ ${esc(n.pertanyaan)}</p>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="tombol-status izin" onclick="bukaCatatanBench('${esc(n.kode)}','${esc(n.negara).replace(/'/g, "")}')">＋ Catat Temuan</button>
+        </div>
+      </div>`).join("")}
+    </div>
+    ${catatan.length ? `<h4 style="font-size:.9rem;margin:14px 0 8px">🗂 Catatan refleksi &amp; tindak lanjut</h4>
+      ${catatan.map((c) => `
+      <div class="langkah-baris">
+        <span class="no">🌍</span>
+        <div class="isi"><b>${esc(c.bendera || "")} ${esc(c.negara || c.kode_negara)}</b>
+          <p style="font-size:.82rem;color:var(--redup)"><b>Temuan:</b> ${esc(c.temuan)}</p>
+          <p style="font-size:.82rem;color:var(--emerald)"><b>Tindak lanjut:</b> ${esc(c.tindak_lanjut)}</p>
+          <p class="ket">${esc(c.pembuat || "—")} · ${tanggal(c.tanggal, false)}</p></div>
+        <div class="meta"><button class="tombol-status alpha" onclick="benchCatatanHapus('${esc(c.id)}')">Hapus</button></div>
+      </div>`).join("")}` : ""}
+  </section>`;
+}
+function bukaCatatanBench(kode, negara) {
+  bukaModal(`
+    <h3 style="margin-bottom:6px">🌍 Catat Temuan — ${esc(negara)}</h3>
+    <form onsubmit="return benchmarkCatat(event,'${esc(kode)}')">
+      <textarea id="benchTemuan" placeholder="Temuan: apa yang kami pelajari / bandingkan dengan praktik kami…" maxlength="1000" required style="width:100%;min-height:80px;padding:10px 12px;border-radius:10px;border:1px solid rgba(120,150,140,.4);font-size:.88rem;margin-bottom:8px"></textarea>
+      <textarea id="benchTindak" placeholder="Tindak lanjut konkret di sekolah kami (bisa diuji, ada tenggat)…" maxlength="1000" required style="width:100%;min-height:80px;padding:10px 12px;border-radius:10px;border:1px solid rgba(120,150,140,.4);font-size:.88rem;margin-bottom:10px"></textarea>
+      <button class="tombol tombol-utama" type="submit" style="width:100%">💾 Simpan Catatan</button>
+    </form>`);
+}
+async function benchmarkCatat(ev, kode) {
+  ev.preventDefault();
+  try {
+    const d = await api("benchmark_catat_tambah", { kode_negara: kode, temuan: $("#benchTemuan").value.trim(), tindak_lanjut: $("#benchTindak").value.trim() });
+    tutupModal(); toast(esc(d.pesan || "Catatan tersimpan."));
+    await renderWarisan(true);
+  } catch (e) { toast(esc(e.message), true); }
+  return false;
+}
+async function benchCatatanHapus(id) { if (!confirm("Hapus catatan benchmark?")) return; try { await api("benchmark_catatan_hapus", { id }); await renderWarisan(true); } catch (e) { toast(esc(e.message), true); } }
+
+// ---------- #98 Dewan Penasihat Digital ----------
+function renderWarisanDewan(d) {
+  const dewan = d.dewan || [];
+  const notulen = d.notulen || [];
+  return `
+  <section class="kaca" id="w98" style="margin-bottom:22px">
+    <div class="baris-atas"><h3>🧠 #98 Dewan Penasihat Digital</h3><span class="pil pil-hijau">${dewan.filter((x) => x.aktif === 1).length} aktif</span></div>
+    <p style="font-size:.85rem;color:var(--redup)">Pakar lintas bidang mendampingi lembaga secara digital. Notulen rapat terdokumentasi — rekomendasi yang diambil jadi keputusan teraudit.</p>
+    <form class="form-warisan" onsubmit="return dewanTambah(event)">
+      <input type="text" id="dewanNama" placeholder="Nama pakar" maxlength="100" required>
+      <input type="text" id="dewanKeahlian" placeholder="Bidang keahlian (mis. Kesehatan anak)" maxlength="120" required>
+      <input type="text" id="dewanAfiliasi" placeholder="Afiliasi / institusi (opsional)" maxlength="120">
+      <input type="text" id="dewanPeran" placeholder="Fokus pendampingan (opsional)" maxlength="120">
+      <button class="tombol tombol-utama tombol-mini" type="submit">＋ Tambah Anggota</button>
+    </form>
+    ${dewan.map((x) => `
+    <div class="langkah-baris">
+      <span class="no">🧠</span>
+      <div class="isi"><b>${esc(x.nama)}</b><p class="ket">${esc(x.keahlian)}${x.afiliasi ? " · " + esc(x.afiliasi) : ""}${x.peran ? " · " + esc(x.peran) : ""}</p></div>
+      <div class="meta">
+        <span class="pil ${x.aktif === 1 ? "pil-hijau" : "pil-abu"}">${x.aktif === 1 ? "aktif" : "selesai bakti"}</span>
+        <button class="tombol-status izin" onclick="dewanToggle('${esc(x.id)}')">${x.aktif === 1 ? "Tutup bakti" : "Aktifkan"}</button>
+        <button class="tombol-status alpha" onclick="dewanHapus('${esc(x.id)}')">Hapus</button>
+      </div>
+    </div>`).join("")}
+    <h4 style="font-size:.9rem;margin:14px 0 8px">🗒 Notulen rapat</h4>
+    <form class="form-warisan" onsubmit="return notulenTambah(event)">
+      <input type="date" id="notulenTanggal" value="${d.hari_ini || ""}" required>
+      <input type="text" id="notulenAgenda" placeholder="Agenda rapat" maxlength="150" required>
+      <textarea id="notulenRingkasan" placeholder="Ringkasan pembahasan…" maxlength="2000" required></textarea>
+      <textarea id="notulenRekomendasi" placeholder="Rekomendasi dewan (opsional)…" maxlength="2000"></textarea>
+      <button class="tombol tombol-utama tombol-mini" type="submit">＋ Catat Notulen</button>
+    </form>
+    ${notulen.map((n) => `
+    <div class="langkah-baris">
+      <span class="no">🗒</span>
+      <div class="isi"><b>${esc(n.agenda)}</b>
+        <p style="font-size:.82rem;color:var(--redup)">${esc(n.ringkasan)}</p>
+        ${n.rekomendasi ? `<p style="font-size:.82rem;color:var(--emerald)"><b>Rekomendasi:</b> ${esc(n.rekomendasi)}</p>` : ""}
+        <p class="ket">${tanggal(n.tanggal, false)} · dicatat ${esc(n.pembuat || "—")}</p></div>
+      <div class="meta"><button class="tombol-status alpha" onclick="notulenHapus('${esc(n.id)}')">Hapus</button></div>
+    </div>`).join("") || `<p style="color:var(--redup);font-size:.82rem">Belum ada notulen.</p>`}
+  </section>`;
+}
+async function dewanTambah(ev) {
+  ev.preventDefault();
+  try {
+    const d = await api("dewan_tambah", { nama: $("#dewanNama").value.trim(), keahlian: $("#dewanKeahlian").value.trim(), afiliasi: $("#dewanAfiliasi").value.trim(), peran: $("#dewanPeran").value.trim() });
+    toast(esc(d.pesan || "Anggota ditambahkan."));
+    await renderWarisan(true);
+  } catch (e) { toast(esc(e.message), true); }
+  return false;
+}
+async function dewanToggle(id) { try { await api("dewan_toggle", { id }); await renderWarisan(true); } catch (e) { toast(esc(e.message), true); } }
+async function dewanHapus(id) { if (!confirm("Hapus anggota dewan?")) return; try { await api("dewan_hapus", { id }); await renderWarisan(true); } catch (e) { toast(esc(e.message), true); } }
+async function notulenTambah(ev) {
+  ev.preventDefault();
+  try {
+    const d = await api("notulen_tambah", { tanggal: $("#notulenTanggal").value, agenda: $("#notulenAgenda").value.trim(), ringkasan: $("#notulenRingkasan").value.trim(), rekomendasi: $("#notulenRekomendasi").value.trim() });
+    toast(esc(d.pesan || "Notulen tersimpan."));
+    await renderWarisan(true);
+  } catch (e) { toast(esc(e.message), true); }
+  return false;
+}
+async function notulenHapus(id) { if (!confirm("Hapus notulen?")) return; try { await api("notulen_hapus", { id }); await renderWarisan(true); } catch (e) { toast(esc(e.message), true); } }
+
+// ---------- #99 Tinjauan Strategis & v2.0 ----------
+function renderWarisanTinjauan(d) {
+  const tinjauan = d.tinjauan || [];
+  const terakhir = tinjauan[0] || null;
+  return `
+  <section class="kaca spektrum" id="w99" style="margin-bottom:22px">
+    <div class="baris-atas"><h3>🎯 #99 Tinjauan Strategis &amp; v2.0</h3><span class="pil pil-merah">langkah ke-99</span></div>
+    <p style="font-size:.85rem;color:var(--redup)">Refleksi setahun: apa yang bekerja, apa yang tidak, dan arah generasi kedua supra-sistem. Tinjauan tersimpan sebagai keputusan terdokumentasi.</p>
+    <form onsubmit="return tinjauanSimpan(event)">
+      <div style="display:flex;gap:10px;margin-bottom:8px">
+        <input type="number" id="tinjauanTahun" value="${new Date().getFullYear()}" min="2024" max="2100" style="width:110px;padding:9px 12px;border-radius:10px;border:1px solid rgba(120,150,140,.4)">
+        <span class="ket" style="align-self:center">— Tinjauan Strategis Tahunan</span>
+      </div>
+      <textarea id="tinjauanRefleksi" placeholder="Refleksi tahun ini: capaian nyata (dengan angka), tantangan terbesar, keputusan penting…" maxlength="3000" required style="width:100%;min-height:90px;padding:10px 12px;border-radius:10px;border:1px solid rgba(120,150,140,.4);font-size:.85rem;margin-bottom:8px"></textarea>
+      <textarea id="tinjauanPelajaran" placeholder="Pelajaran utama yang diwariskan ke pengelola berikutnya…" maxlength="2000" style="width:100%;min-height:70px;padding:10px 12px;border-radius:10px;border:1px solid rgba(120,150,140,.4);font-size:.85rem;margin-bottom:8px"></textarea>
+      <textarea id="tinjauanArah" placeholder="Arah generasi kedua (v2.x): prioritas 1–3 untuk tahun depan…" maxlength="2000" style="width:100%;min-height:70px;padding:10px 12px;border-radius:10px;border:1px solid rgba(120,150,140,.4);font-size:.85rem;margin-bottom:10px"></textarea>
+      <button class="tombol tombol-utama tombol-mini" type="submit">💾 Simpan Tinjauan</button>
+    </form>
+    ${tinjauan.map((t) => `
+    <div class="langkah-baris" style="margin-top:10px">
+      <span class="no">🎯</span>
+      <div class="isi"><b>Tinjauan ${t.tahun}</b>
+        <p style="font-size:.82rem;color:var(--redup)">${esc(t.refleksi.slice(0, 220))}…</p>
+        ${t.arah_v2 ? `<p style="font-size:.82rem;color:var(--cyan)"><b>Arah v2:</b> ${esc(t.arah_v2.slice(0, 160))}</p>` : ""}
+        <p class="ket">${esc(t.penyusun)} · ${tanggal((t.dibuat_pada || "").slice(0, 10), false)}</p></div>
+    </div>`).join("")}
+    <div class="kotak-kecil">✨ Supra-sistem generasi kedua (v2.0) hidup sejak modul ini terbuka — perawatannya kini menjadi tanggung jawab bersama.</div>
+  </section>`;
+}
+async function tinjauanSimpan(ev) {
+  ev.preventDefault();
+  try {
+    const d = await api("tinjauan_simpan", { tahun: Number($("#tinjauanTahun").value), refleksi: $("#tinjauanRefleksi").value.trim(), pelajaran: $("#tinjauanPelajaran").value.trim(), arah_v2: $("#tinjauanArah").value.trim() });
+    toast(esc(d.pesan || "Tinjauan tersimpan."));
+    await renderWarisan(true);
+  } catch (e) { toast(esc(e.message), true); }
+  return false;
+}
+
+// ---------- PUBLIK: modal pendaftaran alumni (#94) ----------
+function bukaAlumni() {
+  bukaModal(`
+    <h3 style="margin-bottom:6px">🎓 Bergabung di Jejaring Alumni</h3>
+    <p style="font-size:.82rem;color:var(--redup);margin-bottom:12px">Untuk putra-putri RA AL-MUNAWWAROH yang telah lulus. Kontak wali tersimpan terenkripsi; hanya nama &amp; tahun yang tampil publik setelah diverifikasi sekolah.</p>
+    <form onsubmit="return kirimAlumni(event)">
+      <input type="text" id="alumniNama" placeholder="Nama alumni" maxlength="100" required style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(120,150,140,.4);margin-bottom:8px">
+      <input type="number" id="alumniTahun" placeholder="Tahun lulus (mis. 2024)" min="1990" max="${new Date().getFullYear()}" required style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(120,150,140,.4);margin-bottom:8px">
+      <input type="text" id="alumniWali" placeholder="Nama wali / orang tua" maxlength="100" required style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(120,150,140,.4);margin-bottom:8px">
+      <input type="tel" id="alumniTelepon" placeholder="Nomor WhatsApp (opsional)" maxlength="25" style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(120,150,140,.4);margin-bottom:8px">
+      <textarea id="alumniPesan" placeholder="Kesan &amp; pesan untuk sekolah (opsional)…" maxlength="500" style="width:100%;min-height:70px;padding:11px 14px;border-radius:12px;border:1px solid rgba(120,150,140,.4);margin-bottom:10px"></textarea>
+      <button class="tombol tombol-utama" type="submit" style="width:100%">🚀 Kirim Pendaftaran</button>
+    </form>`);
+}
+async function kirimAlumni(ev) {
+  ev.preventDefault();
+  const btn = ev.target.querySelector('button[type="submit"]');
+  if (btn) btn.disabled = true;
+  try {
+    const d = await api("alumni_daftar", {
+      nama_anak: $("#alumniNama").value.trim(),
+      tahun_lulus: String($("#alumniTahun").value || "").trim(),
+      nama_wali: $("#alumniWali").value.trim(),
+      telepon: $("#alumniTelepon").value.trim(),
+      pesan: $("#alumniPesan").value.trim(),
+    });
+    tutupModal();
+    toast(esc(d.pesan || "Terima kasih!"));
+  } catch (e) {
+    toast(esc(e.message), true);
+    if (btn) btn.disabled = false;
+  }
+  return false;
+}

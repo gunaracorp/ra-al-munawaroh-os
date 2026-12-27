@@ -387,7 +387,7 @@ function seed_semua(PDO $pdo, string $mulai, int $kadensi): void
         $no = $i + 1;
         $f = intdiv($i, 11) + 1;
         $jadwal = tambah_hari($mulai, ($no - 1) * $kadensi);
-        $status = $no === 1 ? 'SELESAI' : ($no === 2 ? 'BERJALAN' : 'TERJADWAL');
+        $status = $no <= 88 ? 'SELESAI' : ($no === 89 ? 'BERJALAN' : 'TERJADWAL');
         $qR->execute([$no, $f, $fase[$f], $l[0], $l[1], $l[2], pemilik_fase($f), $status, $jadwal]);
     }
 
@@ -577,6 +577,9 @@ function seed_semua(PDO $pdo, string $mulai, int $kadensi): void
     $qPriv->execute([uid(), $idSiswa[0], 'DATA', 'SETUJU', $waktuPriv, 'Hj. Euis Komariah, S.Pd.AUD', 'Contoh demo: portal keluarga aktif.']);
     $qPriv->execute([uid(), $idSiswa[1], 'FOTO', 'TOLAK', $waktuPriv, 'Hj. Euis Komariah, S.Pd.AUD', 'Contoh demo: keluarga memilih tidak tampil publik.']);
     $qPriv->execute([uid(), $idSiswa[1], 'DATA', 'SETUJU', $waktuPriv, 'Hj. Euis Komariah, S.Pd.AUD', 'Contoh demo: portal keluarga aktif.']);
+
+    // ---------- FASE 9 — WARISAN & REPLIKASI (#89–#99) ----------
+    seed_fase9($pdo);
 
     $pdo->commit();
 }
@@ -1067,4 +1070,74 @@ function seed_konten_fase6(PDO $pdo): void
     // diisi saat anak memulai tanamnya sendiri, bukan dari seed.
     // Capaian Otomatis dari Bermain (#65): tabel `capaian_bermain` juga
     // terisi dari aktivitas anak, bukan dari seed.
+}
+
+/**
+ * Fase 9 — Warisan & Replikasi (Roadmap #89–#99): konten statis idempoten.
+ * - 7 pasal Piagam Warisan Digital (#91)
+ * - 10 kartu Benchmark Internasional (#97) — praktik umum yang lazim
+ *   dirujuk, diberi label sebagai rujukan selektif bukan klaim ilmiah
+ *   (prinsip Evidence-Aware RAM-001).
+ * - 3 momen arsip institusi FAKTUAL dari riwayat rilis proyek (#90).
+ * Idempoten: hanya mengisi tabel yang masih kosong; data sekolah asli
+ * tidak pernah tersentuh.
+ */
+function seed_fase9(PDO $pdo): void
+{
+    // ----- #91 Piagam Warisan Digital (7 pasal) -----
+    if (tabel_ada('piagam_pasal') && (int)$pdo->query('SELECT COUNT(*) FROM piagam_pasal')->fetchColumn() === 0) {
+        $piagam = [
+            ['Anak Utama — Child First', 'Kepentingan terbaik, keselamatan, martabat, dan perkembangan anak selalu mengungguli target pertumbuhan, pencitraan, maupun keuntungan — di generasi pengelola mana pun.'],
+            ['Iman, Adab, Ilmu, Ihsan, Rahmah', 'Jati diri Islam dihidupkan lewat keteladanan dan kebiasaan harian, bukan slogan. Nilai universal dan pendidikan nasional dihormati bersama-sama.'],
+            ['Bermain adalah belajar', 'Perkembangan mengikuti tahap usianya. Tidak ada percepatan akademik yang mengorbankan rasa aman, kebahagiaan, dan hak bermain anak.'],
+            ['Amanah data & privasi anak', 'Data anak milik anak dan keluarganya. Dikumpulkan sebatas perlu, dijaga penuh, tidak dijual, dan dapat dihapus atas permintaan keluarga.'],
+            ['Jujur kepada bukti', 'Klaim dampak mengikuti bukti; asumsi dilabeli asumsi; evaluasi dilaporkan apa adanya — baik dan buruknya — kepada keluarga dan pemerintah.'],
+            ['Kemitraan, bukan transaksi', 'Keluarga, guru, komunitas, dan pemerintah adalah mitra memuliakan anak. Komunikasi dua arah, penghormatan, dan tindak lanjut adalah budaya.'],
+            ['Berbagi & mewariskan', 'Ilmu, sistem, dan praktik baik dibagikan agar RA lain dapat bereplikasi berkualitas. Warisan diukur dari manfaatnya bagi anak di tempat lain, bukan dari ukuran satu lembaga.'],
+        ];
+        $q = $pdo->prepare('INSERT INTO piagam_pasal (id, nomor, judul, isi, diubah_oleh) VALUES (?,?,?,?,?)');
+        foreach ($piagam as $i => $p) {
+            $q->execute([uid(), $i + 1, $p[0], $p[1], 'Draf awal sistem (disunting kepala sekolah)']);
+        }
+    }
+
+    // ----- #97 Benchmark Internasional (10 kartu rujukan selektif) -----
+    if (tabel_ada('benchmark_negara') && (int)$pdo->query('SELECT COUNT(*) FROM benchmark_negara')->fetchColumn() === 0) {
+        $negara = [
+            ['ID', 'Indonesia (Kurikulum Merdeka PAUD)', '🇮🇩', 'Capaian Perkembangan Anak fokus pada 8 elemen; Profil Pelajar Pancasila; konteks madrasah/RA memakai KMA 450/1503 tentang kurikulum berbasis karakter.', 'Bagaimana RA kami menjadi rujukan terbaik bagi RA tetangga — bukan sebaliknya terus meniru?'],
+            ['FI', 'Finlandia', '🇫🇮', 'Bermain sebagai inti kurikulum pendidikan awal; tanpa tes formal usia dini; guru ECEC berpendidikan tinggi dan diberi kepercayaan profesional.', 'Waktu bermain anak kami terlindungi dari tekanan akademik, atau diam-diam tergeser?'],
+            ['JP', 'Jepang', '🇯🇵', 'Budaya omoiyari (empati) dan kemandirian harian: anak mengurus barang, membersihkan ruang belajar, dan mengurus adik kelas dalam satu sekolah.', 'Kebiasaan mandiri dan empati apa yang bisa kami biasakan tanpa terasa beban?'],
+            ['NZ', 'Selandia Baru (Te Whāriki)', '🇳🇿', 'Kurikulum berdiri di atas lima benang: kesejahteraan, kebermaknaan, kontribusi, komunikasi, dan eksplorasi; suara anak & partisipasi keluarga tinggi.', 'Bagaimana anak kami benar-benar diberi suara dalam program, bukan sekadar diarahkan?'],
+            ['SE', 'Swedia', '🇸🇪', 'Pendidikan luar ruangan di cuaca apa pun (friluftsliv); demokrasi dini: anak ikut memutuskan aktivitas kelompoknya.', 'Apakah anak kami bermain di alam secara rutin, apa pun cuacanya?'],
+            ['SG', 'Singapura (NEL Framework)', '🇸🇬', 'Keseimbangan "belajar melalui bermain" resmi di K1–K2; nilai, akhlak, dan kewargaan ditanamkan lewat pengalaman, bukan hafalan.', 'Nilai apa yang dipraktikkan anak setiap hari, bukan sekadar dihafal di panggung?'],
+            ['KR', 'Korea Selatan (Nuri)', '🇰🇷', 'Kurikulum Nuri menekankan kesejahteraan anak & bermain; adab hormat kepada guru dan sesepuh tetap hidup dalam relasi sehari-hari.', 'Bagaimana menggabungkan adab lokal dengan kesejahteraan anak tanpa saling meniadakan?'],
+            ['EE', 'Estonia', '🇪🇪', 'Belajar melalui bermain di kelompok campur usia; ekosistem digital ramah anak namun seimbang dengan aktivitas nyata; kualitas guru tinggi.', 'Teknologi kapan benar-benar membantu anak kami, dan kapan hanya menjadi hiasan?'],
+            ['CA', 'Kanada', '🇨🇦', "Pedagogy of care — kepedulian sebagai pendekatan pedagogis; inklusi dan keberagaman menjadi desain program, bukan tambahan.", 'Inklusi anak berkebutuhan khusus sudah menjadi desain kelas kami, atau masih pengecualian?'],
+            ['MY', 'Malaysia (PERMATA/KSPK)', '🇲🇾', 'Kurikulum PERMATA Negara 0–4 tahun dan KSPK 4–6 tahun; pendidikan Islam awal terpadu — konteks budaya paling dekat dengan RA.', 'Praktik tetangga terdekat apa yang bisa langsung kami pinjam dan sesuaikan pekan ini?'],
+        ];
+        $q = $pdo->prepare('INSERT INTO benchmark_negara (id, kode, negara, bendera, praktik, pertanyaan, urutan) VALUES (?,?,?,?,?,?,?)');
+        foreach ($negara as $i => $n) {
+            $q->execute([uid(), $n[0], $n[1], $n[2], $n[3], $n[4], $i + 1]);
+        }
+    }
+
+    // ----- #90 Arsip Institusi Digital — momen FAKTUAL dari riwayat proyek -----
+    if (tabel_ada('arsip_kejadian') && (int)$pdo->query('SELECT COUNT(*) FROM arsip_kejadian')->fetchColumn() === 0) {
+        $arsip = [
+            ['2026-11-27', 'Rilis', 'Peluncuran supra-sistem RA AL-MUNAWWAROH v1.0.0', 'Fase 1 (Fondasi & Identitas Digital) dirilis: situs publik, Zona Anak, Zona Guru, Zona Kepala Sekolah, wizard instalasi cPanel, dan 13 tabel basis data.', 1],
+            ['2026-12-08', 'Rilis', 'Fase 7 — Mesin Munawaroh AI Pendamping', 'AI pendamping 100% lokal diperkenalkan (Roadmap #67–#77): asisten jurnal guru, ringkasan mingguan, sinyal dini lembut, FAQ keluarga, chatbot PPDB — tanpa data anak keluar sekolah.', 1],
+            ['2026-12-12', 'Keamanan', 'Fase 8 — Keamanan & Skala (Roadmap #78–#88)', 'Login berlapis 2FA TOTP, enkripsi AES-256 kontak PPDB, jejak audit penuh, backup harian terkompresi, rate limiting, dan SOP insiden keamanan. Lulus 49/49 uji integrasi dan 24/24 uji unit.', 1],
+            ['2026-12-27', 'Brand', 'Artwork logo seal emerald-gold final disahkan pemilik brand', 'Logo v1.1 register — seal bulat emerald-gold dengan tulisan TUNAS ISLAMI — dipasang di seluruh jalur aset resmi (master, transparan, print, reversed, favicon, app icon).', 1],
+            ['2026-12-27', 'Rilis', 'v2.0.0 — Fase 9 Warisan & Replikasi (Roadmap #89–#99)', 'Supra-sistem generasi kedua: ekspor & portabilitas data, arsip institusi digital, piagam warisan, mode replikasi sekolah, laporan dampak tahunan, jejaring alumni, open API mitra, sertifikasi mutu digital, benchmark internasional, dewan penasihat digital, dan tinjauan strategis v2.0.', 1],
+        ];
+        $q = $pdo->prepare('INSERT INTO arsip_kejadian (id, tanggal, jenis, judul, narasi, publik, pemilik) VALUES (?,?,?,?,?,?,?)');
+        foreach ($arsip as $a) {
+            $q->execute([uid(), $a[0], $a[1], $a[2], $a[3], $a[4], 'PT Digital Bisnis Manajemen']);
+        }
+    }
+
+    // #92 Mode Replikasi Sekolah, #93 Laporan Dampak, #94 Jejaring Alumni,
+    // #95 Open API Mitra, #96 Sertifikasi Mutu, #98 Dewan Penasihat, dan
+    // #99 Tinjauan Strategis memakai data nyata sekolah — tidak diberi seed
+    // fiktif agar landing publik tidak pernah menampilkan testimoni/karya karangan.
 }
