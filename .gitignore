@@ -6,5 +6,8 @@
 25-DIGITAL/app-web/data/*.sqlite-shm
 25-DIGITAL/app-web/data/backup/
 25-DIGITAL/app-web/data/*.sql.gz
+25-DIGITAL/app-web/data/.terpasang
+25-DIGITAL/app-web/data/log-install.txt
 25-DIGITAL/app-web/data/*.log
+25-DIGITAL/app-web/data/*.txt
 .cpanel/.last-*

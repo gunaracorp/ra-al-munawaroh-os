@@ -13,13 +13,13 @@
 // ====== 1. PILIH MODE DATABASE ======
 // 'mysql'  = untuk shared hosting cPanel (PALING DIREKOMENDASIKAN)
 // 'sqlite' = mode instan tanpa setup apa pun (untuk uji coba lokal)
-$DB_DRIVER = 'mysql';
+$DB_DRIVER = 'sqlite';
 
-// ====== 2. DATA DATABASE MySQL (isi sesuai cPanel Anda) ======
-$DB_HOST = 'localhost';                // hampir selalu "localhost"
-$DB_NAME = 'cpaneluser_almunawwaroh';  // ganti: usernamehosting_namadb
-$DB_USER = 'cpaneluser_admin';         // ganti: usernamehosting_userdb
-$DB_PASS = 'passwordDatabaseAnda';     // password user database Anda
+// ====== 2. DATA DATABASE MySQL (terisi produksi 27 Des 2026 — almunawwarohweb) ======
+$DB_HOST = 'localhost';                // cPanel: hampir selalu "localhost"
+$DB_NAME = 'almunawwarohweb_database';
+$DB_USER = 'almunawwarohweb_user';
+$DB_PASS = 'B3rk@h165165';
 
 // ====== 3. IDENTITAS SEKOLAH ======
 $SEKOLAH = [
@@ -42,16 +42,11 @@ $ROADMAP_MULAI  = '2026-11-28';
 $ROADMAP_KADENSI_HARI = 2;
 
 // ====== 6. KEAMANAN (Fase 8 — opsional tapi sangat disarankan) ======
-// A) KUNCI ENKRIPSI data sensitif (kontak pendaftar PPDB).
-//    Isi dengan 64 karakter acak (0-9 / a-f). Cara membuat:
-//    buka https://www.random.org/strings/?num=64&len=1&digits=on&loweralpha=on&unique=off
-//    atau minta programmer membuatkan. KOSONG = sistem memakai kunci turunan
-//    otomatis (fitur tetap jalan, tapi kunci tidak bisa diganti mandiri).
-$RA_KUNCI = '';
+// A) KUNCI ENKRIPSI data sensitif (kontak PPDB & alumni) — TERISI produksi.
+//    PENTING: jangan diganti lagi setelah ada data terenkripsi ( kontak lama
+//    tak akan terbaca). Salinan kunci tercatat di AKUN-DEFAULT.txt (repo privat).
+$RA_KUNCI = 'f4ff7e567efaee1960c8896d5509cbdffb263f6e10ad0f63a84a417d550b2084';
 
-// B) TOKEN TUGAS OTOMATIS (cron) untuk backup harian + cek kesehatan.
-//    Isi dengan 32 karakter acak bebas (huruf + angka), lalu pasang di cPanel:
-//    menu "Cron Jobs" > tambah baris (jalankan tiap hari jam 02:00):
-//      curl -s "https://almunawwaroh.web.id/cron.php?token=SAMA_SEPERTI_DI_ATAS"
-//    KOSONG = tugas otomatis nonaktif (backup hanya bisa manual dari Zona Kepala).
-$CRON_TOKEN = '';
+// B) TOKEN TUGAS OTOMATIS (cron) — TERISI produksi. Cron cPanel (harian 02:00):
+//      curl -s "https://almunawwaroh.web.id/cron.php?token=Wp8VHoNdbSMviw6xm87rpsmTMLGaHweQ"
+$CRON_TOKEN = 'Wp8VHoNdbSMviw6xm87rpsmTMLGaHweQ';

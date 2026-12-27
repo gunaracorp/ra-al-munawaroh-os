@@ -361,22 +361,7 @@ function seed_semua(PDO $pdo, string $mulai, int $kadensi): void
     }
 
     // ---------- 10 SISTEM DUNIA ----------
-    $sistem = [
-        ['Khan Academy Kids', 'Amerika Serikat', 'Aplikasi belajar gratis usia 2-8 dengan pendekatan whole-child', 'Materi permainan Zona Anak yang ringan, gratis, tanpa iklan, dan tanpa tekanan nilai.', '🐻'],
-        ['ABCmouse', 'Amerika Serikat', 'Learning path bertahap 10 level dengan hadiah tiket', 'Jalur misi bertingkat dan sistem bintang yang menumbuhkan semangat berlatih.', '🐭'],
-        ['Seesaw', 'Amerika Serikat', 'Portofolio digital siswa + keterlibatan keluarga aktif', 'Portofolio observasi per anak yang bisa dilihat keluarga (fase 4).', '📔'],
-        ['ClassDojo', 'Amerika Serikat', 'Poin perilaku positif dan komunikasi kelas dua arah', 'Bintang adab harian serta pengumuman sekolah yang terarah dan sopan.', '🐉'],
-        ['Brightwheel', 'Amerika Serikat', 'Manajemen TK: presensi, tagihan, laporan harian terintegrasi', 'Presensi 1-klik guru dan rekap otomatis untuk kepala sekolah.', '🎒'],
-        ['Frog VLE', 'Malaysia', 'Platform belajar virtual nasional untuk sekolah', 'Materi digital terkurasi per kelas yang mudah dipakai guru.', '🐸'],
-        ['Tapestry / EYFS', 'Inggris', 'Observasi perkembangan berbasis framework resmi EYFS', 'Jurnal observasi 6 dimensi STPPA yang sesuai kurikulum Indonesia.', '🌳'],
-        ['Montessori Compass', 'Amerika Serikat', 'Pencatatan progres Montessori real-time tanpa kertas', 'Pencatatan capaian yang terjadi alami saat anak bermain.', '🔔'],
-        ['Lillio (HiMama)', 'Kanada', 'Laporan harian + foto untuk keluarga', 'Laporan harian anak dan galeri dengan izin publikasi keluarga (fase 4).', '☀️'],
-        ['Wilma', 'Finlandia', 'Portal kesejahteraan & komunikasi sekolah ala Finlandia', 'Prinsip kesejahteraan guru dan mode layar sehat 20 menit.', '🌌'],
-    ];
-    $qW = $pdo->prepare('INSERT INTO sistem_dunia (id, nama, negara, sistem, kekuatan, adaptasi, emoji) VALUES (?,?,?,?,?,?,?)');
-    foreach ($sistem as $i => $s) {
-        $qW->execute([$i + 1, $s[0], $s[1], $s[2], $s[3], $s[4], $s[5]]);
-    }
+    seed_sistem_dunia($pdo);
 
     // ---------- ROADMAP 99 ----------
     $langkah = langkah_99();
@@ -1140,4 +1125,38 @@ function seed_fase9(PDO $pdo): void
     // #95 Open API Mitra, #96 Sertifikasi Mutu, #98 Dewan Penasihat, dan
     // #99 Tinjauan Strategis memakai data nyata sekolah — tidak diberi seed
     // fiktif agar landing publik tidak pernah menampilkan testimoni/karya karangan.
+}
+
+/**
+ * 10 Sistem Dunia — rujukan selektif praktik digital PAUD dunia.
+ * v2.0.1: memperbaiki bug seed lama (kolom `kekuatan` tidak pernah terisi —
+ * teks adaptasi tertukar dengan emoji). Struktur kini lengkap:
+ * [nama, negara, sistem, kekuatan, adaptasi, emoji].
+ *
+ * @param bool $timpa true = hapus data lama lalu isi ulang (mode perbaikan
+ *                    migrasi); false = hanya isi tabel yang masih kosong.
+ */
+function seed_sistem_dunia(PDO $pdo, bool $timpa = false): void
+{
+    if (!tabel_ada('sistem_dunia')) return;
+    if (!$timpa && (int)$pdo->query('SELECT COUNT(*) FROM sistem_dunia')->fetchColumn() > 0) return;
+    if ($timpa) {
+        $pdo->exec('DELETE FROM sistem_dunia');
+    }
+    $sistem = [
+        ['Khan Academy Kids', 'Amerika Serikat', 'Aplikasi belajar gratis usia 2-8 dengan pendekatan whole-child', 'Kurikulum whole-child lengkap — literasi, numerasi, sosial-emosional — sepenuhnya gratis, tanpa iklan, dan tanpa tekanan nilai.', 'Materi permainan Zona Anak yang ringan, gratis, tanpa iklan, dan tanpa tekanan nilai.', '🐻'],
+        ['ABCmouse', 'Amerika Serikat', 'Learning path bertahap 10 level dengan hadiah tiket', 'Jalur belajar bertingkat dan sistem hadiah yang konsisten menumbuhkan kebiasaan berlatih.', 'Jalur misi bertingkat dan sistem bintang Zona Anak yang menumbuhkan semangat berlatih tanpa tekanan.', '🐭'],
+        ['Seesaw', 'Amerika Serikat', 'Portofolio digital siswa + keterlibatan keluarga aktif', 'Portofolio digital dua arah yang membuat keluarga benar-benar melihat proses belajar, bukan sekadar hasil.', 'Portofolio observasi per anak yang bisa dilihat keluarga (Fase 4).', '📔'],
+        ['ClassDojo', 'Amerika Serikat', 'Poin perilaku positif dan komunikasi kelas dua arah', 'Pelacakan perilaku positif berbasis kelas dengan komunikasi guru-keluarga yang cepat dan ramah.', 'Bintang adab harian serta pengumuman sekolah yang terarah dan sopan.', '🐉'],
+        ['Brightwheel', 'Amerika Serikat', 'Manajemen TK: presensi, tagihan, laporan harian terintegrasi', 'Operasional kelas terintegrasi dalam satu aplikasi — presensi hingga laporan harian.', 'Presensi 1-klik guru dan rekap otomatis untuk kepala sekolah.', '🎒'],
+        ['Frog VLE', 'Malaysia', 'Platform belajar virtual nasional untuk sekolah', 'Learning platform nasional yang seragam dan terstandar lintas sekolah.', 'Materi digital terkurasi per kelas yang mudah dipakai guru.', '🐸'],
+        ['Tapestry / EYFS', 'Inggris', 'Observasi perkembangan berbasis framework resmi EYFS', 'Jurnal observasi perkembangan yang rapi, terstruktur, dan bermakna secara pedagogis.', 'Jurnal observasi 6 dimensi STPPA yang sesuai kurikulum Indonesia.', '🌳'],
+        ['Montessori Compass', 'Amerika Serikat', 'Pencatatan progres Montessori real-time tanpa kertas', 'Pencatatan progres real-time yang menyatu dengan lingkungan belajar yang disiapkan.', 'Pencatatan capaian yang terjadi alami saat anak bermain.', '🔔'],
+        ['Lillio (HiMama)', 'Kanada', 'Laporan harian + foto untuk keluarga', 'Alur laporan harian sekolah-ke-rumah yang rapi dan menyayangi privasi anak.', 'Laporan harian anak dan galeri dengan izin publikasi keluarga (Fase 4).', '☀️'],
+        ['Wilma', 'Finlandia', 'Portal kesejahteraan & komunikasi sekolah ala Finlandia', 'Portal ringkas yang mengutamakan kesejahteraan anak dan guru, bukan administrasi berat.', 'Prinsip kesejahteraan guru dan mode layar sehat 20 menit.', '🌌'],
+    ];
+    $qW = $pdo->prepare('INSERT INTO sistem_dunia (id, nama, negara, sistem, kekuatan, adaptasi, emoji) VALUES (?,?,?,?,?,?,?)');
+    foreach ($sistem as $i => $s) {
+        $qW->execute([$i + 1, $s[0], $s[1], $s[2], $s[3], $s[4], $s[5]]);
+    }
 }

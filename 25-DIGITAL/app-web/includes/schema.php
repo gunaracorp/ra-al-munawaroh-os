@@ -16,7 +16,7 @@ declare(strict_types=1);
  */
 function versi_aplikasi(): string
 {
-    return '2.0.0';
+    return '2.0.1';
 }
 
 /** Kolom waktu pembuatan per driver. */
@@ -984,6 +984,7 @@ function pastikan_fase9(): void
     if (tabel_ada('piagam_pasal')) {
         $n = (int)$pdo->query('SELECT COUNT(*) FROM piagam_pasal')->fetchColumn();
         if ($n > 0) {
+            fasen9_perbaiki_sistem_dunia($pdo); // v2.0.1 — perbaikan data bug seed
             fasen9_sinkron_roadmap($pdo);
             return;
         }
@@ -1006,6 +1007,27 @@ function pastikan_fase9(): void
 
     seed_fase9($pdo);
     fasen9_sinkron_roadmap($pdo);
+}
+
+/**
+ * v2.0.1 — Perbaikan data `sistem_dunia` untuk instalasi lama: bug seed
+ * awal membuat kolom `adaptasi` berisi emoji dan `emoji` kosong (teks
+ * `kekuatan` tidak pernah ada). Bila pola kerusakan itu terdeteksi,
+ * seluruh 10 baris diisi ulang dari seed yang sudah benar. Idempoten:
+ * data yang benar tidak pernah disentuh.
+ */
+function fasen9_perbaiki_sistem_dunia(PDO $pdo): void
+{
+    try {
+        if (!tabel_ada('sistem_dunia')) return;
+        $n = (int)$pdo->query("SELECT COUNT(*) FROM sistem_dunia
+            WHERE emoji IS NULL OR emoji = '' OR adaptasi IS NULL OR adaptasi = ''")->fetchColumn();
+        if ($n === 0) return;
+        require_once __DIR__ . '/seed.php'; // agar seed_sistem_dunia() tersedia
+        seed_sistem_dunia($pdo, true);
+    } catch (Throwable $e) {
+        // perbaikan data tidak boleh memutus halaman
+    }
 }
 
 /**

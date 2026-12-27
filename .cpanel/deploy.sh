@@ -125,5 +125,29 @@ if [ "$INSTALL_ADA_SEBELUMNYA" = "0" ] && [ -f "$DEST/install.php" ]; then
     echo "deploy: install.php dijaga tetap terhapus (sistem sudah terpasang sebelumnya)."
 fi
 
+# ═══ v2 — Konfigurasi & instalasi otomatis (pemilik tidak perlu setup manual) ═══
+# a) config.php server dipasang dari repo BILA hilang ATAU masih berisi
+#    sandi placeholder template ("passwordDatabaseAnda"). Setelah pemilik
+#    mengedit config sendiri, penanda placeholder hilang → tidak pernah
+#    ditimpa lagi oleh deploy.
+if [ ! -f "$DEST/config.php" ] || grep -q 'passwordDatabaseAnda' "$DEST/config.php" 2>/dev/null; then
+    cp -a "$SRC/config.php" "$DEST/config.php"
+    echo "deploy: config.php produksi dipasang/diperbarui dari repo."
+fi
+
+# b) Instalasi basis data sekali jalan via CLI (idempoten):
+#    berjalan hanya bila penanda data/.terpasang belum ada dan install.php
+#    masih ada di server. Sukses → install.php dihapus (kebijakan keamanan).
+PHP_BIN="$(command -v php 2>/dev/null || command -v /usr/local/bin/php 2>/dev/null || command -v php8.3 2>/dev/null || command -v php82 2>/dev/null || true)"
+if [ -n "$PHP_BIN" ] && [ -f "$DEST/install.php" ] && [ ! -f "$DEST/data/.terpasang" ]; then
+    mkdir -p "$DEST/data"
+    if "$PHP_BIN" "$DEST/install.php" --pasang >> "$DEST/data/log-install.txt" 2>&1; then
+        rm -f "$DEST/install.php"
+        echo "deploy: basis data TERPASANG otomatis via CLI (log: data/log-install.txt)."
+    else
+        echo "deploy: installer CLI gagal — buka https://almunawwaroh.web.id/install.php di browser sekali (log: data/log-install.txt)."
+    fi
+fi
+
 echo "DEPLOY OK | mode $MODE | commit $COMMIT | $SRC → $DEST"
 echo "Uji sehat: buka https://almunawwaroh.web.id/status.php — harus {\"status\":\"ok\"}."

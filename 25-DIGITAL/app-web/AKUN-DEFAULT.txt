@@ -1,0 +1,169 @@
+════════════════════════════════════════════════════════════════════
+ RA AL-MUNAWWAROH OS — REGISTER AKUN & KREDENSIAL (RAHASIA)
+════════════════════════════════════════════════════════════════════
+Versi sistem : v2.0.1 (27 Desember 2026)
+Status repo  : PRIVAT — jangan pernah jadikan publik selama berisi
+               berkas ini. Berkas ini TIDAK ikut ter-deploy ke
+               public_html (deploy.sh mengecualikan semua *.txt).
+
+╔══════════════════════════════════════════════════════════════════╗
+║ DAFTAR ISI                                                        ║
+║ 1. Database MySQL cPanel                                          ║
+║ 2. Akun staf (login Zona Guru & Zona Kepala)                      ║
+║ 3. Kode keluarga semua murid demo (Zona Keluarga)                 ║
+║ 4. Kunci enkripsi AES-256 (RA_KUNCI)                              ║
+║ 5. Token cron backup harian (CRON_TOKEN)                          ║
+║ 6. Token GitHub (push/autodeploy)                                 ║
+║ 7. Cara instalasi otomatis di hosting (tanpa setup manual)        ║
+║ 8. Checklist keamanan setelah situs hidup                         ║
+╚══════════════════════════════════════════════════════════════════╝
+
+────────────────────────────────────────────────────────────────────
+1. DATABASE MYSQL CPANEL (sudah dipasang di config.php produksi)
+────────────────────────────────────────────────────────────────────
+ Host     : localhost
+ Database : almunawwarohweb_database
+ User     : almunawwarohweb_user
+ Password : B3rk@h165165
+ Driver   : mysql (config.php → $DB_DRIVER = 'mysql')
+
+ Catatan: koneksi MySQL dari luar hosting DITOLAK (Remote MySQL cPanel
+ tidak membuka IP luar) — ini normal. Skema + data awal dipasang
+ OTOMATIS oleh server Anda sendiri (lihat bagian 7).
+
+────────────────────────────────────────────────────────────────────
+2. AKUN STAF — login di Portal → Zona Guru / Zona Kepala Sekolah
+────────────────────────────────────────────────────────────────────
+ Pengguna  Sandi          Nama & Peran
+ ───────────────────────────────────────────────────────────────────
+ kepala    munawwaroh26   Hj. Euis Komariah, S.Pd.AUD — Kepala Sekolah 👑
+ rina      rina2026       Rina Marlina, S.Pd — Guru Kelas A (Anggur) 👩‍🏫
+ fitri     fitri2026      Fitri Handayani, S.Pd.AUD — Guru Kelas B (Melon) 👩‍🏫
+ dedi      dedi2026       Dedi Supriadi, S.Pd.I — Guru Pendamping & PAI 🧑‍🏫
+
+ 2FA: belum aktif. Aktifkan per staf: Zona Guru → tab ⚙ Akun →
+ Aktifkan 2FA (matriks QR / kode manual, 10 kode cadangan sekali pakai).
+
+ WAJIB: ganti keempat sandi setelah situs hidup (tab ⚙ Akun).
+
+────────────────────────────────────────────────────────────────────
+3. KODE KELUARGA SEMUA MURID DEMO (Zona Keluarga — tanpa sandi)
+────────────────────────────────────────────────────────────────────
+ Kode ditetapkan tetap di data awal (seed), sama di semua instalasi:
+
+ Kelompok A — Anggur (guru: Rina):
+   MUNA26  Aisyah Putri Ramadhani 🌸
+   ZAKI31  Muhammad Zaki Ardiansyah 🚀
+   FATI19  Fatimah Azzahra 🌺
+   FAUZ42  Ahmad Fauzan Nurdin ⚡
+   SALM22  Khadijah Salma Zahra 🦋
+   UMAR35  Umar Hasyim Alfarizi 🦁
+   KAML28  Aisyah Nur Kamilah 🌟
+
+ Kelompok B — Melon (guru: Fitri):
+   RIDH47  Ali Ridho Syakur 🐧
+   YUSF39  Yusuf Hakim Wijaya 🐢
+   ZULF58  Zulfa Kamila Putri 🌙
+   HAM44   Hamid Rizki Abdullah 🐝
+   AZKA63  Maryam Azka Hidayah ☀️
+   IBRM51  Ibrahim Khalil Ramadhan 🌲
+   HAFS55  Hafsa Nuraini Salsabila 🦜
+
+ Catatan:
+ • Murid baru hasil PPDB Online mendapat kode acak otomatis (6 karakter)
+   saat diterima — kode mereka dapat dilihat di:
+   Zona Kepala → tab 🏛 Warisan → 📦 Ekspor → Unduh CSV "siswa"
+   (kolom kode_keluarga).
+ • Saat data demo diganti data murid sebenarnya, hapus murid demo dari
+   Zona Kepala dan bagikan kode hanya kepada wali masing-masing.
+
+────────────────────────────────────────────────────────────────────
+4. KUNCI ENKRIPSI AES-256 ($RA_KUNCI di config.php)
+────────────────────────────────────────────────────────────────────
+ f4ff7e567efaee1960c8896d5509cbdffb263f6e10ad0f63a84a417d550b2084
+
+ ⚠ JANGAN PERNAH DIGANTI setelah ada kontak PPDB/alumni terenkripsi —
+ kunci lama hilang = kontak lama tidak bisa dibaca. Simpan salinan
+ kunci ini di tempat aman di luar repo (catatan keluarga / manajer
+ sandi).
+
+────────────────────────────────────────────────────────────────────
+5. TOKEN CRON BACKUP HARIAN ($CRON_TOKEN di config.php)
+────────────────────────────────────────────────────────────────────
+ Wp8VHoNdbSMviw6xm87rpsmTMLGaHweQ
+
+ Perintah untuk cPanel → Cron Jobs (harian 02:00 WIB):
+   curl -s "https://almunawwaroh.web.id/cron.php?token=Wp8VHoNdbSMviw6xm87rpsmTMLGaHweQ"
+ Cron cPanel: Command di atas · Common Settings: Once Per Day · 02:00
+
+ Hasil: backup .sql.gz terkompresi di data/backup/ (retensi 14 berkas)
+ + cek kesehatan harian (sumber grafik uptime di Pusat Keamanan).
+
+────────────────────────────────────────────────────────────────────
+────────────────────────────────────────────────────────────────────
+────────────────────────────────────────────────────────────────────
+6. TOKEN GITHUB (push & pemicu autodeploy)
+────────────────────────────────────────────────────────────────────
+ GitHub Push Protection menolak token mentah MAUPUN token ter-encode
+ masuk ke commit — perlindungan platform GitHub yang hanya dapat
+ diizinkan oleh pemilik repo melalui web (tidak bisa diotomasi).
+
+ Cara pemilik menyimpan & memakai token (pilih satu):
+ A) REKOMENDASI — simpan token di manajer sandi / catatan aman pribadi
+    di LUAR repository, lalu beri tahu pendamping digital setiap kali
+    perlu push.
+ B) IZINKAN di repo — saat push ditolak, GitHub menampilkan URL
+    "unblock secret"; buka URL itu di browser (login pemilik), isi
+    alasan "used in tests / private repo", klik "Allow secret".
+    Push berikutnya lolos dan token tampil apa adanya di berkas ini.
+ C) GANTI token — GitHub → Settings → Developer settings →
+    Personal access tokens → Generate new (scope: repo).
+
+ Repo: https://github.com/gunaracorp/ra-al-munawaroh-os (branch main)
+
+ PERINGATAN: GitHub memindai seluruh commit dan dapat MENONAKTIFKAN
+ token otomatis bila menganggapnya bocor. Jangan pernah menaruh token
+ di config.php, URL remote git, atau dokumen yang dipublikasikan.
+────────────────────────────────────────────────────────────────────
+7. INSTALASI OTOMATIS DI HOSTING (tanpa setup manual)
+────────────────────────────────────────────────────────────────────
+ Alur yang sudah dipasang sejak v2.0.1:
+
+ 1. Push ke main → cPanel Git/TIER 1 atau cron TIER 2 (±15 menit)
+    menarik commit baru → .cpanel/deploy.sh menjalankan:
+    a. rsync aplikasi ke public_html (config.php lama TIDAK ditimpa
+       kecuali masih template placeholder — penanda
+       "passwordDatabaseAnda");
+    b. config.php produksi (bagian 1 di atas) dipasang otomatis bila
+       config server masih template;
+    c. `php install.php --pasang` dijalankan SEKALI otomatis:
+       46 tabel + seluruh data awal (guru, murid, roadmap 99, kurikulum,
+       FAQ, dll.) → penanda data/.terpasang → install.php dihapus.
+ 2. Verifikasi: buka https://almunawwaroh.web.id/status.php
+    → harus {"status":"ok","db":true,"versi":"2.0.1"}.
+ 3. Masuk portal: kepala / munawwaroh26 (bagian 2).
+
+ Jika instalasi otomatis gagal (mis. PHP CLI tak tersedia):
+   cPanel → File Manager → public_html → buka install.php lewat browser:
+   https://almunawwaroh.web.id/install.php → klik "Pasang Sekarang"
+   → hapus install.php. Log kegagalan: public_html/data/log-install.txt.
+
+────────────────────────────────────────────────────────────────────
+8. CHECKLIST KEAMANAN SETELAH SITUS HIDUP
+────────────────────────────────────────────────────────────────────
+ [ ] status.php menunjukkan {"status":"ok","db":true}
+ [ ] Ganti sandi 4 akun staf (bagian 2)
+ [ ] Aktifkan 2FA kepala sekolah + para guru
+ [ ] Pasang Cron Jobs backup harian (bagian 5)
+ [ ] Hapus murid demo & masukkan data murid sebenarnya
+ [ ] Isi telepon & email sekolah di config.php ($SEKOLAH)
+ [ ] Sunting Piagam Warisan (Zona Kepala → 🏛 Warisan → 📜 Piagam)
+ [ ] Jadikan repo GitHub PRIVAT (Settings → General → Danger Zone →
+     Change visibility → Private) SEBELUM mempublikasikan domain ke
+     umum — berkas ini berisi kredensial.
+ [ ] Jalankan penilaian Mutu Digital kuartal pertama (tab 🏛 Warisan)
+
+════════════════════════════════════════════════════════════════════
+ Dikelola oleh sistem RA AL-MUNAWWAROH OS · Pemilik brand: Gugun Gunara
+ Manajemen: PT Digital Bisnis Manajemen · Konsultan: PT Top Konsultan Internasional
+════════════════════════════════════════════════════════════════════

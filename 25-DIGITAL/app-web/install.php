@@ -21,7 +21,19 @@ require __DIR__ . '/includes/db.php';
 require __DIR__ . '/includes/schema.php';
 require __DIR__ . '/includes/seed.php';
 
-header('Content-Type: text/html; charset=utf-8');
+// ═══════════════════════════════════════════════════════════
+// MODE CLI (v2.0.1) — dipakai deploy.sh autodeploy cPanel:
+//   php install.php --pasang
+// Menginstal skema + data awal tanpa browser; idempoten dan
+// aman dijalankan berulang (cek tabel `pengaturan` → `terpasang`).
+// ═══════════════════════════════════════════════════════════
+$isCli  = PHP_SAPI === 'cli';
+$argPasang = $isCli && in_array('--pasang', $_SERVER['argv'] ?? [], true);
+if ($isCli && !$argPasang) {
+    echo "RA AL-MUNAWWAROH OS installer (v" . versi_aplikasi() . ")\n";
+    echo "Pakai: php install.php --pasang\n";
+    exit(0);
+}
 
 $langkah_selesai = [];
 $error = null;
@@ -40,7 +52,7 @@ try {
     // abaikan — belum terpasang
 }
 
-if (!$sudah_terpasang && $_SERVER['REQUEST_METHOD'] === 'POST') {
+if (!$sudah_terpasang && ($argPasang || $_SERVER['REQUEST_METHOD'] === 'POST')) {
     try {
         // 1. Koneksi
         $pdo = db();
@@ -78,6 +90,32 @@ if (!$sudah_terpasang && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = $e->getMessage();
     }
 }
+
+// ---------- KELUARAN CLI ----------
+if ($isCli) {
+    $marker = __DIR__ . '/data/.terpasang';
+    if ($sudah_terpasang) {
+        echo "SUDAH TERPASANG sebelumnya — tidak ada yang diubah.\n";
+        @mkdir(__DIR__ . '/data', 0775, true);
+        @file_put_contents($marker, zona_wib()->format('c') . " sudah-terpasang\n");
+        exit(0);
+    }
+    if ($error) {
+        echo "INSTALASI GAGAL: " . $error . "\n";
+        echo "Cek config.php (driver/database/user/password) dan izin database di cPanel.\n";
+        exit(1);
+    }
+    foreach ($langkah_selesai as $l) {
+        echo "OK: " . $l . "\n";
+    }
+    echo "INSTALASI BERHASIL (v" . versi_aplikasi() . ") — akun resmi tercatat di AKUN-DEFAULT.txt.\n";
+    @mkdir(__DIR__ . '/data', 0775, true);
+    @file_put_contents($marker, zona_wib()->format('c') . " terpasang\n");
+    echo "KEAMANAN: hapus install.php dari server bila masih ada.\n";
+    exit(0);
+}
+
+header('Content-Type: text/html; charset=utf-8');
 ?>
 <!DOCTYPE html>
 <html lang="id">

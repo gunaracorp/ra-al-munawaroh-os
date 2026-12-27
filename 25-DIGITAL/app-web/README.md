@@ -1,8 +1,8 @@
-<!-- Aplikasi Web RA AL-MUNAWWAROH OS v2.0.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
+<!-- Aplikasi Web RA AL-MUNAWWAROH OS v2.0.1 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
 
 ![Logo resmi RA AL-MUNAWWAROH](assets/img/logo-resmi-transparan.png)
 
-# Aplikasi Web RA AL-MUNAWWAROH OS — v2.0.0
+# Aplikasi Web RA AL-MUNAWWAROH OS — v2.0.1
 
 Aplikasi PHP + MySQL murni (tanpa composer, tanpa build step) yang menjalankan
 situs publik dan supra-sistem internal RA AL-MUNAWWAROH:
@@ -236,20 +236,35 @@ upload zip — infrastruktur identik dengan repo `gunaracorp/komprenusa`:
 - **Rollback 1-klik** — `.cpanel/rollback.sh` memulihkan 1 dari 5 arsip
   rilis otomatis di `~/ra-almunawwaroh-releases/`.
 
-deploy.sh **tidak pernah** menimpa `config.php`, `data/backup/`,
-`data/*.sqlite*`, dan tidak menghidupkan kembali `install.php` yang sudah
-dihapus. Panduan lengkap: `PANDUAN-DEPLOY-cPanel.txt`.
+deploy.sh v2 **tidak pernah** menimpa `config.php` yang sudah disunting pemilik,
+`data/backup/`, `data/*.sqlite*`, dan tidak menghidupkan kembali `install.php`
+yang sudah dihapus. Khusus config template placeholder (penanda
+`passwordDatabaseAnda`) dipasang/diperbarui otomatis dari repo, dan bila basis
+data belum terpasang, `php install.php --pasang` dijalankan sekali otomatis.
+Panduan lengkap: `PANDUAN-DEPLOY-cPanel.txt`.
 
 ## Mulai cepat (ringkas)
 
+> **Sejak v2.0.1, config.php sudah terisi produksi** (database cPanel
+> almunawwarohweb_database, kunci enkripsi, token cron) dan autodeploy
+> cPanel memasang konfigurasi + menginstal basis data otomatis
+> (`deploy.sh` v2 + `php install.php --pasang`). Semua akun & kode tercatat
+> di **`AKUN-DEFAULT.txt`** (repo privat — jangan dibuat publik).
+
+Alur otomatis di hosting:
+1. Push ke `main` → deploy cPanel (TIER 1/2/3) menarik rilis baru.
+2. Bila config server masih template → config produksi dipasang otomatis.
+3. Bila basis data belum terpasang → `php install.php --pasang` berjalan
+   sekali (46 tabel + data awal), lalu `install.php` dihapus dari server.
+4. Verifikasi: `https://almunawwaroh.web.id/status.php` →
+   `{"status":"ok","db":true,"versi":"2.0.1"}`.
+5. Masuk portal: `kepala / munawwaroh26` · `rina / rina2026` ·
+   `fitri / fitri2026` · `dedi / dedi2026` (selengkapnya di
+   `AKUN-DEFAULT.txt`; kode keluarga demo `MUNA26` / `AZKA63`).
+
+Instalasi manual (bila diperlukan):
 1. Buat database MySQL di cPanel → isi `config.php`.
 2. Buka `https://almunawwaroh.web.id/install.php` sekali → hapus file tersebut.
-3. Masuk portal: `kepala / munawwaroh26` · `rina / rina2026` · `fitri / fitri2026`.
-4. Zona Keluarga (demo): pilih **Aisyah Putri** + kode `MUNA26`, atau
-   **Maryam Azka** + kode `AZKA63`.
-5. Tab 🏛 **Warisan** di Zona Kepala: ekspor data, arsip institusi, piagam,
-   paket replikasi, laporan dampak, alumni, API mitra, mutu, benchmark,
-   dewan, dan tinjauan v2.0.
 
 > **Upgrade dari v1.2.0–v1.9.3?** Cukup timpa file — migrasi skema (tabel `pesan` +
 > kolom `kode_keluarga` + tabel `ppdb` & `risiko` + 8 tabel Fase 6 + 3 tabel

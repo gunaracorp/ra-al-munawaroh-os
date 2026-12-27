@@ -39,14 +39,14 @@ Tujuan kita bukan membuat anak menjadi orang dewasa terlalu cepat. Tujuan kita a
 
 > **Janji inti:** teknologi membantu manusia; tidak menggantikan kehangatan hubungan manusia. Sistem membantu pendidik; tidak menghilangkan kebijaksanaan profesional. Data membantu keputusan; tidak mereduksi anak menjadi angka.
 
-## 🚀 Aplikasi Web Siap Pakai (v2.0.0)
+## 🚀 Aplikasi Web Siap Pakai (v2.0.1)
 
 Supra-sistem ini kini **hidup sebagai aplikasi nyata**, bukan sekadar dokumen:
 [`25-DIGITAL/app-web/`](25-DIGITAL/app-web/README.md) — PHP + MySQL murni
 yang berjalan di **shared hosting cPanel** untuk domain resmi
 **almunawwaroh.web.id**.
 
-| Zona | Sorotan v2.0.0 (Fase 1–9 Roadmap 99 — seluruh 99 langkah berkode) |
+| Zona | Sorotan v2.0.1 (Fase 1–9 Roadmap 99 — seluruh 99 langkah berkode) |
 | --- | --- |
 | 😇 Zona Anak | 4 permainan (termasuk Kuis Cerdas tanpa tekanan), 6 gelar level bintang, **sertifikat digital siap cetak**, misi doa harian, **portofolio karya**, e-book & sains mini & lagu & kebun ceria, multi-bahasa 4 bahasa |
 | 👩‍🏫 Zona Guru | Presensi 1-sentuh + rekap mingguan, observasi 6 dimensi STPPA **dengan capaian BB/MB/BSH/BSB**, **RPPH Mingguan** (susun–salin–cetak), **Portofolio Observasi per murid**, **Rapor Semester otomatis**, **pesan dua arah keluarga**, pengumuman, **AI Pendamping**, ganti sandi + 2FA |
@@ -201,7 +201,7 @@ Repository ini menjadi sumber utama. Dokumen yang dibuat di tempat lain harus di
 > **Repo kembar (rilis/deploy):** [gunaracorp/ra-almunawwaroh-web-id](https://github.com/gunaracorp/ra-almunawwaroh-web-id) —
 > berisi persis paket aplikasi siap-unggah dari `25-DIGITAL/app-web/` untuk domain
 > **almunawwaroh.web.id**. Rilis web-id mengikuti versi aplikasi yang tercatat di
-> `CHANGELOG.md` (saat ini v2.0.0 / Fase 9 Warisan & Replikasi).
+> `CHANGELOG.md` (saat ini v2.0.1 — konfigurasi produksi & instalasi otomatis).
 
 ### Struktur folder yang dituju
 

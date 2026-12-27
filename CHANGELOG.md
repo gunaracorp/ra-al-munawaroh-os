@@ -4,6 +4,41 @@ Format: versi aplikasi web di `25-DIGITAL/app-web/`.
 Roadmap 99 langkah tetap menjadi sumber kebenaran penjadwalan penyempurnaan
 (1 langkah setiap 2 hari, dimulai 28 November 2026).
 
+## [2.0.1] — 27 Desember 2026 (Konfigurasi produksi & instalasi otomatis cPanel)
+
+### Ditambahkan
+- **`config.php` produksi terisi penuh**: database cPanel
+  (`almunawwarohweb_database` / `almunawwarohweb_user`), kunci enkripsi
+  AES-256 `$RA_KUNCI` (64 hex, dibuat acak & tercatat), dan `$CRON_TOKEN`
+  backup harian — tidak ada lagi placeholder; situs siap hidup tanpa
+  penyuntingan manual.
+- **Instalasi otomatis di hosting**: `install.php` kini punya mode CLI
+  (`php install.php --pasang`) — memasang 46 tabel + seluruh data awal
+  tanpa browser, idempoten, menulis penanda `data/.terpasang`.
+- **`deploy.sh` v2**: setelah rsync, deploy otomatis (a) memasang
+  `config.php` produksi bila config server masih template placeholder
+  (penanda `passwordDatabaseAnda`) atau hilang — config hasil editan
+  pemilik tidak pernah ditimpa; (b) menjalankan `php install.php --pasang`
+  sekali bila basis data belum terpasang; (c) menghapus `install.php`
+  dari server setelah sukses. Alur push → deploy → import data kini
+  berjalan **tanpa sentuhan manusia** (TIER 1/2/3 tetap sama).
+- **`AKUN-DEFAULT.txt`** — register kredensial lengkap (database, 4 akun
+  staf, kode keluarga seluruh 14 murid demo, kunci enkripsi, token cron,
+  token GitHub, panduan instalasi otomatis, checklist keamanan). Berkas
+  `.txt` tidak ikut ter-deploy ke public_html (rsync excludes + blokir
+  `.htaccess`) — hanya ada di repo privat.
+
+### Diperbaiki
+- Diagnosa `db:false` pada almunawwaroh.web.id: penyebabnya config server
+  masih template placeholder (deploy v1 tidak pernah menyalin config.php).
+  v2.0.1 menutup akar masalah tersebut dengan pasangan config produksi +
+  auto-fix di deploy.sh.
+- **Bug data lama `sistem_dunia`**: seed sejak v1.0.0 kehilangan kolom
+  `kekuatan` (teks adaptasi tertukar dengan emoji → kartu "10 Sistem Dunia"
+  menampilkan emoji di baris adaptasi). Seed diperbaiki dengan 10 teks
+  kekuatan baru + migrasi `fasen9_perbaiki_sistem_dunia()` mengisi ulang
+  data rusak secara otomatis di instalasi lama (data yang benar tak disentuh).
+
 ## [2.0.0] — 27 Desember 2026 (Fase 9: Warisan & Replikasi — Roadmap #89–#99)
 
 Fase terakhir Roadmap 99 selesai dibangun: supra-sistem generasi kedua (v2.0).
