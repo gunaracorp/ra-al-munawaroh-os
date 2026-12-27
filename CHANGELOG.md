@@ -6,6 +6,18 @@ Roadmap 99 langkah tetap menjadi sumber kebenaran penjadwalan penyempurnaan
 
 ## [1.9.2] — 27 Desember 2026 (Autodeploy cPanel — pola komprenusa, TIER 1-3)
 
+### Diperbaiki (bug fix)
+- **Versi aplikasi terkunci di 1.8.0** — `pengaturan.versi` tidak pernah
+  dinaikkan oleh migrasi mana pun (seed menulis 1.8.0 statis; status.php
+  membaca nilai itu; fallback status.php juga 1.8.0). Kini ada satu sumber
+  kebenaran `versi_aplikasi()` (v1.9.2) di `includes/schema.php`:
+  migrasi `pastikan_fase8()` menyinkronkan `pengaturan.versi` otomatis
+  (upsert sadar-driver MySQL `ON DUPLICATE KEY` / SQLite `ON CONFLICT`),
+  seed instalasi baru memakainya, fallback `status.php` dan judul
+  installer ikut versi yang sama.
+
+### Ditambahkan (infrastruktur)
+
 Infrastruktur peluncuran otomatis tanpa upload zip, identik dengan pola
 `gunaracorp/komprenusa`, diterapkan di AKAR REPO ini (dokumen OS tetap
 tidak disentuh; hanya `25-DIGITAL/app-web/` yang tayang):

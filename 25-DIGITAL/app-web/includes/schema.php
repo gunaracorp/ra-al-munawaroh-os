@@ -7,6 +7,18 @@
 
 declare(strict_types=1);
 
+/**
+ * Satu-satunya sumber kebenaran versi aplikasi (v1.9.2).
+ * Dipakai: seed (instalasi baru), migrasi versi (pastikan_fase8),
+ * status.php (fallback), dan tampilan installer.
+ * Saat naik versi, cukup ubah angka di sini — pengaturan.versi di database
+ * otomatis disinkronkan saat situs dibuka.
+ */
+function versi_aplikasi(): string
+{
+    return '1.9.2';
+}
+
 /** Kolom waktu pembuatan per driver. */
 function tanda_waktu(string $kolom): string
 {
@@ -705,6 +717,24 @@ function pastikan_fase8(): void
         } catch (Throwable $e) {
             // bila openssl tidak tersedia — dilewati, dicatat skor keamanan
         }
+    }
+
+    // v1.9.2 — sinkronkan versi aplikasi di pengaturan (bug fix: versi
+    // sebelumnya terkunci di 1.8.0 karena tidak pernah dinaikkan oleh
+    // migrasi mana pun; status.php membaca nilai ini).
+    global $DB_DRIVER;
+    try {
+        if ($DB_DRIVER === 'sqlite') {
+            $sqlVersi = "INSERT INTO pengaturan (kunci, nilai) VALUES ('versi', ?) "
+                      . "ON CONFLICT(kunci) DO UPDATE SET nilai = excluded.nilai";
+        } else {
+            $sqlVersi = "INSERT INTO pengaturan (kunci, nilai) VALUES ('versi', ?) "
+                      . "ON DUPLICATE KEY UPDATE nilai = VALUES(nilai)";
+        }
+        $pdo->prepare($sqlVersi)->execute([versi_aplikasi()]);
+    } catch (Throwable $e) {
+        // tabel pengaturan belum ada / sqlite lama tanpa ON CONFLICT —
+        // dijamin tidak pernah memutus halaman; versi fallback dipakai
     }
 }
 

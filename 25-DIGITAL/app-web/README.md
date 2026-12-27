@@ -199,16 +199,12 @@ app-web/
 ## Autodeploy cPanel (v1.9.2 — pola komprenusa, 3 TIER + rollback)
 
 Setiap push ke `main` kini tayang otomatis di `almunawwaroh.web.id` tanpa
-upload zip — infrastruktur identik dengan repo `gunaracorp/komprenusa`.
-**Di repo OS ini, stack autodeploy berada di AKAR REPO
-(`ra-al-munawaroh-os/.cpanel/`) dan sumber deploy-nya adalah folder
-`25-DIGITAL/app-web/` ini sendiri** (satu-satunya folder aplikasi yang
-dibawa tayang — dokumen OS lainnya tidak disentuh):
+upload zip — infrastruktur identik dengan repo `gunaracorp/komprenusa`:
 
 - **TIER 1** — `.cpanel.yml` di akar repo: cPanel → Git Version Control →
   "Deploy from HEAD" (menjalankan `.cpanel/deploy.sh`).
-- **TIER 2** — cron cPanel 15 menit: `.cpanel/autopull.sh` di akar repo
-  menarik commit baru lalu deploy otomatis.
+- **TIER 2** — cron cPanel 15 menit: `.cpanel/autopull.sh` menarik commit
+  baru lalu deploy otomatis.
 - **TIER 3** — GitHub Actions `.github/workflows/cpanel-deploy.yml`:
   memicu deploy cPanel (UAPI) saat push, non-fatal bila secrets kosong.
 - **Rollback 1-klik** — `.cpanel/rollback.sh` memulihkan 1 dari 5 arsip
@@ -216,7 +212,7 @@ dibawa tayang — dokumen OS lainnya tidak disentuh):
 
 deploy.sh **tidak pernah** menimpa `config.php`, `data/backup/`,
 `data/*.sqlite*`, dan tidak menghidupkan kembali `install.php` yang sudah
-dihapus. Panduan lengkap: `PANDUAN-DEPLOY-cPanel.txt` di akar repo.
+dihapus. Panduan lengkap: `PANDUAN-DEPLOY-cPanel.txt`.
 
 ## Mulai cepat (ringkas)
 

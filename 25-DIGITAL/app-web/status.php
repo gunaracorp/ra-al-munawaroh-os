@@ -19,8 +19,10 @@ $keluar = static function (array $d, int $kode = 200): never {
     exit;
 };
 
-// versi dari pengaturan bila terpasang, tanpa menyentuh sesi/skema penuh
-$versi = '1.8.0';
+// versi dari pengaturan bila terpasang; fallback dari satu sumber kebenaran
+// (schema.php = file definisi murni, aman dimuat tanpa koneksi database)
+require_once __DIR__ . '/includes/schema.php';
+$versi = versi_aplikasi();
 $dbOk = false;
 try {
     require __DIR__ . '/config.php';
