@@ -16,7 +16,7 @@ declare(strict_types=1);
  */
 function versi_aplikasi(): string
 {
-    return '1.9.2';
+    return '1.9.3';
 }
 
 /** Kolom waktu pembuatan per driver. */

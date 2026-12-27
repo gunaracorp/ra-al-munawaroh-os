@@ -4,6 +4,33 @@ Format: versi aplikasi web di `25-DIGITAL/app-web/`.
 Roadmap 99 langkah tetap menjadi sumber kebenaran penjadwalan penyempurnaan
 (1 langkah setiap 2 hari, dimulai 28 November 2026).
 
+## [1.9.3] — 27 Desember 2026 (Audit god-mode: kebocoran berkas & pengeras rollback)
+
+### Diperbaiki (bug fix)
+- **Kebocoran berkas tanpa ekstensi dari browser** — `.htaccess` sebelumnya
+  hanya memblokir berkas ber-ekstensi (`*.txt`, `*.sql`, dst.); `.cpanel.yml`
+  (struktur stack deploy) dan `VERSION` bisa diunduh publik. Kini semua
+  dotfile (`.git*`, `.env`, `.last-*`, dsb.), `.cpanel.yml`, dan `VERSION`
+  diblokir `Require all denied`. ACME challenge Let's Encrypt tidak terganggu
+  (nama tokennya bukan dotfile).
+- **deploy.sh membawa `.cpanel.yml` ke public_html** — rsync mengecualikan
+  folder `.cpanel/` tetapi bukan berkas `.cpanel.yml` di akar. Kini keduanya
+  dikecualikan (blok arsip & blok deploy, rsync maupun cp-fallback).
+- **Rollback jalur cp-fallback menimpa database produksi** — cabang fallback
+  tanpa rsync menyalin `data/` utuh: `data/backup/*.sql.gz` dan
+  `data/*.sqlite*` produksi bisa tertimpa arsip (cabang rsync sudah
+  terlindungi `--exclude`, cabang cp tidak). Kini `data/` disalin per-anak
+  dengan proteksi yang mirror persis excludes rsync: `backup`, `*.sqlite`,
+  `*.sqlite-journal/wal/shm` dilewati; `config.php` dan `install.php` tetap
+  tidak pernah disentuh.
+- **Snapshot pre-rollback meleset bila rsync tidak ada** — sebelumnya hanya
+  dibuat lewat rsync (diam-diam dilewati). Kini ada fallback `cp` eksplisit
+  dengan pembuangan berkas terlindungi, identik dengan pola arsip deploy.sh.
+
+### Diperbaiki (penyelarasan)
+- Rentetan versi dirapikan ke **1.9.3** pada satu sumber kebenaran
+  `versi_aplikasi()` (`includes/schema.php`), berkas `VERSION`, dan README.
+
 ## [1.9.2] — 27 Desember 2026 (Autodeploy cPanel — pola komprenusa, TIER 1-3)
 
 ### Diperbaiki (bug fix)

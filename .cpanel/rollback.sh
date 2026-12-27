@@ -66,10 +66,25 @@ if [ -f "$DEST/index.php" ]; then
     PRE="$REL/$NOWTS-pre-rollback"
     mkdir -p "$PRE"
     if command -v rsync >/dev/null 2>&1; then
-        rsync -a --exclude='.git/' --exclude='config.php' --exclude='*.sqlite' --exclude='*.sqlite-journal' \
+        rsync -a --exclude='.git/' --exclude='.github/' --exclude='.cpanel/' --exclude='.cpanel.yml' \
+            --exclude='config.php' --exclude='*.sqlite' --exclude='*.sqlite-journal' \
             --exclude='*.sqlite-wal' --exclude='*.sqlite-shm' --exclude='data/backup/' \
             --exclude='.last-deploy.txt' --exclude='.last-rollback.txt' \
             "$DEST/" "$PRE/" && printf 'RA AL-MUNAWWAROH snapshot pre-rollback %s\n' "$NOWTS" > "$PRE/.release-info.txt"
+    else
+        # Fallback tanpa rsync — salin eksplisit lalu buang berkas terlindungi
+        # (mirror persis excludes rsync: config.php & database produksi)
+        for item in index.php api.php cron.php status.php install.php .htaccess assets includes data; do
+            [ -e "$DEST/$item" ] || continue
+            if [ -d "$DEST/$item" ]; then
+                mkdir -p "$PRE/$item"
+                cp -a "$DEST/$item/." "$PRE/$item/"
+            else
+                cp -a "$DEST/$item" "$PRE/$item"
+            fi
+        done
+        rm -f "$PRE/config.php" "$PRE/data/backup/"*.sql.gz "$PRE/data/"*.sqlite* 2>/dev/null || true
+        printf 'RA AL-MUNAWWAROH snapshot pre-rollback %s\n' "$NOWTS" > "$PRE/.release-info.txt"
     fi
 fi
 
@@ -86,7 +101,9 @@ if command -v rsync >/dev/null 2>&1; then
         --exclude='.last-rollback.txt' \
         "$TARGET/" "$DEST/"
 else
-    for item in index.php api.php cron.php status.php .htaccess assets includes data; do
+    # Fallback tanpa rsync — mirror PERSIS excludes rsync di atas:
+    # config.php, *.sqlite* & data/backup/ produksi TIDAK PERNAH ditimpa.
+    for item in index.php api.php cron.php status.php .htaccess assets includes; do
         [ -e "$TARGET/$item" ] || continue
         if [ -d "$TARGET/$item" ]; then
             mkdir -p "$DEST/$item"
@@ -95,6 +112,23 @@ else
             cp -a "$TARGET/$item" "$DEST/"
         fi
     done
+    # data/ disalin per-anak dengan proteksi database & backup produksi
+    if [ -d "$TARGET/data" ]; then
+        mkdir -p "$DEST/data"
+        for child in "$TARGET/data/"* "$TARGET/data/".[!.]*; do
+            [ -e "$child" ] || continue
+            base="$(basename "$child")"
+            case "$base" in
+                backup|*.sqlite|*.sqlite-journal|*.sqlite-wal|*.sqlite-shm) continue ;;
+            esac
+            if [ -d "$child" ]; then
+                mkdir -p "$DEST/data/$base"
+                cp -a "$child/." "$DEST/data/$base/"
+            else
+                cp -a "$child" "$DEST/data/"
+            fi
+        done
+    fi
 fi
 
 printf 'RA AL-MUNAWWAROH rollback %s → rilis %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$(basename "$TARGET")" > "$DEST/.last-rollback.txt"

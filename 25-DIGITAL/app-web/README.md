@@ -1,8 +1,8 @@
-<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.9.2 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
+<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.9.3 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
 
 ![Logo resmi RA AL-MUNAWWAROH](assets/img/logo-resmi-transparan.png)
 
-# Aplikasi Web RA AL-MUNAWWAROH OS — v1.9.2
+# Aplikasi Web RA AL-MUNAWWAROH OS — v1.9.3
 
 Aplikasi PHP + MySQL murni (tanpa composer, tanpa build step) yang menjalankan
 situs publik dan supra-sistem internal RA AL-MUNAWWAROH:
@@ -196,7 +196,7 @@ app-web/
   tanpa API pihak ketiga, tanpa composer, tanpa data anak keluar sekolah.
 - Performa: nol dependensi front-end, animasi CSS GPU-ringan, nyaman di 3G.
 
-## Autodeploy cPanel (v1.9.2 — pola komprenusa, 3 TIER + rollback)
+## Autodeploy cPanel (v1.9.3 — pola komprenusa, 3 TIER + rollback)
 
 Setiap push ke `main` kini tayang otomatis di `almunawwaroh.web.id` tanpa
 upload zip — infrastruktur identik dengan repo `gunaracorp/komprenusa`:
