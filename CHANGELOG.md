@@ -4,6 +4,41 @@ Format: versi aplikasi web di `25-DIGITAL/app-web/`.
 Roadmap 99 langkah tetap menjadi sumber kebenaran penjadwalan penyempurnaan
 (1 langkah setiap 2 hari, dimulai 28 November 2026).
 
+## [1.9.2] — 27 Desember 2026 (Autodeploy cPanel — pola komprenusa, TIER 1-3)
+
+Infrastruktur peluncuran otomatis tanpa upload zip, identik dengan pola
+`gunaracorp/komprenusa`, diterapkan di AKAR REPO ini (dokumen OS tetap
+tidak disentuh; hanya `25-DIGITAL/app-web/` yang tayang):
+
+### Ditambahkan
+- **`.cpanel.yml`** (TIER 1) — titik masuk cPanel Git Version Control;
+  tanpa wildcard di tasks (peringatan resmi cPanel), semua logika di
+  `.cpanel/deploy.sh`.
+- **`.cpanel/deploy.sh`** — salin `25-DIGITAL/app-web/` → `$HOME/public_html`
+  (rsync + fallback cp eksplisit tanpa wildcard). Aman produksi: `config.php`,
+  `data/backup/`, `data/*.sqlite*` tidak pernah ditimpa; `install.php` yang
+  sudah dihapus tidak dihidupkan kembali; sebelum deploy, public_html
+  diarsipkan ke `~/ra-almunawwaroh-releases/<timestamp>` (retensi 5 rilis).
+- **`.cpanel/autopull.sh`** (TIER 2) — cron cPanel 15 menit: cek origin →
+  ada commit baru → hard reset → deploy; skip bila sudah sinkron.
+- **`.cpanel/rollback.sh`** — rollback 1-klik: daftar arsip, restore rilis
+  spesifik atau `--ya` ke terbaru; snapshot pre-rollback otomatis;
+  config.php & database tidak pernah disentuh.
+- **`.github/workflows/cpanel-deploy.yml`** (TIER 3) — push ke `main`
+  memicu deploy cPanel via UAPI (`VersionControlDeployment/create`);
+  skip aman bila secrets `CPANEL_*` kosong; non-fatal saat WAF menantang
+  (cron TIER 2 tetap berjalan).
+- **`PANDUAN-DEPLOY-cPanel.txt`** — panduan lengkap 3 TIER + rollback +
+  verifikasi sehat (`status.php`, `.last-deploy.txt`).
+
+### Diperbarui
+- **`25-DIGITAL/app-web/`** disinkronkan penuh dengan repo
+  `ra-almunawwaroh-web-id` v1.9.0/v1.9.1 (Re-Brand Omnibrand v3
+  "Seal Emerald-Gold" + logo final resmi v1.9.1 + font self-hosted
+  Fraunces & Plus Jakarta Sans) — sebelumnya masih v1.8.0.
+- README app-web: bagian "Autodeploy cPanel" dengan penjelasan khusus
+  konteks repo OS (sumber deploy = subfolder).
+
 ## [1.8.0] — 13 Desember 2026 (Fase 8: Keamanan & Skala, Roadmap #78–#88)
 
 Rilis keamanan menyeluruh: 11 langkah perlindungan data anak — login

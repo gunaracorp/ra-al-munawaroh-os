@@ -4104,7 +4104,7 @@ function matriksRisikoHtml(m) {
     for (let k = 1; k <= 5; k++) {
       const n = (m[k] && m[k][d]) || 0;
       const skor = k * d;
-      const warna = skor >= 15 ? "#b85446" : skor >= 10 ? "#c07a2e" : skor >= 5 ? "#a67c24" : "#0b6f60";
+      const warna = skor >= 15 ? "#c25445" : skor >= 10 ? "#c07a2e" : skor >= 5 ? "#8f6a10" : "#075b3f";
       html += `<span class="mr-sel" style="background:${warna}22;border-color:${warna}66">
         <b style="color:${warna}">${n || "·"}</b></span>`;
     }
@@ -4300,7 +4300,7 @@ function dokumenRisikoHtml(r) {
       <tr>
         <td><b>${esc(x.kode)}</b></td>
         <td>${esc(x.kategori)}</td>
-        <td><b>${esc(x.judul)}</b><br><span style="font-size:.68rem;color:#5a6b7d">${esc(x.deskripsi)}</span><br><span style="font-size:.66rem">${esc(x.status)}</span></td>
+        <td><b>${esc(x.judul)}</b><br><span style="font-size:.68rem;color:#4e6e60">${esc(x.deskripsi)}</span><br><span style="font-size:.66rem">${esc(x.status)}</span></td>
         <td>K${x.kemungkinan}×D${x.dampak}=<b>${x.skor}</b><br><span style="font-size:.66rem">${esc(x.level.label)}</span></td>
         <td>${esc(x.mitigasi)}</td>
         <td>${esc(x.pemilik)}<br>${tanggal(x.tenggat, false)}${x.lewat ? " (LEWAT)" : ""}</td>
@@ -4503,16 +4503,16 @@ function grafikGaris(data) {
   const grid = [0, 25, 50, 75, 100].map((g) => {
     const y = H - P - (g / 100) * (H - P * 2);
     return `<line x1="${P}" y1="${y}" x2="${W - P}" y2="${y}" stroke="rgba(18,63,55,.12)"/>
-      <text x="${P - 6}" y="${y + 4}" fill="#70807a" font-size="9" text-anchor="end">${g}%</text>`;
+      <text x="${P - 6}" y="${y + 4}" fill="#4e6e60" font-size="9" text-anchor="end">${g}%</text>`;
   }).join("");
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik tren kehadiran">
     ${grid}
     <polygon points="${area}" fill="rgba(11,111,96,.12)"/>
-    <polyline points="${titik}" fill="none" stroke="#0b6f60" stroke-width="2.5" stroke-linejoin="round"/>
+    <polyline points="${titik}" fill="none" stroke="#075b3f" stroke-width="2.5" stroke-linejoin="round"/>
     ${xs.map((x, i) => `
-      <circle cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="4" fill="#24788a"/>
-      <text x="${x.toFixed(1)}" y="${H - 12}" fill="#70807a" font-size="8.5" text-anchor="middle">${data[i].tanggal.slice(5)}</text>
-      <text x="${x.toFixed(1)}" y="${(ys[i] - 10).toFixed(1)}" fill="#123f37" font-size="9" text-anchor="middle" font-weight="700">${data[i].persen}%</text>`).join("")}
+      <circle cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="4" fill="#1f7a8c"/>
+      <text x="${x.toFixed(1)}" y="${H - 12}" fill="#4e6e60" font-size="8.5" text-anchor="middle">${data[i].tanggal.slice(5)}</text>
+      <text x="${x.toFixed(1)}" y="${(ys[i] - 10).toFixed(1)}" fill="#0e3328" font-size="9" text-anchor="middle" font-weight="700">${data[i].persen}%</text>`).join("")}
   </svg>`;
 }
 
@@ -4520,7 +4520,7 @@ function grafikBatang(data) {
   if (!data.length) return "<p style='color:var(--redup)'>Belum ada data.</p>";
   const W = 560, H = 240, P = 30;
   const maks = Math.max(...data.map((d) => d.n), 1);
-  const warna = ["#0b6f60", "#24788a", "#6e5490", "#a67c24", "#b85446", "#b85c7a"];
+  const warna = ["#075b3f", "#1f7a8c", "#6e5490", "#8f6a10", "#c25445", "#c05c7c"];
   const bw = Math.min(64, (W - P * 2) / data.length - 14);
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik observasi per dimensi">
     ${data.map((d, i) => {
@@ -4528,8 +4528,8 @@ function grafikBatang(data) {
       const h = (d.n / maks) * (H - P * 2.4);
       return `
         <rect x="${x}" y="${H - P - h}" width="${bw}" height="${h}" rx="7" fill="${warna[i % warna.length]}" opacity="0.85"/>
-        <text x="${x + bw / 2}" y="${H - P - h - 8}" fill="#123f37" font-size="11" text-anchor="middle" font-weight="700">${d.n}</text>
-        <text x="${x + bw / 2}" y="${H - 10}" fill="#70807a" font-size="8" text-anchor="middle">${esc(d.dimensi.length > 14 ? d.dimensi.slice(0, 13) + "…" : d.dimensi)}</text>`;
+        <text x="${x + bw / 2}" y="${H - P - h - 8}" fill="#0e3328" font-size="11" text-anchor="middle" font-weight="700">${d.n}</text>
+        <text x="${x + bw / 2}" y="${H - 10}" fill="#4e6e60" font-size="8" text-anchor="middle">${esc(d.dimensi.length > 14 ? d.dimensi.slice(0, 13) + "…" : d.dimensi)}</text>`;
     }).join("")}
   </svg>`;
 }
@@ -4537,7 +4537,7 @@ function grafikBatang(data) {
 function grafikDonat(data) {
   if (!data.length) return "<p style='color:var(--redup)'>Belum ada data.</p>";
   const total = data.reduce((a, b) => a + b.n, 0) || 1;
-  const warna = ["#0b6f60", "#24788a", "#6e5490", "#a67c24", "#b85446"];
+  const warna = ["#075b3f", "#1f7a8c", "#6e5490", "#8f6a10", "#c25445"];
   const R = 70, C = 2 * Math.PI * R;
   let mulai = 0;
   const seg = data.map((d, i) => {
@@ -4551,8 +4551,8 @@ function grafikDonat(data) {
   return `<div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:center">
     <svg viewBox="0 0 220 200" width="220" role="img" aria-label="Sebaran kelas">
       ${seg}
-      <text x="110" y="96" fill="#123f37" font-size="26" text-anchor="middle" font-weight="800">${total}</text>
-      <text x="110" y="118" fill="#70807a" font-size="10" text-anchor="middle">MURID</text>
+      <text x="110" y="96" fill="#0e3328" font-size="26" text-anchor="middle" font-weight="800">${total}</text>
+      <text x="110" y="118" fill="#4e6e60" font-size="10" text-anchor="middle">MURID</text>
     </svg>
     <div>${data.map((d, i) => `
       <p style="font-size:.85rem;margin-bottom:6px">
@@ -5134,7 +5134,7 @@ async function renderKeamanan() {
     ]);
     keamananData = { d, aud, bk, prv };
     const skor = d.skor.skor;
-    const warnaSkor = skor >= 80 ? "var(--emerald)" : (skor >= 50 ? "#a67c24" : "#b85446");
+    const warnaSkor = skor >= 80 ? "var(--emerald)" : (skor >= 50 ? "#8f6a10" : "#c25445");
     const ikonStatus = { ok: ["✔", "pil-hijau"], perhatian: ["!", "pil-kuning"], buruk: ["✕", "pil-merah"] };
     const fmtUkuran = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 

@@ -1,8 +1,8 @@
-<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.8.0 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
+<!-- Aplikasi Web RA AL-MUNAWWAROH OS v1.9.2 | Design by digiman.id (PT Digital Bisnis Manajemen) | Licensing by PT Top Konsultan Internasional (pusatperizinan.com) | Hosting & domain by juraganwebsite.web.id -->
 
 ![Logo resmi RA AL-MUNAWWAROH](assets/img/logo-resmi-transparan.png)
 
-# Aplikasi Web RA AL-MUNAWWAROH OS — v1.8.0
+# Aplikasi Web RA AL-MUNAWWAROH OS — v1.9.2
 
 Aplikasi PHP + MySQL murni (tanpa composer, tanpa build step) yang menjalankan
 situs publik dan supra-sistem internal RA AL-MUNAWWAROH:
@@ -12,7 +12,18 @@ dirancang khusus agar hidup di **shared hosting cPanel** dan mudah dikelola seko
 > Domain resmi: **almunawwaroh.web.id** · Nama resmi lembaga: **RA ALMUNAWWAROH**
 > Kampung Gunung Guntur, Desa Padasuka, Kec. Sukarame, Kab. Tasikmalaya, Jawa Barat.
 
-## Ringkasan fitur (v1.8.0 — Fase 1-8 Roadmap 99 + re-branding palet resmi)
+## Ringkasan fitur (v1.9.0 — Re-Brand Omnibrand v3 "Seal Emerald-Gold")
+
+**Re-Brand Total v1.9.0/v1.9.1 — Omnibrand Design System v3:** seluruh antarmuka kini mengikuti
+**Brand Standards v1.0** — Forest Emerald `#034C35`, Deep Botanical Green `#075B3F`,
+Living Leaf Green `#519A42`, Warm Gold `#E3A31D`, Highlight Gold `#F2B62C`, dan Ivory
+Cream `#F7F3E9`. Logo resmi adalah **artwork final yang disetujui pemilik brand**
+(v1.9.1; PNG 1254×1254 → ekstraksi transparansi flood-fill, turunan dirender ulang ke
+seluruh jalur PNG resmi + varian koin putih untuk footer + master arsip 1024px;
+`assets/img/logo-master.svg` = referensi digital master dalam wadah SVG). Tipografi premium **self-hosted**: Fraunces (display) +
+Plus Jakarta Sans (UI) — tetap tanpa CDN pihak ketiga. Grafik SVG internal (Zona Kepala
+& Guru) diselaraskan palet baru; perbaikan tampilan "Upgrade Berikutnya" Roadmap 99,
+spasi chip Siklus MUNAWAROH, dan responsivitas orbit mobile.
 
 **Fase 8 “Keamanan & Skala” (Roadmap #78–#88) — 11 langkah aktif melindungi data anak:**
 🔐 **Login berlapis 2FA** (TOTP RFC 6238 murni PHP + 10 kode cadangan, tanpa API luar) ·
@@ -166,10 +177,12 @@ app-web/
 │   ├── keamanan.php           # Fase 8: TOTP 2FA, enkripsi AES-256, jejak audit, rate limit, backup, kesehatan, skor keamanan, privasi anak
 │   └── ai.php                 # Mesin Munawaroh AI — 100% lokal: draf jurnal, ringkasan, rekomendasi, sinyal dini, FAQ matcher, chatbot PPDB, prediksi, audit
 └── assets/
-    ├── css/omnibrand.css      # Sistem desain "Taman Terang" v2 — palet resmi (Emerald/Gold/Sage/Ivory)
+    ├── css/omnibrand.css      # Sistem desain "Taman Terang" v3 — palet resmi Brand Standards v1.0
+    │                          #   (Forest Emerald/Botanical/Leaf/Warm Gold/Ivory) + font self-hosted
     ├── js/app.js              # Logika zona (vanilla JS, nol dependensi)
-    └── img/                   # Logo resmi: master transparan + ivory, logo mark, favicon 32/192,
-                               # apple-touch-icon 180
+    ├── fonts/                 # Fraunces 600/700/900 + Plus Jakarta Sans 400–800 (woff2, self-hosted)
+    └── img/                   # Logo master SVG + seal PNG: transparan, print, reversed footer,
+                               # favicon 32/192, apple-touch-icon 180
 ```
 
 ## Teknologi
@@ -182,6 +195,28 @@ app-web/
 - **AI Pendamping 100% lokal (Fase 7)**: heuristik NLP di server sekolah —
   tanpa API pihak ketiga, tanpa composer, tanpa data anak keluar sekolah.
 - Performa: nol dependensi front-end, animasi CSS GPU-ringan, nyaman di 3G.
+
+## Autodeploy cPanel (v1.9.2 — pola komprenusa, 3 TIER + rollback)
+
+Setiap push ke `main` kini tayang otomatis di `almunawwaroh.web.id` tanpa
+upload zip — infrastruktur identik dengan repo `gunaracorp/komprenusa`.
+**Di repo OS ini, stack autodeploy berada di AKAR REPO
+(`ra-al-munawaroh-os/.cpanel/`) dan sumber deploy-nya adalah folder
+`25-DIGITAL/app-web/` ini sendiri** (satu-satunya folder aplikasi yang
+dibawa tayang — dokumen OS lainnya tidak disentuh):
+
+- **TIER 1** — `.cpanel.yml` di akar repo: cPanel → Git Version Control →
+  "Deploy from HEAD" (menjalankan `.cpanel/deploy.sh`).
+- **TIER 2** — cron cPanel 15 menit: `.cpanel/autopull.sh` di akar repo
+  menarik commit baru lalu deploy otomatis.
+- **TIER 3** — GitHub Actions `.github/workflows/cpanel-deploy.yml`:
+  memicu deploy cPanel (UAPI) saat push, non-fatal bila secrets kosong.
+- **Rollback 1-klik** — `.cpanel/rollback.sh` memulihkan 1 dari 5 arsip
+  rilis otomatis di `~/ra-almunawwaroh-releases/`.
+
+deploy.sh **tidak pernah** menimpa `config.php`, `data/backup/`,
+`data/*.sqlite*`, dan tidak menghidupkan kembali `install.php` yang sudah
+dihapus. Panduan lengkap: `PANDUAN-DEPLOY-cPanel.txt` di akar repo.
 
 ## Mulai cepat (ringkas)
 

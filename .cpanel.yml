@@ -1,0 +1,21 @@
+# ═══════════════════════════════════════════════════════════════
+# RA AL-MUNAWWAROH OS — Deploy cPanel Git Version Control (TIER 1)
+# ═══════════════════════════════════════════════════════════════
+# File ini WAJIB di direktori teratas repo (docs.cpanel.net).
+# Tanpa wildcard * di tasks — wildcard bisa ikut men-deploy .git
+# dan merusak repositori (peringatan resmi cPanel).
+#
+# KHUSUS REPO OS: repo ini berisi dokumen supra-sistem (00–25-*).
+# Yang di-deploy HANYA folder aplikasi web 25-DIGITAL/app-web/ →
+# $HOME/public_html, oleh .cpanel/deploy.sh di akar repo.
+#
+#   • arsipkan rilis aktif dulu → ~/ra-almunawwaroh-releases/<timestamp>
+#     (retensi 5 rilis) → rollback 1-klik via .cpanel/rollback.sh
+#   • AMAN: config.php, data/backup/, data/*.sqlite* TIDAK PERNAH ditimpa;
+#     install.php yang sudah Anda hapus tidak dihidupkan kembali.
+# Pemakaian: cPanel → Git Version Control → Manage → Pull or Deploy
+#   → "Deploy from HEAD". Tier 2 (cron autopull.sh) & Tier 3 (GitHub
+#   Actions UAPI) lihat PANDUAN-DEPLOY-cPanel.txt.
+deployment:
+  tasks:
+    - /bin/bash .cpanel/deploy.sh

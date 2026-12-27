@@ -63,7 +63,9 @@ try {
             }
             $fase[$b['fase']]['total']++;
             if ($st === 'SELESAI') { $fase[$b['fase']]['selesai']++; $selesaiTotal++; }
-            if ($st === 'BERJALAN' && $berikutnya === null) {
+            // "Upgrade Berikutnya" = langkah non-SELESAI pertama (meski TERTINGGAL)
+            if ($st !== 'SELESAI' && $berikutnya === null) {
+                $b['status_tampil'] = $st;
                 $berikutnya = $b;
             }
         }
@@ -79,17 +81,37 @@ $perluInstal = !$cobaMuat;
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RA AL-MUNAWWAROH — Sistem Pendidikan Anak Usia Dini Cerdek | Tasikmalaya</title>
-<meta name="description" content="Situs resmi RA AL-MUNAWWAROH, Raudhatul Athfal di Kampung Gunung Guntur, Desa Padasuka, Kecamatan Sukarame, Kabupaten Tasikmalaya. Supra-sistem pendidikan: Zona Anak, Zona Guru, Zona Keluarga, dan Zona Kepala Sekolah dalam satu platform futuristik.">
-<meta name="keywords" content="RA Al Munawwaroh, Raudhatul Athfal, TK Islam, Tasikmalaya, Sukarame, Padasuka, Gunung Guntur, pendidikan anak usia dini">
-<meta property="og:title" content="RA AL-MUNAWWAROH — Supra-Sistem Pendidikan Anak Usia Dini">
-<meta property="og:description" content="Mesin belajar MUNAWAROH, arsitektur RAM-360, dan 99 langkah pembangunan — RA AL-MUNAWWAROH Tasikmalaya.">
+<title>RA AL-MUNAWWAROH — TK Islam Berwawasan Internasional | Tasikmalaya</title>
+<meta name="description" content="Situs resmi RA AL-MUNAWWAROH, Raudhatul Athfal (TK Islam) berwawasan internasional di Kampung Gunung Guntur, Desa Padasuka, Kecamatan Sukarame, Kabupaten Tasikmalaya. Satu pintu untuk Zona Anak, Zona Guru, Zona Keluarga, dan Zona Kepala Sekolah.">
+<meta name="keywords" content="RA Al Munawwaroh, Raudhatul Athfal, TK Islam, Tasikmalaya, Sukarame, Padasuka, Gunung Guntur, pendidikan anak usia dini, TK internasional">
+<meta name="theme-color" content="#034C35">
+<meta property="og:title" content="RA AL-MUNAWWAROH — TK Islam Berwawasan Internasional">
+<meta property="og:description" content="Mesin belajar MUNAWAROH, arsitektur RAM-360, dan 99 langkah pembangunan — RA AL-MUNAWWAROH Tasikmalaya. TUNAS ISLAMI.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://almunawwaroh.web.id/assets/img/logo-resmi.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon-180.png">
 <link rel="stylesheet" href="assets/css/omnibrand.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "School",
+  "name": "RA AL-MUNAWWAROH",
+  "alternateName": "Raudhatul Athfal Al-Munawwaroh",
+  "description": "TK Islam berwawasan internasional — TUNAS ISLAMI. Zona Anak, Zona Guru, Zona Keluarga, dan Zona Kepala Sekolah dalam satu platform.",
+  "slogan": "TUNAS ISLAMI",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Kampung Gunung Guntur, Desa Padasuka",
+    "addressLocality": "Kecamatan Sukarame",
+    "addressRegion": "Kabupaten Tasikmalaya, Jawa Barat",
+    "addressCountry": "ID"
+  },
+  "logo": "https://almunawwaroh.web.id/assets/img/logo-resmi.png",
+  "url": "https://almunawwaroh.web.id"
+}
+</script>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"></div>
@@ -105,7 +127,7 @@ $perluInstal = !$cobaMuat;
         <img class="logo" src="assets/img/logo-mark-transparan.png" alt="Logo resmi RA Al-Munawwaroh">
         <span>
           <b>RA AL-MUNAWWAROH</b>
-          <small>Supra-Sistem Pendidikan</small>
+          <small>TUNAS ISLAMI · TK Islam Internasional</small>
         </span>
       </a>
       <div class="menu-nav" id="menuPublik">
@@ -231,7 +253,7 @@ $perluInstal = !$cobaMuat;
     </section>
 
     <!-- ================= MESIN MUNAWAROH ================= -->
-    <section class="seksi" id="mesin" style="background:rgba(7,89,79,.03)">
+    <section class="seksi" id="mesin" style="background:rgba(3,76,53,.035)">
       <div class="konten">
         <div class="kop-judul">
           <span class="senar">Mesin Pembelajaran</span>
@@ -274,7 +296,7 @@ $perluInstal = !$cobaMuat;
     </section>
 
     <!-- ================= 10 SISTEM DUNIA ================= -->
-    <section class="seksi" id="dunia" style="background:rgba(7,89,79,.03)">
+    <section class="seksi" id="dunia" style="background:rgba(3,76,53,.035)">
       <div class="konten">
         <div class="kop-judul">
           <span class="senar">Adaptasi Global</span>
@@ -339,7 +361,7 @@ $perluInstal = !$cobaMuat;
     </section>
 
     <!-- ================= ROADMAP ================= -->
-    <section class="seksi" id="roadmap" style="background:rgba(7,89,79,.03)">
+    <section class="seksi" id="roadmap" style="background:rgba(3,76,53,.035)">
       <div class="konten">
         <div class="kop-judul">
           <span class="senar">Peta Jalan</span>
@@ -359,6 +381,9 @@ $perluInstal = !$cobaMuat;
               <p style="color:var(--redup);font-size:.86rem">
                 Fase: <?= e($ringkas['berikutnya']['nama_fase']) ?><br>
                 Jadwal: <?= tanggal_indo($ringkas['berikutnya']['jadwal']) ?>
+                <?php if (!empty($ringkas['berikutnya']['status_tampil'])): ?>
+                  &middot; Status: <b style="color:var(--coral)"><?= e($ringkas['berikutnya']['status_tampil']) ?></b>
+                <?php endif; ?>
               </p>
             <?php else: ?>
               <p style="color:var(--redup)">Seluruh 99 langkah telah selesai — menuju generasi kedua. ✨</p>
@@ -411,7 +436,7 @@ $perluInstal = !$cobaMuat;
     <?php endif; ?>
 
     <!-- ================= KONTAK / PPDB ================= -->
-    <section class="seksi" id="kontak" style="background:rgba(7,89,79,.03)">
+    <section class="seksi" id="kontak" style="background:rgba(3,76,53,.035)">
       <div class="konten">
         <div class="kop-judul">
           <span class="senar">Bergabung</span>
@@ -514,7 +539,7 @@ $perluInstal = !$cobaMuat;
     <div class="konten">
       <div class="kaki-grid">
         <div>
-          <img class="kaki-logo" src="assets/img/logo-resmi.png" alt="Logo resmi RA AL-MUNAWWAROH — Islamic & Universal Early Childhood Education">
+          <img class="kaki-logo" src="assets/img/logo-putih.png" alt="Logo resmi RA AL-MUNAWWAROH — seal emerald-gold, TUNAS ISLAMI">
           <h4>RA AL-MUNAWWAROH</h4>
           <p>Raudhatul Athfal — ekosistem pendidikan anak usia dini berbasis Islam,
           berkelas dunia, berorientasi masa depan. Arah yang jelas, anak yang dimuliakan,

@@ -1,0 +1,102 @@
+══════════════════════════════════════════════════════════════════════
+ PANDUAN AUTODEPLOY cPanel — RA AL-MUNAWAROH OS (repo supra-sistem)
+ Pola identik dengan repo gunaracorp/komprenusa — 3 TIER + rollback
+══════════════════════════════════════════════════════════════════════
+
+■ KHUSUS REPO INI — APA YANG DI-DEPLOY?
+
+Repo ini adalah "OS" dokumen supra-sistem sekolah (folder 00-MASTER-CONTROL
+s.d. 25-DIGITAL). Yang ditayangkan ke almunawwaroh.web.id HANYA folder
+aplikasi web:
+
+    25-DIGITAL/app-web/  →  $HOME/public_html
+
+Semua dokumen OS lainnya TIDAK PERNAH ikut ke server web. Stack autodeploy
+berada di AKAR REPO ini (bukan di folder app-web) — cPanel meng-clone repo
+utuh, lalu .cpanel/deploy.sh menyalin subfolder aplikasinya saja.
+
+■ RINGKASAN 3 TIER
+
+Setiap `git push` ke branch main otomatis tayang, dengan 3 lapis cadangan:
+
+  TIER 1  cPanel Git Version Control  → tombol "Deploy from HEAD"
+  TIER 2  Cron autopull.sh tiap 15 menit → tarik + deploy otomatis
+  TIER 3  GitHub Actions UAPI → picu deploy cPanel detik itu juga
+
+Keamanan bawaan deploy.sh (berlaku di semua TIER):
+  • config.php TIDAK PERNAH ditimpa (kredensial DB Anda aman).
+  • data/backup/ (backup harian .sql.gz) & data/*.sqlite* aman.
+  • install.php yang sudah Anda hapus TIDAK dihidupkan kembali.
+  • Sebelum tiap deploy, public_html diarsipkan ke
+    ~/ra-almunawwaroh-releases/<timestamp> (retensi 5 rilis)
+    → rollback 1-klik kapan pun.
+
+■ TIER 1 — PASANG SATU KALI DI cPanel (wajib)
+
+ 1. cPanel → Files → "Git Version Control" → Create.
+ 2. Isi:
+      Clone URL       : https://github.com/gunaracorp/ra-al-munawaroh-os
+                        (repo privat? pakai
+                         https://TOKEN_ANDA@github.com/gunaracorp/ra-al-munawaroh-os)
+      Repository Path : /home/USER/repositories/ra-al-munawaroh-os
+      Branch          : main
+ 3. Klik Create → tunggu clone selesai.
+ 4. Buka repo → tab "Manage" → klik "Pull or Deploy".
+ 5. Klik tombol "Deploy from HEAD" → log deploy tampil di layar.
+    Selesai: buka https://almunawwaroh.web.id — situs versi baru tayang.
+
+ Catatan: bila public_html Anda berisi versi lama hasil upload zip,
+ deploy pertama OTOMATIS mengarsipkannya dulu ke ~/ra-almunawwaroh-releases/
+ lalu menimpanya dengan isi 25-DIGITAL/app-web — config.php lama Anda
+ tidak disentuh sedikit pun.
+
+■ TIER 2 — CRON AUTOPULL (disarankan, deploy ≤15 menit setelah push)
+
+ 1. cPanel → Advanced → "Cron Jobs" → Add New Cron Job.
+ 2. Common Setting: "Every 15 minutes" (*/15 * * * *).
+ 3. Command (ganti USER sesuai username cPanel Anda):
+      /bin/bash /home/USER/repositories/ra-al-munawaroh-os/.cpanel/autopull.sh
+ 4. Save. Setiap 15 menit: cek GitHub → ada commit baru → tarik + deploy
+    (dengan arsip rilis otomatis). Sudah sinkron? tidak melakukan apa-apa.
+
+■ TIER 3 — GITHUB ACTIONS UAPI (opsional, deploy instan)
+
+ 1. cPanel → Security → "Manage API Tokens" → Generate (nama: github-deploy).
+ 2. GitHub repo → Settings → Secrets and variables → Actions → New
+    repository secret (4 butir):
+      CPANEL_HOST      : almunawwaroh.web.id
+      CPANEL_USER      : username cPanel Anda
+      CPANEL_TOKEN     : token API dari langkah 1
+      CPANEL_REPO_ROOT : /home/USER/repositories/ra-al-munawaroh-os
+ 3. Selesai. Tiap push ke main: workflow .github/workflows/cpanel-deploy.yml
+    memicu deploy cPanel langsung. Bila WAF hosting menantang request dari
+    IP GitHub, job berstatus warning non-fatal — Tier 2 tetap deploy ≤15 menit.
+
+■ ROLLBACK 1-KLIK (bila versi baru bermasalah)
+
+ Di terminal cPanel (atau Cron/SSH):
+    /bin/bash ~/repositories/ra-al-munawaroh-os/.cpanel/rollback.sh
+     → tampil daftar arsip → pilih nomor, atau:
+    /bin/bash .cpanel/rollback.sh --ya          ← langsung ke arsip terbaru
+    /bin/bash .cpanel/rollback.sh 20261227-090000  ← rilis spesifik
+ config.php, database, dan backup TIDAK disentuh — hanya file aplikasi
+ yang dikembalikan. Setelah rollback, masih bisa maju lagi (arsip
+ pre-rollback dibuat otomatis).
+
+■ VERIFIKASI SEHAT SETELAH DEPLOY
+
+ • https://almunawwaroh.web.id/status.php → {"status":"ok"} + versi.
+ • cPanel File Manager → public_html → .last-deploy.txt → berisi tanggal
+   deploy terakhir + nomor commit + sumber "25-DIGITAL/app-web".
+ • ~/ra-almunawwaroh-releases/ → arsip 5 rilis terakhir tersedia.
+
+■ SINKRONISASI DENGAN REPO ra-almunawwaroh-web-id
+
+ Dua repo ini membawa aplikasi web yang sama:
+   • ra-almunawwaroh-web-id → akar repo = aplikasi (deploy repo utama).
+   • ra-al-munawaroh-os     → 25-DIGITAL/app-web = salinan aplikasi.
+ Saat aplikasi diperbarui di web-id, salin isi akar repo web-id
+ (kecuali .git/.github) ke 25-DIGITAL/app-web di repo ini, lalu push —
+ atau cukup gunakan salah satu repo sebagai sumber deploy cPanel.
+
+RA AL-MUNAWWAROH — TUNAS ISLAMI · Deploy cPanel Git Autodeploy v1 (2026)
