@@ -286,7 +286,7 @@ Score each dimension from 1 to 5. A release candidate should score at least 4 on
 
 ## 10. Master and derivative files
 
-The approved 512-pixel PNG is the current digital master reference. Derivative files may include web, footer, app, favicon, and monochrome outputs only when they preserve the same design. A small-size derivative is a production asset, not a competing logo.
+The approved 384 × 384-pixel PNG is the current digital master reference. Derivative files may include web, footer, app, favicon, and monochrome outputs only when they preserve the same design. A small-size derivative is a production asset, not a competing logo.
 
 A raster PNG is not an editable vector. Before large-format printing, embroidery, or precision signage, prepare a genuine editable vector trace and compare every curve and letter against the approved PNG. Do not label the current PNG as an SVG or vector master.
 
